@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+# atlas de origem (licenças próprias; o script baixa ou explica onde obter)
+atlas/
+para-apagar/
+# notas de desenvolvimento locais
+CLAUDE.md
