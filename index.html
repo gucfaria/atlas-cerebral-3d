@@ -2,13 +2,28 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Atlas cerebral 3D</title>
-<meta name="claude:search" content="Modelo tridimensional interativo de um cérebro humano real (superfície média do FreeSurfer), com giros, sulcos e estruturas profundas coloridas que se pode girar, aproximar e clicar. Cada região abre um painel com explicação simples, funções cognitivas, conexões e relevância clínica, e redes funcionais como a de modo padrão podem ser destacadas. Parece um atlas neuroanatômico digital, com córtex que fica transparente e hemisférios que se afastam para mostrar a face medial.">
+<meta name="description" content="Atlas 3D interativo do cérebro em português: gire, corte e clique para ver funções, redes, vias animadas e relevância clínica. Para pacientes, estudantes e residentes.">
+<link rel="canonical" href="https://gucfaria.github.io/atlas-cerebral-3d/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Atlas cerebral 3D">
+<meta property="og:title" content="Atlas cerebral 3D">
+<meta property="og:description" content="Gire, corte e explore o cérebro: regiões, redes, vias animadas e quiz, com explicações em linguagem simples.">
+<meta property="og:url" content="https://gucfaria.github.io/atlas-cerebral-3d/">
+<meta property="og:image" content="https://gucfaria.github.io/atlas-cerebral-3d/previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Modelo 3D do cérebro com as regiões coloridas">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131418);--stage:light-dark(#e9e5df,#0b0c0f);--ink:light-dark(#17181c,#eceae6);--mute:light-dark(#5b5e66,#a4a7ae);--line:light-dark(#dcd7cf,#2a2c32);--card:light-dark(#f4f1ec,#1c1d22);--acc:#e8475b}
+:root{color-scheme:light dark;--bg:#ffffff;--stage:#e9e5df;--ink:#17181c;--mute:#5b5e66;--line:#dcd7cf;--card:#f4f1ec;--acc:#e8475b}
+/* iOS < 17.5 não conhece light-dark(); iOS < 16.2 não conhece color-mix() */
+@media(prefers-color-scheme:dark){:root{--bg:#131418;--stage:#0b0c0f;--ink:#eceae6;--mute:#a4a7ae;--line:#2a2c32;--card:#1c1d22}}
+@supports(color:light-dark(#fff,#000)){:root{--bg:light-dark(#ffffff,#131418);--stage:light-dark(#e9e5df,#0b0c0f);--ink:light-dark(#17181c,#eceae6);--mute:light-dark(#5b5e66,#a4a7ae);--line:light-dark(#dcd7cf,#2a2c32);--card:light-dark(#f4f1ec,#1c1d22)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -79,7 +94,7 @@ header .hbtn{margin-left:auto;display:flex;gap:6px}
 .capnav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.capnav button{background:rgb(255 255 255/.12);color:#fff;border-color:rgb(255 255 255/.35)}
 .view.lesson #circnote{top:34px;bottom:auto}.view:fullscreen{background:var(--stage)}
 .alist{list-style:none;padding:0;margin:12px 0}.alist li{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
-.alist span{display:block;font-size:14px;color:var(--mute)}
+.alist .stepnav{margin:0;flex:none}.share{display:block;margin:8px 0 0;font-size:14px;min-height:32px}.alist span{display:block;font-size:14px;color:var(--mute)}
 dialog code{font-size:13px;background:var(--card);padding:1px 5px;border-radius:5px}
 .qmenu{display:grid;gap:8px;margin:16px 0}.qmenu button{text-align:left;border-radius:12px;padding:12px 14px;min-height:0}.qmenu b{display:block;font-size:16px}.qmenu span{display:block;font-weight:500;color:var(--mute);font-size:14px;margin-top:2px}
 .qq{font-size:clamp(20px,1.7vw,24px);line-height:1.3;margin-top:10px}
@@ -91,17 +106,66 @@ dialog h2{font-size:26px;margin-right:40px}dialog h3{margin:20px 0 6px}dialog p{
 dialog a{color:inherit}dialog details{margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--card);font-size:13px}
 dialog summary{cursor:pointer;font-weight:700;min-height:28px}
 dialog .x{position:absolute;right:14px;top:14px;min-height:40px;width:40px;padding:0;font-size:22px}
+#vis{margin:12px 0 18px;padding:6px 14px;border:1px solid var(--line);border-radius:12px}#vis summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px;display:list-item;align-content:center}#visn{font-weight:500;color:var(--mute)}
+#vislist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px;margin:6px 0 10px}.vrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;font-size:14px}.vrow label{display:flex;align-items:center;gap:8px;cursor:pointer}.vrow i{width:10px;height:10px;border-radius:50%;flex:none}.vrow button{min-height:30px;padding:2px 10px;font-size:13px}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:8px 14px;border-radius:10px;background:rgb(0 0 0/.8);color:#fff;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:3}
+.padt{border-collapse:collapse;width:100%}.padt th,.padt td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line);vertical-align:top}.padt th{white-space:nowrap}
+#syl[hidden]{display:none}#syl{position:absolute;inset:0;pointer-events:none;overflow:hidden}.syt{position:absolute;transform:translate(-50%,-50%);padding:3px 9px;border-radius:7px;background:rgb(12 14 20/.78);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;border-left:3px solid var(--k)}
+.sym{position:absolute;left:max(2vw,16px);top:38px;width:190px;padding:10px 12px;border-radius:10px;background:rgb(12 14 20/.72);color:#fff;font-size:13px}.sym div{height:7px;border-radius:4px;background:rgb(255 255 255/.18);margin:4px 0 9px;overflow:hidden}.sym div i{display:block;height:100%;width:0;border-radius:4px}.sym small{opacity:.75;display:block;line-height:1.3}
+body.syn .ctrl,body.syn #vis{display:none!important}
 .hint{position:absolute;left:max(2vw,16px);top:12px;font-size:13px;color:var(--mute);pointer-events:none}
-@media(max-width:900px){html,body{height:auto}body{display:block}.app{display:block}.view{flex:none;height:62vh;min-height:360px}.panel{border-left:0;border-top:1px solid var(--line);overflow:visible}}
-@media(max-width:520px){.rng input{width:100px}.src{margin-top:28px;font-size:13px;color:var(--mute)}.parts{font-size:14px;color:var(--mute);margin:0}.hit{margin:16px 0 0;font-size:14px;color:var(--mute)}.hit b{color:var(--ink)}
+#mtabs,#now,#grip{display:none}
+/* celular e tablet em pé (ou tela muito baixa): nada rola além do painel; modelo sempre visível, comandos em abas na base */
+@media(max-width:900px),(max-height:500px){
+html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
+header{flex-wrap:nowrap;align-items:center;padding:6px 12px;padding-top:max(6px,env(safe-area-inset-top))}header p{display:none}h1{font-size:18px;white-space:nowrap}header .hbtn button{min-height:40px;padding:0 12px;font-size:13px;white-space:nowrap}
+.app{display:flex;flex-direction:column}.stage{flex:1}
+.view{min-height:0}
+#now{display:flex;gap:6px;align-items:stretch;padding:6px 10px;border-top:1px solid var(--line)}#now>button{min-height:44px;min-width:48px;border-radius:12px}#now>button[hidden]{display:none}
+#nowt{flex:1;text-align:left;line-height:1.25;padding:4px 12px;overflow:hidden}#nowt b,#nowt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nowt b{font-size:15px;font-weight:700}#nowt span{font-size:12px;font-weight:500;color:var(--mute)}
+.ctrl{padding:8px 10px;gap:8px 14px}.ctrl>[data-t]{display:none}body:not([data-tab=vista]):not([data-tab=corte]):not([data-tab=cortex]) .ctrl{display:none}
+body[data-tab=vista] .ctrl>[data-t=vista],body[data-tab=corte] #cuts{display:grid;gap:5px;width:100%}
+#views{grid-template-columns:repeat(6,1fr)}#cuts{grid-template-columns:repeat(4,1fr)}#cuts .segl{display:none}
+#views button,#cuts button{padding:0 2px;font-size:12.5px;border-radius:12px}#cuts button{font-size:14px}
+body[data-tab=corte] .ctrl>.rng[data-t=corte],body[data-tab=cortex] .ctrl>.rng[data-t=cortex]{display:flex;width:100%;min-height:40px}.rng{white-space:nowrap}.rng input{width:auto;flex:1;height:32px}
+body[data-tab=cortex] #modes,body[data-tab=cortex] .ctrl>.chk{display:flex}.ctrl>.chk{min-height:40px}#modes button,#meshbtn{border-radius:12px;padding:0 12px;font-size:13px}body[data-tab=cortex] .ctrl>#meshbtn:not([hidden]){display:block}
+.panel{display:none;border:0;border-top:1px solid var(--line);padding:0 16px 28px;flex:none;height:var(--sh,52%);overscroll-behavior:contain;border-radius:16px 16px 0 0;background:var(--bg)}
+body[data-tab=nav] .panel,body[data-tab=vis] .panel,body[data-tab=info] .panel{display:block}
+.panel>*:not(#grip){display:none}body[data-tab=nav] #nav,body[data-tab=vis] #vis,body[data-tab=info] #info,body[data-tab=info] .src{display:block}
+#vis{border:0;margin:0;padding:0}#vis summary{pointer-events:none;list-style:none}#vis summary::-webkit-details-marker{display:none}.vrow{min-height:46px;font-size:16px}.vrow button{min-height:40px;padding:0 16px}.vrow input{width:22px;height:22px}
+#grip{display:flex;align-items:center;justify-content:center;position:sticky;top:0;z-index:2;height:44px;margin:0 -16px;background:var(--bg);touch-action:none;cursor:ns-resize}#grip i{width:44px;height:5px;border-radius:3px;background:var(--mute);opacity:.6}#gripx{position:absolute;right:8px;top:2px;min-height:40px;width:44px;padding:0;border:0;font-size:24px;font-weight:400}
+.nets button,.chip{min-height:42px;font-size:14px}.panel h2{font-size:26px}.panel h2.qq{font-size:19px}.grp{margin-top:4px}.panel .lbl{margin-top:14px}
+#mtabs{display:flex;flex:none;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}#mtabs button{flex:1;min-height:54px;padding:4px 0;border:0;border-radius:0;font-size:11px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mute)}
+#mtabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 2px var(--acc)}
+body.syn #mtabs [data-tab=vista],body.syn #mtabs [data-tab=corte],body.syn #mtabs [data-tab=cortex],body.syn #mtabs [data-tab=vis]{display:none}
+body[data-tab=nav] #circnote,body[data-tab=vis] #circnote,body[data-tab=info] #circnote{visibility:hidden}#circnote{font-size:11px;line-height:1.3;bottom:6px;left:10px;right:10px}.sym{top:8px;left:8px;width:150px;padding:7px 9px;font-size:11.5px}.sym small{display:none}.sym div:last-of-type{margin-bottom:2px}
+#tag{font-size:13px;padding:4px 9px}
+body.aula header,body.aula #now,body.aula .ctrl,body.aula .panel,body.aula #mtabs{display:none!important}
+#cap{flex-direction:column;align-items:stretch;gap:10px;padding:28px 14px max(12px,env(safe-area-inset-bottom))}#capx{font-size:16px}.capnav{flex-wrap:nowrap}.capnav button{flex:1;white-space:nowrap;padding:0 8px}
+dialog{padding:18px;max-width:calc(100vw - 16px)}
+}
+@media(max-width:345px){#views{grid-template-columns:repeat(3,1fr)}#mtabs button{font-size:10px}h1{font-size:16px}}
+/* celular deitado: abas em coluna à esquerda, texto ao lado do modelo */
+@media(max-height:500px) and (orientation:landscape){
+body{display:grid;grid-template:auto minmax(0,1fr)/calc(62px + env(safe-area-inset-left)) minmax(0,1fr)}body.aula{display:flex}
+#mtabs{grid-area:1/1/3/2;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:0 0 0 env(safe-area-inset-left)}#mtabs button{min-height:0}#mtabs button[aria-pressed=true]{box-shadow:inset 2px 0 var(--acc)}
+header{padding:3px 10px}.app{flex-direction:row}
+.panel{height:auto;width:46%;border-top:0;border-left:1px solid var(--line);border-radius:0}#grip i{display:none}
+#hint{display:none}#now{padding:4px 8px}body[data-tab=vista] #now,body[data-tab=corte] #now,body[data-tab=cortex] #now{display:none}
+.ctrl{padding:5px 8px;gap:4px 14px}.ctrl>.rng{width:auto!important;flex:1 1 200px}body[data-tab=corte] #cuts{width:auto;flex:1 1 300px}
+#cap{flex-direction:row;align-items:flex-end}.capnav button{flex:none}
+}
+@media(max-width:520px){.src{margin-top:28px;font-size:13px;color:var(--mute)}.parts{font-size:14px;color:var(--mute);margin:0}.hit{margin:16px 0 0;font-size:14px;color:var(--mute)}.hit b{color:var(--ink)}
 .hint{display:none}}
+@supports not (color:color-mix(in srgb,red 10%,blue)){.simple,.steps button[aria-current=step],.qopts button.ok,.qopts button.bad,.qfb.ok,.qfb.bad{background:var(--card)}}
+dialog:not([open]){display:none}
 </style>
 </head>
 <body>
 <header>
   <h1>Atlas cerebral 3D</h1>
   <p>Arraste para girar, role ou pince para aproximar, clique numa região para ver suas funções.</p>
-  <div class="hbtn"><button id="aulabtn">Modo aula</button><button id="quizbtn">Quiz</button></div>
+  <div class="hbtn"><button id="aulabtn">Modo aula</button><button id="quizbtn">Quiz</button><button id="padbtn" hidden>Controle</button></div>
 </header>
 <main class="app">
   <section class="stage">
@@ -111,12 +175,15 @@ dialog .x{position:absolute;right:14px;top:14px;min-height:40px;width:40px;paddi
       <div class="hint" id="hint">Hemisfério direito · anterior à esquerda</div>
       <div id="tip"></div>
       <div id="tag"></div>
+      <div id="toast" role="status"></div>
+      <div id="syl" hidden></div>
       <div id="cap" hidden><div class="capt"><span id="capn"></span><p id="capx"></p></div>
         <div class="capnav"><button data-l="prev" aria-label="Anterior">←</button><button data-l="next" aria-label="Próximo">→</button><button data-l="full">Tela cheia</button><button data-l="exit">Sair</button></div></div>
       <div id="circnote">Vias esquemáticas: mostram a direção das projeções, não o trajeto real das fibras (não é tractografia).</div>
     </div>
+    <div id="now"><button data-w="prev" aria-label="Etapa anterior">←</button><button data-w="text" id="nowt"><b></b><span></span></button><button data-w="next" aria-label="Próxima">→</button></div>
     <div class="ctrl">
-      <div class="seg" id="views">
+      <div class="seg" id="views" data-t="vista">
         <button data-v="lat">Lateral</button>
         <button data-v="med">Medial</button>
         <button data-v="sup">Superior</button>
@@ -124,44 +191,68 @@ dialog .x{position:absolute;right:14px;top:14px;min-height:40px;width:40px;paddi
         <button data-v="front">Frontal</button>
         <button id="spin" aria-pressed="false">Girar</button>
       </div>
-      <label class="rng" for="op">Córtex <input id="op" type="range" min="10" max="100" step="1" value="100"></label>
-      <label class="rng" for="sep">Separar hemisférios <input id="sep" type="range" min="0" max="70" step="1" value="0"></label>
-      <div class="seg" id="modes">
+      <label class="rng" for="op" data-t="cortex">Córtex <input id="op" type="range" min="10" max="100" step="1" value="100"></label>
+      <label class="rng" for="sep" data-t="cortex">Separar hemisférios <input id="sep" type="range" min="0" max="70" step="1" value="0"></label>
+      <div class="seg" id="modes" data-t="cortex">
         <button data-m="atlas" aria-pressed="true">Atlas</button>
         <button data-m="anat" aria-pressed="false">Anatômico</button>
       </div>
-      <div class="seg" id="cuts"><span class="segl">Corte</span><button data-a="none" aria-pressed="true">Nenhum</button><button data-a="sag" aria-pressed="false">Sagital</button><button data-a="cor" aria-pressed="false">Coronal</button><button data-a="ax" aria-pressed="false">Axial</button></div>
-      <label class="rng" for="cutp">Posição do corte <input id="cutp" type="range" min="0" max="100" step="1" value="50" disabled></label>
-      <button id="meshbtn" aria-pressed="false">Malha detalhada</button>
-      <span id="mesh" class="meshst"></span>
-      <label class="chk" for="hideL"><input id="hideL" type="checkbox"> Ocultar hemisfério esquerdo</label>
+      <div class="seg" id="cuts" data-t="corte"><span class="segl">Corte</span><button data-a="none" aria-pressed="true">Nenhum</button><button data-a="sag" aria-pressed="false">Sagital</button><button data-a="cor" aria-pressed="false">Coronal</button><button data-a="ax" aria-pressed="false">Axial</button></div>
+      <label class="rng" for="cutp" data-t="corte">Posição do corte <input id="cutp" type="range" min="0" max="100" step="1" value="50" disabled></label>
+      <button id="meshbtn" data-t="cortex" aria-pressed="false">Malha detalhada</button>
+      <span id="mesh" class="meshst" data-t="cortex"></span>
+      <label class="chk" for="hideL" data-t="cortex"><input id="hideL" type="checkbox"> Ocultar hemisfério esquerdo</label>
     </div>
   </section>
   <aside class="panel" id="panel">
+    <div id="grip"><i></i><button id="gripx" aria-label="Fechar painel">×</button></div>
+    <div id="nav">
     <label for="pick">Ir para região ou rede</label>
     <select id="pick"></select>
     <div class="nets" id="nets"></div>
     <p class="lbl">Vias animadas</p>
     <div class="nets" id="circs"></div>
+    <p class="lbl">Onde age o remédio</p>
+    <div class="nets" id="syns"></div>
+    </div>
+    <details id="vis"><summary>Estruturas visíveis <span id="visn"></span></summary><div id="vislist"></div><button id="visall">Mostrar tudo</button></details>
     <article id="info"></article>
     <p class="src">Superfície: fsaverage5 e fsaverage6 (FreeSurfer). Giros e sulcos: atlas de Destrieux (2010), agrupados em regiões didáticas. Estruturas profundas, núcleos do tronco e lóbulos do cerebelo: AAL3v2. Tronco, ventrículos, hipocampo e amígdala: CerebrA. Corpo caloso e substância branca do cerebelo: molde MNI152 2009. Aproximações esquemáticas: cauda do caudado (traçada pela parede do ventrículo lateral), árvore da vida do verme (a partir dos lóbulos), hipófise e corpos mamilares (posição de literatura). Alinhamento entre atlas aproximado, de poucos milímetros. Material didático, não destinado a uso clínico. <button type="button" class="lnk" id="credbtn">Créditos e licenças</button></p>
   </aside>
 </main>
+<nav id="mtabs" aria-label="Comandos"><button data-tab="vista" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Vista</span></button><button data-tab="corte" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 1.5v21" stroke-dasharray="3 2.4"/></svg><span>Corte</span></button><button data-tab="cortex" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Córtex</span></button><button data-tab="vis" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5"/></svg><span>Camadas</span></button><button data-tab="nav" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Explorar</span></button><button data-tab="info" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 10.5h14M5 15h14M5 19.5h8"/></svg><span>Texto</span></button></nav>
 <dialog id="aula" aria-labelledby="aulat">
   <form method="dialog"><button class="x" aria-label="Fechar">×</button></form>
   <h2 id="aulat">Modo aula</h2>
-  <p>Roteiros passo a passo: a câmera, a seleção e a legenda mudam a cada passo. Use ← → ou os botões sobre a imagem; "Tela cheia" amplia só o modelo, para projetar.</p>
+  <p>Roteiros passo a passo: a câmera, a seleção e a legenda mudam a cada passo. Use ← →, um passador de slides, um <button type="button" class="lnk" id="padlnk">controle de videogame</button> ou os botões sobre a imagem; "Tela cheia" amplia só o modelo, para projetar.</p>
   <ul class="alist" id="aulalist"></ul>
   <h3>Criar o seu roteiro</h3>
-  <p>Monte a cena (região, rede ou etapa de circuito, vista, transparência, corte) e copie. O resultado é um passo em JSON; cole-o na lista <code>slides</code> de um roteiro no objeto <code>ROTEIROS</code> do index.html e escreva a legenda em <code>cap</code>.</p>
+  <p>Monte a cena (região, rede ou etapa de circuito, vista, transparência, corte) e copie. O resultado é um passo em JSON; cole-o na lista <code>slides</code> de um roteiro no objeto <code>ROTEIROS</code> do arquivo textos.js e escreva a legenda em <code>cap</code>.</p>
   <button id="capture">Copiar cena atual</button> <span id="captured" class="cnote"></span>
+</dialog>
+<dialog id="pad" aria-labelledby="padt">
+  <form method="dialog"><button class="x" aria-label="Fechar">×</button></form>
+  <h2 id="padt">Controle de videogame</h2>
+  <p>Funciona com DualSense (PS5), DualShock 4 e Xbox, por cabo ou Bluetooth. Para parear o DualSense, segure Create e o botão PS até a luz piscar e escolha-o nos ajustes de Bluetooth. Depois, com esta página aberta, aperte qualquer botão.</p>
+  <table class="padt">
+    <tr><th>Analógico esquerdo</th><td>Girar</td></tr>
+    <tr><th>Analógico direito</th><td>Mover o plano de corte; sem corte, deslocar a imagem</td></tr>
+    <tr><th>R2 / L2</th><td>Aproximar / afastar</td></tr>
+    <tr><th>R1 / L1</th><td>Próximo passo / anterior (aula, via animada ou sinapse)</td></tr>
+    <tr><th>✕</th><td>Córtex transparente ou opaco</td></tr>
+    <tr><th>□</th><td>Alternar corte: sagital, coronal, axial, nenhum</td></tr>
+    <tr><th>△</th><td>Isolar a estrutura selecionada ou mostrar tudo</td></tr>
+    <tr><th>○</th><td>Voltar à cena inicial; fechar janelas</td></tr>
+    <tr><th>Direcional</th><td>Vistas: ↑ superior, ↓ inferior, ← lateral, → medial</td></tr>
+    <tr><th>Options</th><td>Esta ajuda</td></tr>
+  </table>
 </dialog>
 <dialog id="cred" aria-labelledby="credt">
   <form method="dialog"><button class="x" aria-label="Fechar">×</button></form>
   <h2 id="credt">Créditos e licenças</h2>
   <p>Este atlas é material didático. Os modelos são médias de grupo, não cérebros de pacientes, e não devem ser usados para diagnóstico ou planejamento clínico.</p>
   <h3>Licenças deste atlas</h3>
-  <p>Código (HTML, CSS, JavaScript e o script de exportação): GNU GPL versão 3. Textos didáticos (descrições das regiões, redes e vias, roteiros do modo aula e questões do quiz): © 2026 Gustavo Faria, <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br">CC BY-NC 4.0</a>, uso não comercial com atribuição. Dados: córtex (<code>cortex-5.bin</code>, <code>cortex-6.bin</code>) sob a licença do FreeSurfer; estruturas profundas (<code>profundas.bin</code>) sob GPL versão 3. Código-fonte e detalhes: <a href="https://github.com/gucfaria/atlas-cerebral-3d">github.com/gucfaria/atlas-cerebral-3d</a>.</p>
+  <p>Código (<code>index.html</code> e o script de exportação): GNU GPL versão 3. Textos didáticos, no arquivo <code>textos.js</code> (descrições das regiões, redes e vias, roteiros do modo aula e questões do quiz): © 2026 Gustavo Faria, <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br">CC BY-NC 4.0</a>, uso não comercial com atribuição. Dados: córtex (<code>cortex-5.bin</code>, <code>cortex-6.bin</code>) sob a licença do FreeSurfer; estruturas profundas (<code>profundas.bin</code>) sob GPL versão 3. Código-fonte e detalhes: <a href="https://github.com/gucfaria/atlas-cerebral-3d">github.com/gucfaria/atlas-cerebral-3d</a>.</p>
   <h3>Superfície cortical e parcelamento</h3>
   <p><b>fsaverage5 / fsaverage6</b> (superfície pial e profundidade sulcal) e <b>atlas de Destrieux</b> (aparc.a2009s), distribuídos com o FreeSurfer. Fischl B e cols., Hum Brain Mapp 1999;8:272-84. Destrieux C, Fischl B, Dale A, Halgren E. NeuroImage 2010;53:1-15.</p>
   <p><b>Modificações:</b> superfícies pial e branca convertidas para formato próprio, com coordenadas arredondadas a 0,01 mm; os 76 rótulos de Destrieux foram reagrupados em regiões didáticas e transferidos para a fsaverage6 por vizinho mais próximo na esfera. Esta não é a versão original do Software.</p>
@@ -176,417 +267,20 @@ dialog .x{position:absolute;right:14px;top:14px;min-height:40px;width:40px;paddi
   <p><b>CerebrA</b>, rótulo do tronco encefálico, no espaço MNI-ICBM2009c simétrico. Manera AL, Dadar M, Fonov V, Collins DL. Sci Data 2020;7:237. Dedicado ao domínio público (CC0 1.0). <a href="https://gin.g-node.org/doi/CerebrA">gin.g-node.org/doi/CerebrA</a> Usado também para ventrículos, hipocampo e amígdala.</p>
   <p><b>MNI ICBM152 2009</b> (molde não linear, mapa de probabilidade de substância branca, distribuído com o nilearn), usado para o corpo caloso e a substância branca do cerebelo. Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies. The authors and McGill University make no representations about the suitability of this software for any purpose. It is provided “as is” without express or implied warranty. Fonov VS et al. NeuroImage 2011;54(1):313–27. <a href="https://www.bic.mni.mcgill.ca/ServicesAtlases/ICBM152NLin2009">bic.mni.mcgill.ca</a></p>
   <p><b>Estruturas esquemáticas.</b> A cauda do caudado, a árvore da vida do verme, a hipófise e os corpos mamilares não existem nos atlas usados; foram construídos a partir deles (parede ventricular, lóbulos do verme) ou de coordenadas de literatura (hipófise em MNI 0, 2, −32 mm; corpos mamilares em ±3,5, −10, −13,5 mm), com forma simplificada.</p>
+  <h3>Livros consultados</h3>
+  <p>Os dados de volume, produção e percurso do líquor foram conferidos em Blumenfeld H, <i>Neuroanatomy through Clinical Cases</i>, 3ª ed. (Sinauer/Oxford), cap. 5, e Rohkamm R, <i>Color Atlas of Neurology</i> (Thieme, 2004). Blumenfeld também serviu para conferir parte das questões do quiz. Os textos são próprios; nenhuma figura foi reproduzida.</p>
   <h3>Software</h3>
-  <p>Three.js r128 (licença MIT). Fonte Manrope (SIL Open Font License), via Google Fonts.</p>
+  <p>Three.js r128 (© 2010–2021 three.js authors, licença MIT), incluído em <code>vendor/</code>. Fonte Manrope (SIL Open Font License), via Google Fonts.</p>
   <h3>Limitações</h3>
   <p>Os atlas vêm de espaços de referência próximos mas não idênticos (fsaverage ≈ MNI305; AAL3 e CerebrA em variantes do MNI152), o que deixa diferenças de poucos milímetros entre córtex e estruturas profundas. O agrupamento em regiões didáticas simplifica limites que, no cérebro real, são graduais e variam entre pessoas.</p>
 </dialog>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="textos.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
-
-const R={
-cpf_dorsolateral:{n:'CPF dorsolateral',s:'BA 9 e 46 · giros frontais superior e médio (face lateral)',g:'Córtex pré-frontal',c:'#3f7fd6',v:'lat',
-p:'É o "gerente" do cérebro: segura informações em mente por alguns segundos, organiza os passos de uma tarefa e ajuda a mudar de estratégia quando algo não funciona.',
-f:'Núcleo da rede executiva central (frontoparietal). Mantém e manipula representações na memória de trabalho, seleciona regras de ação e exerce controle top-down sobre regiões posteriores e subcorticais.',
-l:['Memória de trabalho (manipulação, não só armazenamento)','Planejamento e sequenciamento de metas','Flexibilidade cognitiva (Wisconsin, Trail Making B)','Inibição de respostas prepotentes, junto com o CPF ventrolateral','Regulação emocional por reavaliação cognitiva'],
-k:['cpf_ventrolateral','parietal_sup','parietal_inf','cingulo_anterior','ganglios','talamo','cerebelo_cog'],
-x:'Síndrome disexecutiva (perseveração, desorganização, déficit de planejamento) em lesões, na DFT e na doença de pequenos vasos. Hipoativação na esquizofrenia (hipofrontalidade) e em tarefas executivas no TDAH. O CPFDL esquerdo é o alvo clássico da EMTr na depressão resistente; o protocolo SAINT escolhe o alvo pela anticorrelação com o cíngulo subgenual.'},
-cpf_ventrolateral:{n:'CPF ventrolateral',s:'BA 44, 45 e 47 · giro frontal inferior',g:'Córtex pré-frontal',c:'#5aa6e8',v:'lat',
-p:'Ajuda a frear impulsos e, do lado esquerdo, a produzir a fala.',
-f:'Giro frontal inferior. À esquerda, as partes opercular e triangular formam a área de Broca (produção e sintaxe). À direita, é nó central da inibição de resposta (tarefa stop-signal) e da reorientação da atenção para estímulos inesperados.',
-l:['Produção da fala e processamento sintático (esquerdo)','Inibição motora e controle de interferência (direito)','Recuperação e seleção semântica controlada','Reorientação atencional (rede ventral)','Reavaliação emocional, junto com o CPFDL'],
-k:['cpf_dorsolateral','temporal_lateral','insula','ganglios','parietal_inf'],
-x:'Afasia de Broca (não fluente, agramatismo, compreensão relativamente preservada) em lesões esquerdas. Hipoativação do giro frontal inferior direito em tarefas de inibição é um dos achados mais replicados no TDAH e nos transtornos por uso de substâncias. A via hiperdireta para o núcleo subtalâmico é a base do "freio" de emergência.'},
-cpf_dorsomedial:{n:'CPF dorsomedial e AMS',s:'BA 8 e 9 mediais, BA 6 medial (área motora suplementar e pré-AMS)',g:'Córtex pré-frontal',c:'#2f5fb3',v:'med',
-p:'Ajuda a entender o que os outros pensam e a iniciar ações por iniciativa própria.',
-f:'Face medial do giro frontal superior. A porção anterior participa da mentalização e do pensamento autorreferencial (rede de modo padrão). A posterior inclui a área motora suplementar e a pré-AMS, que iniciam ações autogeradas e sequências motoras.',
-l:['Teoria da mente e julgamento de estados mentais alheios','Pensamento autorreferencial','Iniciação de ações voluntárias autogeradas (AMS)','Sequências motoras e troca de planos (pré-AMS)','Monitoramento de conflito, junto com o cíngulo anterior'],
-k:['cingulo_anterior','cpf_dorsolateral','cortex_motor','ganglios','cingulo_posterior'],
-x:'Lesões da AMS: mutismo acinético transitório, síndrome da mão alienígena e redução da iniciativa motora. A pré-AMS é alvo de neuromodulação em estudos de TOC e síndrome de Tourette. Alterações do CPF dorsomedial na esquizofrenia e no autismo relacionam-se a déficits de mentalização.'},
-cpf_ventromedial:{n:'CPF ventromedial',s:'BA 10 medial, 11 e 14 · giro reto e frontal medial inferior',g:'Córtex pré-frontal',c:'#49c2d9',v:'med',
-p:'Liga as emoções às decisões: dá "peso afetivo" às opções e ajuda a acalmar o medo quando o perigo já passou.',
-f:'Integra sinais viscerais e afetivos ao cálculo de valor (hipótese do marcador somático). Exerce controle inibitório sobre a amígdala e é necessário para a extinção do medo. Nó anterior da rede de modo padrão.',
-l:['Decisão baseada em valor e em consequências futuras','Extinção do medo e sua recordação','Regulação da amígdala e do eixo HPA','Julgamento moral e social','Representação do self e do valor subjetivo'],
-k:['amigdala','cpf_orbitofrontal','cingulo_anterior','hipocampo','ganglios','cingulo_posterior'],
-x:'Phineas Gage e o paciente "Elliot" (Damásio): QI preservado com decisões sociais e financeiras desastrosas, falha no Iowa Gambling Task. Hipoativação e menor acoplamento com a amígdala no TEPT. Implicado na depressão, na desregulação emocional e nas decisões de risco das dependências.'},
-cpf_orbitofrontal:{n:'CPF orbitofrontal',s:'BA 11, 12/47 e 13 · superfície orbital do lobo frontal',g:'Córtex pré-frontal',c:'#7fd8e6',v:'inf',
-p:'Avalia o quanto algo vale a pena (comida, dinheiro, prazer) e ajuda a mudar de rumo quando uma recompensa deixa de compensar.',
-f:'Codifica o valor esperado de estímulos e desfechos, integrando sinais gustativos, olfatórios, viscerais e sociais, e atualiza esse valor quando as contingências mudam. A porção medial responde mais a recompensas; a lateral, a punições.',
-l:['Valor de recompensa e expectativa de desfecho','Aprendizado reverso e flexibilidade afetiva','Saciedade sensorial específica (córtex gustativo secundário)','Controle de impulsos e adiamento de gratificação','Comportamento social apropriado'],
-k:['amigdala','cpf_ventromedial','ganglios','talamo','insula'],
-x:'Hiperatividade da alça orbitofronto-estriato-talâmica no TOC, que tende a normalizar com ISRS ou TCC. Hipoatividade na abstinência e hiper-reatividade a pistas da droga nas dependências (Volkow). Lesões: desinibição e comportamento social inadequado, como na variante comportamental da DFT. Relevante nos transtornos alimentares e no comer compulsivo.'},
-cpf_anterior:{n:'Polo frontal',s:'BA 10 · CPF rostral/anterior',g:'Córtex pré-frontal',c:'#8fb8f0',v:'front',
-p:'Permite manter vários objetivos ao mesmo tempo e lembrar de fazer algo mais tarde.',
-f:'Região proporcionalmente mais expandida no ser humano. Coordena metas hierárquicas: mantém uma tarefa principal suspensa enquanto outra é executada (branching) e integra resultados de várias operações cognitivas.',
-l:['Multitarefa e gestão de submetas','Memória prospectiva (intenções adiadas)','Metacognição e confiança nas próprias decisões','Equilíbrio entre explorar e aproveitar','Raciocínio analógico e relacional'],
-k:['cpf_dorsolateral','cpf_ventromedial','cpf_dorsomedial','cingulo_anterior','parietal_inf'],
-x:'Lesões produzem a "síndrome do executivo desorganizado" (Shallice e Burgess): testes formais normais e falha grave na organização da vida real (Six Elements, Multiple Errands). Comprometido cedo na DFT; relevante para a desorganização do TDAH do adulto.'},
-cingulo_anterior:{n:'Cíngulo anterior',s:'BA 24, 32 e 25 · inclui o córtex subgenual',g:'Córtex cingulado',c:'#e8508a',v:'med',
-p:'Funciona como um alarme interno: percebe quando algo deu errado ou exige mais esforço, e participa do sofrimento causado pela dor.',
-f:'A porção dorsal (BA 24/32) monitora conflito e erro e estima quanto esforço vale investir; é nó da rede de saliência. As porções pregenual e subgenual (BA 25) regulam o afeto e o sistema autonômico.',
-l:['Monitoramento de conflito e de erros (ERN no EEG)','Valor do controle: quanto esforço investir','Componente afetivo-motivacional da dor','Regulação autonômica e visceromotora (subgenual)','Motivação e iniciação de comportamentos'],
-k:['cpf_dorsolateral','insula','amigdala','cpf_dorsomedial','talamo','ganglios'],
-x:'O cíngulo subgenual (área 25) é hiperativo na depressão e foi o primeiro alvo de estimulação cerebral profunda na depressão resistente (Mayberg, 2005). A cingulotomia anterior é usada em TOC e dor refratários. Lesões bilaterais produzem abulia e mutismo acinético. ERN aumentado no TOC e na ansiedade.'},
-cingulo_posterior:{n:'Cíngulo posterior',s:'BA 23 e 31 · retrosplenial (BA 29/30)',g:'Córtex cingulado',c:'#c43f7a',v:'med',
-p:'Fica ativo quando a mente "viaja": lembranças pessoais, planos e devaneios. Também ajuda a se orientar no espaço.',
-f:'Hub central da rede de modo padrão, ativa no repouso e no pensamento interno e desativada em tarefas externas. O córtex retrosplenial traduz entre os referenciais espaciais egocêntrico e alocêntrico.',
-l:['Memória autobiográfica e recordação episódica','Pensamento autorreferencial e devaneio','Navegação espacial (retrosplenial)','Imaginação de cenas e do futuro','Equilíbrio entre foco interno e externo'],
-k:['precuneo','hipocampo','temporal_medial','cpf_ventromedial','parietal_inf','talamo'],
-x:'Hipometabolismo no PET-FDG é um dos sinais mais precoces da doença de Alzheimer, junto com o precúneo. Supressão deficiente da rede de modo padrão durante tarefas associa-se a lapsos de atenção no TDAH; acoplamento com o cíngulo subgenual, à ruminação na depressão. Lesões retrospleniais causam desorientação topográfica.'},
-cortex_premotor:{n:'Córtex pré-motor e campos oculares frontais',s:'BA 6 lateral e BA 8 · terço posterior dos giros frontais e sulco pré-central',g:'Córtex sensório-motor',c:'#e0a526',v:'lat',
-p:'Prepara os movimentos antes de executá-los e leva o olhar para onde queremos prestar atenção.',
-f:'Fica entre o pré-frontal e o córtex motor primário. O pré-motor dorsal seleciona movimentos a partir de pistas e regras; o ventral codifica preensão e ações dirigidas a objetos (com neurônios espelho descritos em macacos). Os campos oculares frontais controlam as sacadas voluntárias e são nó da rede atencional dorsal.',
-l:['Planejamento e seleção de movimentos','Movimentos guiados por pistas externas','Sacadas voluntárias e atenção visuoespacial (campos oculares frontais)','Preensão e ações dirigidas a objetos (pré-motor ventral)','Aprendizado de associações estímulo-resposta'],
-k:['cortex_motor','cpf_dorsolateral','parietal_sup','ganglios','cerebelo_ant'],
-x:'Lesões: apraxia de membro e dificuldade com sequências motoras guiadas, com pouca paresia. Lesão aguda dos campos oculares frontais desvia o olhar para o lado da lesão e pode causar negligência. Erros em antissacadas, sinal de falha inibitória, são descritos no TDAH e na esquizofrenia.'},
-cortex_motor:{n:'Córtex motor primário',s:'BA 4 · giro pré-central (M1) e lóbulo paracentral',g:'Córtex sensório-motor',c:'#f2c230',v:'lat',
-p:'Envia o comando final para os músculos. Cada parte do corpo tem o seu "pedaço" nesta faixa.',
-f:'Origem principal do trato corticoespinhal, com organização somatotópica (homúnculo de Penfield) em que mão e face são super-representadas. Codifica força e direção e reorganiza seus mapas com o treino.',
-l:['Execução de movimentos voluntários','Movimentos finos e fracionados dos dedos','Codificação de força e direção','Aprendizado motor e plasticidade de mapas'],
-k:['cortex_somatosens','cpf_dorsomedial','ganglios','cerebelo_ant','talamo','tronco'],
-x:'Lesões: paresia contralateral com sinais de neurônio motor superior (Babinski, hiper-reflexia). O limiar motor medido em M1 calibra a intensidade da EMT terapêutica. Alvo de ETCC e EMT na reabilitação pós-AVC e na dor crônica.'},
-cortex_somatosens:{n:'Córtex somatossensorial',s:'BA 3, 1 e 2 · giro pós-central (S1)',g:'Córtex sensório-motor',c:'#f5d97a',v:'lat',
-p:'Recebe as sensações do corpo: toque, posição das articulações, temperatura e dor.',
-f:'Recebe do núcleo ventral posterior do tálamo, com somatotopia paralela à de M1. As áreas 3a e 2 tratam propriocepção; 3b e 1, textura e forma. O córtex somatossensorial secundário, no opérculo parietal, integra aspectos mais complexos.',
-l:['Localização e discriminação tátil','Propriocepção e posição do corpo','Temperatura e componente sensório-discriminativo da dor','Base do esquema corporal'],
-k:['cortex_motor','parietal_sup','insula','talamo','parietal_inf'],
-x:'Lesões: hipoestesia contralateral, astereognosia e perda da discriminação de dois pontos. A reorganização de S1 associa-se à dor do membro fantasma. Integração sensorial alterada é descrita no autismo.'},
-parietal_sup:{n:'Lóbulo parietal superior',s:'BA 5 e 7 · inclui o sulco intraparietal',g:'Córtex parietal',c:'#5fb36a',v:'sup',
-p:'Calcula onde as coisas estão em relação ao corpo, para alcançar, pegar e dirigir a atenção.',
-f:'Nó posterior das redes atencional dorsal e executiva frontoparietal. Integra visão e propriocepção para guiar ações (via dorsal, "onde/como"). O sulco intraparietal mantém mapas de prioridade da atenção.',
-l:['Atenção espacial voluntária (top-down)','Coordenação visuomotora de alcance e preensão','Rotação mental e transformações espaciais','Memória de trabalho espacial, junto com o CPFDL'],
-k:['cpf_dorsolateral','occipital','cortex_somatosens','cortex_motor','parietal_inf','precuneo'],
-x:'Lesões bilaterais: síndrome de Bálint (simultanagnosia, ataxia óptica, apraxia oculomotora). Ataxia óptica em lesões unilaterais. Menor ativação frontoparietal em tarefas de atenção é descrita no TDAH.'},
-parietal_inf:{n:'Lóbulo parietal inferior',s:'BA 39 e 40 · giros angular e supramarginal',g:'Córtex parietal',c:'#9fd38b',v:'lat',
-p:'Junta visão, audição e tato. Do lado esquerdo ajuda na leitura, na escrita e nas contas; do direito, a prestar atenção ao espaço todo.',
-f:'Zona de convergência multimodal. À esquerda, giro angular (semântica, leitura, cálculo) e supramarginal (fonologia, praxia). À direita, a junção temporoparietal reorienta a atenção e distingue o self do outro. O giro angular é nó da rede de modo padrão.',
-l:['Leitura, escrita e processamento semântico (esquerdo)','Cálculo e senso numérico','Praxia: planejamento de gestos (esquerdo)','Atenção a todo o espaço e reorientação (direito)','Perspectiva do outro e senso de agência'],
-k:['cpf_dorsolateral','cpf_ventrolateral','temporal_lateral','cingulo_posterior','parietal_sup','occipital'],
-x:'Esquerdo: síndrome de Gerstmann (agrafia, acalculia, agnosia digital, confusão direita-esquerda), alexia com agrafia, afasia de condução e apraxia ideomotora. Direito: negligência espacial unilateral e anosognosia. Alterações do giro angular esquerdo na dislexia e na discalculia.'},
-precuneo:{n:'Precúneo',s:'BA 7 medial · face medial do lobo parietal',g:'Córtex parietal',c:'#3f9a66',v:'med',
-p:'Ajuda a "se ver" na própria história: recordar cenas vividas e imaginar-se em outros lugares.',
-f:'Uma das regiões de maior metabolismo em repouso. Hub posterior da rede de modo padrão, com o cíngulo posterior. Participa das imagens mentais, da recordação episódica rica em detalhes e da consciência de si.',
-l:['Imagem mental visuoespacial','Recordação episódica vívida','Perspectiva em primeira pessoa','Atenção a deslocamentos no espaço'],
-k:['cingulo_posterior','parietal_sup','cpf_dorsomedial','talamo','hipocampo'],
-x:'Deposição precoce de amiloide e hipometabolismo na doença de Alzheimer, em especial na de início precoce. Sua atividade cai na anestesia geral, no sono de ondas lentas e em estados vegetativos, o que sugere papel na consciência. Conectividade alterada com o cíngulo posterior na depressão.'},
-temporal_lateral:{n:'Córtex temporal lateral',s:'BA 21, 22, 38, 41 e 42 · giros temporais superior, médio e inferior',g:'Córtex temporal',c:'#b07ad8',v:'lat',
-p:'Entende sons e palavras, reconhece rostos e guarda o conhecimento geral sobre o mundo.',
-f:'O giro temporal superior abriga o córtex auditivo (giro de Heschl) e, à esquerda, a área de Wernicke. O giro médio processa semântica lexical; o sulco temporal superior, olhar e movimento biológico. O polo temporal anterior é um hub semântico amodal.',
-l:['Compreensão da linguagem falada (Wernicke, esquerdo)','Processamento auditivo e musical','Memória semântica: conceitos e significados','Reconhecimento de rostos e objetos (via ventral)','Percepção social: olhar, expressão e movimento'],
-k:['cpf_ventrolateral','parietal_inf','temporal_medial','occipital','amigdala'],
-x:'Afasia de Wernicke: fala fluente, parafasias e compreensão muito comprometida. Variante semântica da afasia progressiva primária: atrofia temporal anterior, predominando à esquerda. Alucinações auditivas verbais na esquizofrenia associam-se à hiperatividade do giro temporal superior esquerdo. Prosopagnosia em lesões do giro fusiforme direito.'},
-temporal_medial:{n:'Córtex temporal medial',s:'BA 28, 34, 35 e 36 · entorrinal, perirrinal e para-hipocampal',g:'Córtex temporal',c:'#8a5cc0',v:'inf',
-p:'É a porta de entrada da memória: envia ao hipocampo o que vemos e vivemos para ser guardado.',
-f:'Interface entre o neocórtex e o hipocampo. O córtex entorrinal, com células de grade, é a principal entrada do hipocampo. O perirrinal sinaliza objetos e familiaridade; o para-hipocampal, cenas e contextos espaciais.',
-l:['Codificação da memória declarativa','Sensação de familiaridade (perirrinal)','Contexto espacial e cenas (para-hipocampal)','Mapa espacial em grade (entorrinal)'],
-k:['hipocampo','amigdala','cingulo_posterior','temporal_lateral','cpf_orbitofrontal'],
-x:'A camada II do córtex entorrinal é o primeiro sítio de emaranhados neurofibrilares na doença de Alzheimer (estágios de Braak I–II). A atrofia temporal medial na RM (escala MTA de Scheltens) apoia o diagnóstico. Sítio frequente da epilepsia do lobo temporal.'},
-occipital:{n:'Córtex occipital',s:'BA 17, 18 e 19 · áreas visuais V1 a V5',g:'Córtex occipital',c:'#e9776c',v:'lat',
-p:'É o córtex da visão: transforma o sinal dos olhos em formas, cores e movimento.',
-f:'V1 (córtex estriado) recebe do núcleo geniculado lateral com mapa retinotópico. Áreas extraestriadas se especializam em cor (V4) e movimento (V5/MT). Daqui partem a via ventral ("o quê", rumo ao temporal) e a dorsal ("onde/como", rumo ao parietal).',
-l:['Visão primária e mapa do campo visual (V1)','Cor (V4) e movimento (V5/MT)','Origem das vias ventral e dorsal','Imaginação visual'],
-k:['talamo','parietal_sup','parietal_inf','temporal_lateral','precuneo'],
-x:'Lesões de V1: hemianopsia homônima contralateral, muitas vezes com poupança macular; bilaterais, cegueira cortical (síndrome de Anton quando há anosognosia). Acinetopsia em V5, acromatopsia em V4. Aura visual da enxaqueca por depressão alastrante cortical. Alucinações visuais na síndrome de Charles Bonnet e na demência com corpos de Lewy.'},
-insula:{n:'Ínsula',s:'Lobo insular · no fundo do sulco lateral, coberta pelos opérculos',g:'Límbico e integrador',c:'#f39a3d',v:'lat',
-p:'Sente o corpo por dentro (batimentos, fome, náusea) e transforma isso em emoção e em vontade, inclusive a fissura.',
-f:'Córtex interoceptivo. A ínsula posterior recebe o mapa primário do estado corporal (temperatura, dor, sinais viscerais); a anterior o integra a emoção e contexto, gerando sentimentos subjetivos. É nó da rede de saliência e faz a troca entre a rede executiva e a de modo padrão.',
-l:['Interocepção e consciência corporal','Saliência: o que merece atenção agora','Nojo, gustação primária e náusea','Empatia pela dor do outro','Fissura (craving) e antecipação de recompensa'],
-k:['cingulo_anterior','amigdala','cpf_orbitofrontal','cpf_ventrolateral','cortex_somatosens','talamo'],
-x:'Fumantes com lesão insular relataram perda abrupta da vontade de fumar (Naqvi e cols., Science 2007), o que levou a ínsula a ser alvo de EMTr profunda nas dependências. Hiperatividade na ansiedade, no pânico e na somatização. Interocepção alterada nos transtornos alimentares. Atrofia precoce da ínsula anterior na variante comportamental da DFT.'},
-hipocampo:{n:'Hipocampo',s:'Corno de Ammon (CA1–CA4), giro denteado e subículo',g:'Sistema límbico',c:'#2fb39b',v:'lat',d:1,
-p:'Grava as novas memórias de fatos e acontecimentos e ajuda a montar o mapa dos lugares.',
-f:'Estrutura arquicortical do lobo temporal medial. Liga os elementos de uma experiência em um episódio e reativa esses padrões durante o sono para consolidação no neocórtex. As células de lugar formam o mapa cognitivo. A porção anterior associa-se à ansiedade e ao eixo HPA.',
-l:['Codificação de novas memórias episódicas','Consolidação sistêmica durante o sono','Separação e completamento de padrões','Navegação e mapa cognitivo','Retroalimentação negativa do eixo HPA'],
-k:['temporal_medial','amigdala','cpf_ventromedial','cingulo_posterior','talamo','precuneo'],
-x:'Paciente H.M.: amnésia anterógrada grave após ressecção temporal medial bilateral. Esclerose hipocampal na epilepsia do lobo temporal. Atrofia precoce na doença de Alzheimer. Volume reduzido na depressão recorrente e no TEPT. A neurogênese adulta no giro denteado é robusta em roedores, mas segue debatida em humanos; é uma das hipóteses de mecanismo dos antidepressivos.'},
-amigdala:{n:'Amígdala',s:'Complexo amigdaloide · núcleos basolateral, central e corticomedial',g:'Sistema límbico',c:'#f06a45',v:'lat',d:1,
-p:'Detecta perigo e dá peso emocional às experiências. Quando muito ativa, deixa o corpo em alerta mesmo sem ameaça real.',
-f:'O complexo basolateral associa estímulos a desfechos (medo condicionado, valor de recompensa). O núcleo central dispara as respostas de defesa via hipotálamo e tronco (congelamento, taquicardia, cortisol). Modula a consolidação de memórias emocionais no hipocampo.',
-l:['Detecção de ameaça e relevância emocional','Condicionamento de medo e de recompensa','Leitura de expressões faciais, sobretudo de medo','Memórias emocionais mais intensas e duradouras','Ativação autonômica e do eixo HPA'],
-k:['cpf_ventromedial','cpf_orbitofrontal','hipocampo','insula','cingulo_anterior','tronco'],
-x:'Hiper-reatividade no TEPT, na fobia social, no TAG e no pânico, com controle reduzido pelo CPF ventromedial. Lesão bilateral (doença de Urbach-Wiethe, paciente S.M.): ausência de medo e dificuldade em reconhecer expressões de medo. Síndrome de Klüver-Bucy em lesões temporais bilaterais. Estratégias de interferência na reconsolidação no TEPT seguem experimentais.'},
-talamo:{n:'Tálamo',s:'Diencéfalo · mais de 50 núcleos',g:'Estruturas subcorticais',c:'#a08bcf',v:'lat',d:1,
-p:'É a "estação" que distribui quase toda a informação dos sentidos para o córtex e ajuda a regular o sono e a vigília.',
-f:'Relé obrigatório de quase todas as vias sensoriais para o córtex, exceto a olfação. Núcleos de associação (dorsomedial, pulvinar, anterior) participam das alças com o pré-frontal, o cíngulo e o hipocampo. O núcleo reticular controla o fluxo de informação e gera os fusos do sono.',
-l:['Relé sensorial (geniculados lateral e medial, ventral posterior)','Alças córtico-estriado-tálamo-corticais (dorsomedial, ventral anterior e lateral)','Memória: núcleo anterior no circuito de Papez','Atenção visual (pulvinar)','Sono, vigília e fusos do sono'],
-k:['cpf_dorsolateral','cpf_orbitofrontal','cingulo_anterior','ganglios','cortex_motor','tronco'],
-x:'Síndrome de Dejerine-Roussy (dor central após AVC talâmico). Infartos paramedianos bilaterais: hipersonolência, amnésia e alterações comportamentais. Lesão dos núcleos anterior e dorsomedial e dos corpos mamilares na síndrome de Wernicke-Korsakoff. O VIM é alvo de DBS e de ultrassom focado no tremor essencial. Redução de fusos do sono na esquizofrenia.'},
-ganglios:{n:'Núcleos da base',s:'Caudado, putâmen, accumbens, globo pálido, subtalâmico e substância negra',g:'Estruturas subcorticais',c:'#cfa27a',v:'lat',d:1,
-p:'Escolhem qual ação "ganha" entre várias possíveis e transformam ações repetidas em hábito. O núcleo accumbens é o centro da recompensa.',
-f:'Formam alças paralelas com o córtex (motora, associativa e límbica). A via direta (D1) libera ações; a indireta (D2) suprime concorrentes. A dopamina sinaliza o erro de predição de recompensa. Estriado dorsal: hábitos; estriado ventral (accumbens): motivação.',
-l:['Seleção e iniciação de ações','Aprendizado por reforço e formação de hábitos','Motivação e "querer" (accumbens)','Supressão de movimentos e pensamentos concorrentes','Ritmo e automatização motora'],
-k:['cpf_dorsolateral','cpf_orbitofrontal','cingulo_anterior','cortex_motor','talamo','tronco'],
-x:'Doença de Parkinson: perda dopaminérgica da substância negra compacta; NST e GPi são alvos de DBS. Doença de Huntington: degeneração precoce do caudado. TOC e tiques: disfunção da alça orbitofronto-estriatal. Dependências: passagem do controle do estriado ventral (recompensa) para o dorsal (hábito compulsivo) e redução de receptores D2 (Volkow). Base da ação dos antipsicóticos e de seus efeitos extrapiramidais.'},
-cerebelo_ant:{n:'Lobo anterior do cerebelo',s:'Lóbulos I–V dos hemisférios e do verme · cerebelo sensório-motor',g:'Cerebelo e tronco',c:'#8fb4d6',v:'lat',
-p:'Afina os movimentos e o equilíbrio: corrige a força e a direção enquanto andamos ou pegamos algo.',
-f:'Contém o primeiro mapa somatotópico do cerebelo (pés à frente, mão nos lóbulos V–VI). Recebe os tratos espinocerebelares e as fibras córtico-ponto-cerebelares do córtex motor e devolve, pelos núcleos interpósito e denteado, ao tálamo ventral lateral e daí a M1. Compara o comando motor com o retorno sensorial e corrige o erro.',
-l:['Coordenação de membros e da marcha','Ajuste fino de força, direção e tempo do movimento','Aprendizado motor por erro','Tônus e postura'],
-k:['cortex_motor','cortex_premotor','talamo','tronco','cerebelo_cog'],
-x:'Ataxia de marcha de base alargada com membros superiores relativamente poupados na degeneração cerebelar alcoólica, que atinge sobretudo o verme e o lobo anterior. Lesões hemisféricas dão ataxia, dismetria e disdiadococinesia do mesmo lado. Intoxicação por lítio e por anticonvulsivantes (fenitoína, carbamazepina) produz síndrome cerebelar com ataxia, disartria e nistagmo.'},
-cerebelo_cog:{n:'Cerebelo posterolateral (Crus I e II)',s:'Lóbulos VI, Crus I, Crus II e VIIb dos hemisférios · cerebelo cognitivo',g:'Cerebelo e tronco',c:'#6f93c4',v:'lat',
-p:'Ajuda o pensamento a funcionar com ritmo e precisão, como faz com os movimentos: planejar, encontrar palavras, organizar ideias.',
-f:'Maior parte do cerebelo humano, expandida junto com o pré-frontal. Forma alças fechadas com o CPF dorsolateral e o parietal (córtex → ponte → Crus I/II → denteado ventral → tálamo → córtex). Nos mapas de conectividade de repouso, Crus I e II pertencem às redes frontoparietal e de modo padrão. O lóbulo VI é misto: ainda tem a mão do mapa motor e participa da rede de saliência.',
-l:['Funções executivas: planejamento, memória de trabalho e fluência verbal','Linguagem: sintaxe e prosódia (hemisfério direito do cerebelo, ligado ao esquerdo do córtex)','Processamento visuoespacial','Predição e timing aplicados ao pensamento'],
-k:['cpf_dorsolateral','parietal_inf','cpf_ventrolateral','talamo','cerebelo_ant','cerebelo_verme'],
-x:'Síndrome cognitivo-afetiva cerebelar (Schmahmann e Sherman, 1998), em lesões do lobo posterior: disfunção executiva, déficit visuoespacial, alterações de linguagem e, com o verme, desregulação afetiva. Escalas como a CCAS-S ajudam a rastreá-la. Na esquizofrenia, a hipótese da "dismetria cognitiva" (Andreasen) atribui parte dos sintomas a falhas nesta alça córtico-cerebelo-talâmica.'},
-cerebelo_post:{n:'Lóbulos VIII a X do cerebelo',s:'Lóbulo VIII (segundo mapa motor), IX e X (flóculo) · face inferior',g:'Cerebelo e tronco',c:'#a3b7cc',v:'inf',
-p:'Mantém o equilíbrio e a imagem estável quando a cabeça se mexe, e participa de parte do controle dos movimentos.',
-f:'O lóbulo VIII guarda um segundo mapa somatotópico, menor. O lóbulo IX participa da rede de modo padrão e do controle visual do movimento. O lóbulo X (flóculo), com o nódulo do verme, forma o vestibulocerebelo: recebe dos núcleos vestibulares e controla o reflexo vestíbulo-ocular, o seguimento ocular lento e o equilíbrio.',
-l:['Equilíbrio e postura (vestibulocerebelo)','Estabilização do olhar e seguimento ocular lento','Segundo mapa sensório-motor (lóbulo VIII)','Participação na rede de modo padrão (lóbulo IX)'],
-k:['tronco','cerebelo_verme','cerebelo_ant','occipital'],
-x:'Lesões do flóculo: nistagmo vertical para baixo e seguimento ocular lento sacádico. O nistagmo para baixo também aparece na intoxicação por lítio e por anticonvulsivantes e na encefalopatia de Wernicke. Lesões do nódulo, como no meduloblastoma infantil, causam ataxia de tronco e da marcha.'},
-cerebelo_verme:{n:'Verme posterior do cerebelo',s:'Lóbulos VI a X do verme e núcleo fastigial · "cerebelo límbico"',g:'Cerebelo e tronco',c:'#5a7fa8',v:'med',
-p:'Faixa do meio do cerebelo que ajuda a regular as emoções, o corpo por dentro e o movimento dos olhos.',
-f:'O verme posterior e o núcleo fastigial projetam para o hipotálamo, a amígdala, o locus coeruleus, a rafe e a área tegmentar ventral, e participam da regulação afetiva e autonômica. Os lóbulos VI e VII do verme formam o verme oculomotor, que calibra a amplitude das sacadas. A úvula e o nódulo (IX e X) se ligam ao sistema vestibular.',
-l:['Regulação afetiva e do comportamento','Controle autonômico e da postura do tronco','Precisão das sacadas (verme oculomotor)','Integração vestibular'],
-k:['tronco','amigdala','cingulo_anterior','cpf_dorsolateral','cerebelo_cog','cerebelo_post'],
-x:'Lesões do verme posterior concentram o componente afetivo da síndrome cognitivo-afetiva cerebelar: labilidade, desinibição ou embotamento. Em crianças, a ressecção de tumores do verme pode causar a síndrome da fossa posterior (mutismo cerebelar, labilidade emocional). Alterações de volume do verme foram descritas no autismo, no transtorno bipolar e na esquizofrenia, com achados heterogêneos. Num ensaio pequeno, EMTr no cerebelo medial reduziu sintomas negativos da esquizofrenia (Brady e cols., 2019); segue experimental.'},
-tronco:{n:'Tronco encefálico',s:'Mesencéfalo, ponte e bulbo',g:'Cerebelo e tronco',c:'#7d8b99',v:'lat',
-p:'Mantém as funções vitais e abriga os núcleos que produzem dopamina, serotonina e noradrenalina para o cérebro todo.',
-f:'Contém os núcleos dos nervos cranianos III a XII, as grandes vias motoras e sensoriais e o sistema ativador reticular ascendente. Origem dos sistemas neuromoduladores: área tegmentar ventral e substância negra (dopamina), núcleos da rafe (serotonina), locus coeruleus (noradrenalina) e núcleos pedunculopontino e laterodorsal (acetilcolina).',
-l:['Vigília e consciência (sistema ativador reticular)','Dopamina mesolímbica e mesocortical (área tegmentar ventral)','Serotonina (rafe) e noradrenalina (locus coeruleus)','Respiração, ritmo cardíaco e pressão arterial','Controle do sono REM (ponte)'],
-k:['talamo','ganglios','amigdala','cerebelo_verme','cpf_ventromedial','hipocampo'],
-x:'Alvo indireto da maior parte da psicofarmacologia: ISRS e IRSN (rafe e locus coeruleus), estimulantes e antipsicóticos (projeções dopaminérgicas). O locus coeruleus é um dos primeiros sítios de patologia tau na doença de Alzheimer. O transtorno comportamental do sono REM é pródromo de sinucleinopatias. Lesões: síndrome do encarceramento (ponte ventral) e coma (tegmento).'},
-ventriculos:{n:'Sistema ventricular',s:'Ventrículos laterais, terceiro e quarto ventrículos · líquor',g:'Ventrículos',c:'#4a8fd8',v:'lat',d:1,
-p:'São cavidades cheias de líquor, o líquido que banha e protege o cérebro. O líquor é produzido dentro delas e circula até ser absorvido.',
-f:'Os plexos coroides produzem cerca de 500 mL de líquor por dia, para um volume total de cerca de 150 mL. Dos ventrículos laterais, o líquor passa pelos forames interventriculares (de Monro) ao terceiro ventrículo, pelo aqueduto cerebral ao quarto e daí ao espaço subaracnoide. O caudado forma a parede lateral do corno frontal e do corpo; o tálamo, o assoalho do corpo e as paredes do terceiro ventrículo; o hipocampo, o assoalho do corno temporal.',
-l:['Produção e circulação do líquor (plexos coroides)','Amortecimento mecânico e flutuação do encéfalo','Referência anatômica central na neuroimagem'],
-k:['ganglios','talamo','hipocampo','corpo_caloso','tronco'],
-x:'Aumento dos ventrículos laterais na esquizofrenia: achado consistente em grupo desde a tomografia dos anos 1970, de efeito modesto e sem valor diagnóstico individual. Hidrocefalia de pressão normal: alteração da marcha, incontinência urinária e declínio cognitivo, potencialmente reversível com derivação; diagnóstico diferencial de demência. A atrofia da cabeça do caudado na doença de Huntington alarga o corno frontal. Dilatação por atrofia (ex vacuo) na doença de Alzheimer e no alcoolismo.'},
-hipofise:{n:'Hipófise',s:'Adeno-hipófise (anterior) e neuro-hipófise (posterior) · na sela turca',g:'Hipotálamo e hipófise',c:'#e2729b',v:'med',d:1,
-p:'Pequena glândula presa à base do cérebro. Comandada pelo hipotálamo, regula outras glândulas do corpo: suprarrenais, tireoide, ovários e testículos.',
-f:'A adeno-hipófise recebe fatores do hipotálamo pelo sistema porta hipofisário e libera ACTH, TSH, LH, FSH, GH e prolactina. A neuro-hipófise é um prolongamento do hipotálamo e libera vasopressina (ADH) e ocitocina. A dopamina do núcleo arqueado (via tuberoinfundibular) inibe a prolactina de forma contínua. Forma e posição no modelo são esquemáticas.',
-l:['Eixo do estresse (hipotálamo-hipófise-adrenal)','Eixos tireoidiano e gonadal','Prolactina, sob inibição dopaminérgica','Vasopressina e equilíbrio de água','Ocitocina: parto, lactação e comportamento social'],
-k:['amigdala','hipocampo','cpf_ventromedial','tronco'],
-x:'Hiperprolactinemia por bloqueio D2 na via tuberoinfundibular, mais com risperidona, paliperidona e antipsicóticos típicos de alta potência: amenorreia, galactorreia, disfunção sexual e perda de massa óssea. Hipercortisolismo e falha de supressão no teste da dexametasona na depressão melancólica. Sintomas psiquiátricos na síndrome de Cushing e na doença de Addison. Hiponatremia com ISRS (secreção inapropriada de ADH), carbamazepina e oxcarbazepina, sobretudo em idosos. Tumores hipofisários podem comprimir o quiasma óptico (hemianopsia bitemporal).'},
-corpos_mamilares:{n:'Corpos mamilares',s:'Hipotálamo posterior · núcleos mamilares medial e lateral',g:'Sistema límbico',c:'#e0c35a',v:'med',d:1,
-p:'Duas pequenas saliências na base do cérebro que fazem parte do circuito da memória.',
-f:'Recebem o fórnix, que vem do hipocampo e do subículo, e projetam ao núcleo anterior do tálamo pelo trato mamilotalâmico (circuito de Papez). O núcleo mamilar lateral participa do sistema de direção da cabeça, ligado à navegação. Forma e posição no modelo são esquemáticas.',
-l:['Memória episódica (circuito de Papez)','Navegação: células de direção da cabeça','Elo entre o hipocampo e o tálamo anterior'],
-k:['hipocampo','talamo','cingulo_posterior','tronco'],
-x:'Encefalopatia de Wernicke por deficiência de tiamina (alcoolismo, desnutrição, hiperêmese, após cirurgia bariátrica): confusão, ataxia e oftalmoplegia, com a tríade completa em minoria dos casos; lesão e depois atrofia dos corpos mamilares na ressonância. Em pacientes de risco, dar tiamina parenteral antes de glicose. Evolução para síndrome de Korsakoff: amnésia anterógrada e retrógrada, com confabulação.'},
-corpo_caloso:{n:'Corpo caloso',s:'Rostro, joelho, corpo e esplênio · maior comissura entre os hemisférios',g:'Substância branca',c:'#e6dfd2',v:'med',d:1,
-p:'É a ponte que liga os dois lados do cérebro para que trabalhem juntos.',
-f:'Maior comissura do encéfalo, com cerca de 200 milhões de axônios. O joelho conecta os pré-frontais; o corpo, as áreas motoras e parietais; o esplênio, as regiões occipitais e temporais.',
-l:['Transferência de informação entre os hemisférios','Coordenação bimanual','Integração dos dois hemicampos visuais'],
-k:['cpf_dorsolateral','cortex_motor','occipital','cingulo_anterior'],
-x:'Calosotomia na epilepsia refratária: síndrome de desconexão (pacientes split-brain de Sperry e Gazzaniga). Doença de Marchiafava-Bignami no alcoolismo. Agenesia do corpo caloso. Menor integridade da substância branca (DTI) descrita na esquizofrenia, no autismo e no TDAH.'}
-};
-
-const NET={
-dmn:{n:'Rede de modo padrão',m:['cpf_ventromedial','cpf_dorsomedial','cingulo_posterior','precuneo','parietal_inf','temporal_medial','hipocampo'],
-f:'Ativa no repouso, no pensamento autorreferencial, na memória autobiográfica e na imaginação do futuro; desativa quando a atenção se volta para tarefas externas. Hubs: cíngulo posterior/precúneo e CPF medial.',
-x:'Supressão deficiente durante tarefas associa-se a lapsos de atenção no TDAH; hiperconectividade, à ruminação na depressão. É o primeiro alvo do amiloide na doença de Alzheimer.'},
-cen:{n:'Rede executiva central',m:['cpf_dorsolateral','cpf_ventrolateral','cpf_anterior','parietal_sup','parietal_inf','cerebelo_cog'],
-f:'Rede frontoparietal de controle cognitivo: memória de trabalho, manutenção de regras de tarefa, planejamento e atenção sustentada. Inclui Crus I e II do cerebelo, ligados ao CPF dorsolateral por alças fechadas. Funciona em oposição à rede de modo padrão.',
-x:'Hipoativação na esquizofrenia, no TDAH e na depressão. O CPFDL é o principal alvo cortical de EMTr.'},
-sal:{n:'Rede de saliência',m:['insula','cingulo_anterior','amigdala','tronco'],
-f:'Detecta o que é relevante dentro e fora do corpo e faz a troca entre a rede executiva e a de modo padrão. Nós: ínsula anterior e cíngulo anterior dorsal, com amígdala e núcleos dopaminérgicos do tronco.',
-x:'Modelo transdiagnóstico da "troca defeituosa" entre redes (Menon, 2011). Hiper-reatividade na ansiedade e no TEPT; saliência excessiva a pistas da droga nas dependências.'},
-rew:{n:'Circuito de recompensa',m:['tronco','ganglios','cpf_orbitofrontal','cpf_ventromedial','amigdala','hipocampo','cingulo_anterior'],
-f:'Via mesocorticolímbica: neurônios dopaminérgicos da área tegmentar ventral projetam para o núcleo accumbens, o pré-frontal, a amígdala e o hipocampo, sinalizando o erro de predição de recompensa e o "querer".',
-x:'Base neurobiológica das dependências químicas e comportamentais e da anedonia na depressão. Local de ação dos estimulantes, da bupropiona e, possivelmente, dos análogos de GLP-1 na redução do consumo.'},
-papez:{n:'Circuito de Papez',m:['hipocampo','corpos_mamilares','talamo','cingulo_anterior','cingulo_posterior','temporal_medial'],
-f:'Hipocampo → fórnix → corpos mamilares → núcleo anterior do tálamo → giro do cíngulo → córtex entorrinal → hipocampo. Proposto em 1937 como circuito da emoção, hoje é entendido sobretudo como circuito da memória episódica.',
-x:'Amnésia de Korsakoff (corpos mamilares e tálamo), amnésia após infartos talâmicos anteriores e comprometimento precoce na doença de Alzheimer.'},
-cstc:{n:'Alça córtico-estriado-tálamo-cortical',m:['cpf_orbitofrontal','cingulo_anterior','cpf_dorsomedial','ganglios','talamo'],
-f:'Alças paralelas córtex → estriado → globo pálido → tálamo → córtex. As alças orbitofrontal e cingulada ligam a avaliação de ameaça e de valor à repetição de comportamentos.',
-x:'Modelo neurobiológico do TOC e dos tiques. Alvos de DBS (cápsula interna ventral / estriado ventral), de capsulotomia e de EMTr profunda aprovada para TOC.'}
-};
-
-/* Circuitos animados (vias esquemáticas, não tractografia).
-   Circuito: c = cor; src = malha que pulsa; show = núcleos ocultos que ficam visíveis; net = rede ligada;
-   back = seleção ao sair (se não houver net); legend = legenda de cores.
-   nodes: {mesh, half} (centróide da malha; half = só a metade direita) | {reg:[ids]} (centro das regiões
-   no hemisfério direito) | {mm:[x,y,z]} (RAS em mm); d = deslocamento em mm [direita, anterior, superior];
-   mark = desenha um ponto (para estruturas sem malha).
-   paths: {pts:[nó | {mm} | {at:[a,b,t], xAt?:[a,b,t], d?}], c?}.
-   Etapa: paths = vias visíveis com pulsos; anim = vias desenhadas nesta etapa (os alvos acendem na chegada);
-   lit/hit = malhas por chave; reg/hreg = regiões do córtex; tag = [nó, rótulo]. */
-const PFC_REW=['cpf_ventromedial','cpf_orbitofrontal','cingulo_anterior','cpf_dorsolateral'];
-const CORTEX=Object.keys(R).filter(k=>!R[k].d&&!/^(cerebelo|tronco|corpo_caloso)/.test(k));
-const GLU='#ff6a5a',GABA='#5a8cff';
-const CIRC={
-rew:{n:'Circuito de recompensa',short:'Recompensa',sub:'Vias dopaminérgicas mesolímbica e mesocortical',c:'#ffb020',src:'vta',show:['vta'],net:'rew',
-nodes:{vta:{mesh:'vta',half:1},acc:{mesh:'accumbens_rh'},pfc:{reg:['cpf_ventromedial'],d:[0,0,12]}},
-paths:{lim:{pts:['vta',{at:['vta','acc',0.5],d:[0,0,-4]},'acc']},
-  cort:{pts:['vta',{at:['vta','acc',0.45],xAt:['vta','vta',0],d:[0,0,-3]},{at:['vta','acc',1],xAt:['vta','acc',0.5],d:[0,8,2]},'pfc']}},
-steps:[
-{t:'Área tegmentar ventral',s:'Mesencéfalo ventral · neurônios dopaminérgicos (grupo A10)',tag:['vta','Área tegmentar ventral'],
- p:'Aqui ficam os neurônios que produzem dopamina para o circuito da motivação. Eles "acendem" quando algo sai melhor do que o esperado.',
- f:'Os corpos celulares dopaminérgicos da ATV ficam perto da linha média do mesencéfalo, medialmente à substância negra. Disparam de forma tônica, em baixa frequência, e em salvas (modo fásico) quando uma recompensa, ou uma pista que a anuncia, é melhor do que o esperado; quando é pior, o disparo cai. Esse sinal é o erro de predição de recompensa (Schultz, 1997). A ATV também tem neurônios GABAérgicos e glutamatérgicos.',
- paths:[],lit:['vta'],reg:[]},
-{t:'Via mesolímbica',s:'ATV → núcleo accumbens, pelo feixe prosencefálico medial',tag:['acc','Núcleo accumbens'],
- p:'A dopamina viaja até o núcleo accumbens, região ligada à vontade de ir atrás do que dá prazer.',
- f:'Os axônios sobem pelo feixe prosencefálico medial, atravessam o hipotálamo lateral e chegam ao estriado ventral. A mesma via manda ramos para a amígdala, o hipocampo e o septo, que não aparecem na animação. O sinal fásico no accumbens marca quais estímulos e ações merecem ser buscados.',
- paths:['lim'],anim:['lim'],lit:['vta'],reg:[],hit:['accumbens_rh'],hreg:[]},
-{t:'Núcleo accumbens',s:'Estriado ventral · core e shell',tag:['acc','Núcleo accumbens'],
- p:'O accumbens transforma a expectativa de recompensa em vontade de agir. É mais o "querer" do que o "gostar".',
- f:'A dopamina age em neurônios espinhosos médios com receptores D1 (via direta, favorece a aproximação) e D2 (via indireta). O accumbens integra entradas do pré-frontal, da amígdala e do hipocampo e projeta ao pálido ventral, que retorna ao pré-frontal pelo tálamo dorsomedial. A dopamina aqui sustenta a motivação e a saliência de incentivo ("querer"); o prazer em si ("gostar") depende mais de sistemas opioides e endocanabinoides (Berridge).',
- paths:['lim'],lit:['vta','accumbens_rh'],reg:[]},
-{t:'Via mesocortical',s:'ATV → córtex pré-frontal',tag:['pfc','Córtex pré-frontal'],
- p:'Outro ramo leva dopamina ao córtex pré-frontal, onde ajuda a manter o foco e a pesar o valor das escolhas.',
- f:'Neurônios da ATV projetam ao CPF medial, orbitofrontal, cíngulo anterior e dorsolateral. A dopamina cortical, sobretudo via receptores D1, estabiliza a memória de trabalho e a avaliação de valor numa curva em U invertido: tanto a falta quanto o excesso prejudicam. No córtex o transportador de dopamina é escasso e boa parte da recaptação é feita pelo transportador de noradrenalina, por isso a atomoxetina aumenta a dopamina pré-frontal.',
- paths:['lim','cort'],anim:['cort'],lit:['vta','accumbens_rh'],reg:[],hit:[],hreg:PFC_REW},
-{t:'Visão de conjunto',s:'Sistema mesocorticolímbico',tag:null,
- p:'O circuito liga o que esperamos ao que fazemos: aprende o que vale a pena e dá o empurrão para buscar. Quando se desregula, aparece na dependência, na anedonia e na psicose.',
- f:'O sinal dopaminérgico ensina ao accumbens e ao pré-frontal o valor de pistas e ações. O pré-frontal, por sua vez, regula a ATV e o accumbens por projeções glutamatérgicas descendentes.',
- x:'Dependências: as drogas elevam a dopamina no accumbens além das recompensas naturais (cocaína e anfetaminas agem direto no transportador; opioides, álcool e nicotina, indiretamente, pela ATV), e o uso crônico reduz os receptores D2 estriatais (Volkow). Depressão: a anedonia associa-se a menor resposta do estriado ventral à recompensa. Esquizofrenia: no modelo clássico, excesso de dopamina subcortical nos sintomas positivos (a PET mostra o aumento mais no estriado associativo do que no ventral) e falta de dopamina pré-frontal nos negativos e cognitivos. Os antipsicóticos bloqueiam D2 em todas as vias, o que explica efeitos motores (via nigroestriatal) e hiperprolactinemia (via tuberoinfundibular).',
- paths:['lim','cort'],lit:['vta','accumbens_rh'],reg:PFC_REW}
-]},
-
-nigro:{n:'Via nigroestriatal',short:'Nigroestriatal',sub:'Dopamina da substância negra para o estriado dorsal',c:'#ffb020',src:'sn',show:['sn'],back:{t:'r',id:'ganglios'},
-nodes:{sn:{mesh:'sn',half:1},put:{mesh:'putamen_rh'},cau:{mm:[15.7,10,10.1]}},  /* cau: centro do caudado do AAL3 sem a cauda (a média da malha escorregaria para trás) */
-paths:{put:{pts:['sn',{at:['sn','put',0.5],d:[0,0,-3]},'put']},cau:{pts:['sn',{at:['sn','cau',0.5],d:[-2,0,-2]},'cau']}},
-steps:[
-{t:'Substância negra',s:'Mesencéfalo · parte compacta (grupo A9) e parte reticulada',tag:['sn','Substância negra'],
- p:'Faixa escura no mesencéfalo cujos neurônios produzem a dopamina que ajuda a iniciar os movimentos e a dar ritmo a eles.',
- f:'A parte compacta concentra neurônios dopaminérgicos pigmentados por neuromelanina, que dão a cor escura vista a olho nu. A parte reticulada é GABAérgica e funciona como estação de saída dos núcleos da base, ao lado do globo pálido interno. A malha mostra as duas partes juntas.',
- paths:[],lit:['sn'],reg:[]},
-{t:'Via nigroestriatal',s:'Substância negra compacta → caudado e putâmen (estriado dorsal)',tag:['put','Putâmen'],
- p:'A dopamina sobe da substância negra até o estriado, que precisa dela para liberar os movimentos desejados.',
- f:'É a maior das vias dopaminérgicas, e o estriado dorsal é a região de maior concentração de dopamina do encéfalo. Os axônios sobem pelo feixe prosencefálico medial e pela cápsula interna. O putâmen recebe sobretudo a parte ligada ao movimento; o caudado, a ligada às alças associativas.',
- paths:['put','cau'],anim:['put','cau'],lit:['sn'],reg:[],hit:['putamen_rh','caudado_rh'],hreg:[]},
-{t:'Estriado dorsal',s:'Vias direta (D1) e indireta (D2)',tag:['put','Putâmen'],
- p:'No estriado, a dopamina funciona como acelerador para o movimento escolhido e como freio para os concorrentes.',
- f:'A dopamina excita os neurônios D1 da via direta (estriado → globo pálido interno e substância negra reticulada), que liberam o tálamo motor, e inibe os D2 da via indireta (pelo pálido externo e pelo núcleo subtalâmico), que freiam o movimento. O efeito líquido é facilitar a ação selecionada. O putâmen participa das alças motoras e da automatização de hábitos; o caudado, das alças com o pré-frontal.',
- paths:['put','cau'],lit:['sn','putamen_rh','caudado_rh','palido_rh'],reg:[]},
-{t:'Relevância clínica',s:'Parkinson, antipsicóticos e imagem',tag:null,
- p:'Quando falta dopamina nesta via, os movimentos ficam lentos e rígidos, como na doença de Parkinson. Remédios que bloqueiam a dopamina podem causar efeitos parecidos.',
- f:'Os sintomas motores do Parkinson só aparecem quando já se perdeu boa parte dos neurônios da parte compacta e a maior parte da dopamina do putâmen.',
- x:'Doença de Parkinson: bradicinesia, rigidez e tremor de repouso; levodopa e agonistas dopaminérgicos repõem o sinal, e os agonistas podem desencadear transtornos do controle de impulsos (jogo, compras, hipersexualidade). Antipsicóticos que bloqueiam D2 nesta via causam distonia aguda, acatisia, parkinsonismo e, com o uso prolongado, discinesia tardia; o risco é maior com alta ocupação D2 (haloperidol) e menor com quetiapina e clozapina. O SPECT do transportador de dopamina mostra a perda pré-sináptica e ajuda a separar a demência com corpos de Lewy da doença de Alzheimer.',
- paths:['put','cau'],lit:['sn','putamen_rh','caudado_rh','palido_rh'],reg:[]}
-]},
-
-lc:{n:'Locus coeruleus e noradrenalina',short:'Locus coeruleus',sub:'Projeções noradrenérgicas difusas',c:'#4fc3ff',src:'lc',show:['lc'],back:{t:'r',id:'tronco'},
-nodes:{lc:{mesh:'lc',half:1},tal:{mesh:'talamo_rh'},hip:{mesh:'hipocampo_rh'},cb:{mesh:'cerebelo_cog',half:1},pfc:{reg:['cpf_dorsomedial']},post:{reg:['precuneo']}},
-paths:{tal:{pts:['lc',{mm:[7,-30,-14]},'tal']},
-  pfc:{pts:['lc',{mm:[7,-30,-14]},{mm:[6,-8,-8]},{mm:[6,22,-4]},{mm:[7,36,14]},'pfc']},
-  post:{pts:['lc',{mm:[7,-32,-12]},{mm:[9,-44,10]},'post']},
-  hip:{pts:['lc',{mm:[16,-33,-20]},'hip']},
-  cb:{pts:['lc',{mm:[18,-48,-32]},'cb']}},
-steps:[
-{t:'Locus coeruleus',s:'Ponte dorsal, no assoalho do quarto ventrículo · grupo A6',tag:['lc','Locus coeruleus'],
- p:'Um núcleo minúsculo no tronco que produz quase toda a noradrenalina do cérebro e regula o quanto estamos alertas.',
- f:'Tem poucas dezenas de milhares de neurônios de cada lado, mas é a principal fonte de noradrenalina do córtex, do hipocampo e do cerebelo. Funciona em dois modos (Aston-Jones e Cohen): fásico, com disparos ligados a estímulos relevantes durante a atenção focada, e tônico alto, que favorece a distração e a busca de alternativas. Quase silencia no sono REM.',
- paths:[],lit:['lc'],reg:[]},
-{t:'Projeções ascendentes',s:'Locus coeruleus → tálamo, córtex, hipocampo e cerebelo',tag:['pfc','Córtex pré-frontal'],
- p:'Os axônios se ramificam por quase todo o cérebro, como uma rede de irrigação que ajusta o volume do sinal em toda parte ao mesmo tempo.',
- f:'Cada neurônio tem axônios muito ramificados que atingem regiões distantes. O feixe noradrenérgico dorsal leva as fibras ao tálamo, à amígdala, ao hipocampo e a todo o neocórtex; outros ramos vão ao cerebelo e descem à medula (este não aparece). A animação mostra alguns ramos representativos; a inervação cortical real é difusa.',
- paths:['tal','pfc','post','hip','cb'],anim:['tal','pfc','post','hip','cb'],lit:['lc'],reg:[],hit:['talamo_rh','hipocampo_rh','amigdala_rh','cerebelo_cog'],hreg:CORTEX},
-{t:'Alerta, atenção e estresse',s:'Receptores α1, α2 e β',tag:null,
- p:'A noradrenalina deixa o cérebro pronto para responder: na dose certa melhora o foco; em excesso, deixa ansioso e disperso.',
- f:'No pré-frontal, a noradrenalina segue uma curva em U invertido: em nível moderado, receptores α2A pós-sinápticos fortalecem a memória de trabalho; em excesso, como no estresse agudo, receptores α1 e β prejudicam o pré-frontal e favorecem respostas mais automáticas (Arnsten). Autorreceptores α2 no próprio locus coeruleus reduzem o disparo.',
- paths:['tal','pfc','post','hip','cb'],lit:['lc','talamo_rh','hipocampo_rh','amigdala_rh','cerebelo_cog'],reg:CORTEX},
-{t:'Relevância clínica',s:'TDAH, abstinência, ansiedade e neurodegeneração',tag:null,
- p:'Muitos remédios psiquiátricos agem neste sistema: alguns aumentam a noradrenalina, outros acalmam o seu disparo.',
- f:'O sistema é alvo direto de medicamentos para TDAH, depressão, ansiedade e abstinência de opioides.',
- x:'TDAH: atomoxetina (inibe o transportador de noradrenalina), guanfacina e clonidina (agonistas α2A). Abstinência de opioides: a hiperatividade do locus coeruleus explica boa parte dos sintomas autonômicos, aliviados pela clonidina e pela lofexidina. Ansiedade, pânico e TEPT associam-se a hiper-reatividade noradrenérgica; a prazosina para pesadelos do TEPT tem resultados mistos. IRSN, bupropiona e mirtazapina (antagonista α2) aumentam a noradrenalina. O locus coeruleus é um dos primeiros locais com tau na doença de Alzheimer e degenera na doença de Parkinson.',
- paths:['tal','pfc','post','hip','cb'],lit:['lc','talamo_rh','hipocampo_rh','amigdala_rh','cerebelo_cog'],reg:CORTEX}
-]},
-
-rafe:{n:'Núcleos da rafe e serotonina',short:'Rafe',sub:'Projeções serotoninérgicas ascendentes',c:'#d86bff',src:'rafe',show:['rafe'],back:{t:'r',id:'tronco'},
-nodes:{rafe:{mesh:'rafe',half:1},pfc:{reg:['cpf_ventromedial'],d:[0,0,12]},cing:{reg:['cingulo_anterior']},hip:{mesh:'hipocampo_rh'},amig:{mesh:'amigdala_rh'},acc:{mesh:'accumbens_rh'}},
-paths:{pfc:{pts:['rafe',{mm:[4,-14,-12]},{mm:[5,8,-10]},'pfc']},
-  cing:{pts:['rafe',{mm:[4,-14,-12]},{mm:[5,8,-8]},{mm:[5,26,2]},'cing']},
-  hip:{pts:['rafe',{mm:[14,-26,-14]},'hip']},
-  amig:{pts:['rafe',{mm:[14,-12,-16]},'amig']},
-  acc:{pts:['rafe',{mm:[6,-6,-11]},'acc']}},
-steps:[
-{t:'Núcleos da rafe',s:'Rafe dorsal e mediana · mesencéfalo e ponte (grupos B7 e B8)',tag:['rafe','Núcleos da rafe'],
- p:'Grupos de neurônios na linha média do tronco que produzem a serotonina usada pelo cérebro todo.',
- f:'Os núcleos rostrais (dorsal e mediano) inervam o prosencéfalo. Os caudais (magno, pálido e obscuro) descem à medula, modulam a dor e a função motora, e não estão no modelo. A rafe dorsal é a maior fonte de serotonina do córtex e do estriado; a mediana projeta mais ao hipocampo e ao septo.',
- paths:[],lit:['rafe'],reg:[]},
-{t:'Projeções ascendentes',s:'Rafe → pré-frontal, cíngulo, estriado, amígdala e hipocampo',tag:['pfc','Córtex pré-frontal'],
- p:'A serotonina é distribuída às regiões que regulam o humor, o medo, a impulsividade e a memória.',
- f:'As fibras sobem pelo feixe prosencefálico medial e se espalham de forma difusa. A animação mostra ramos representativos; a inervação real cobre quase todo o encéfalo, incluindo tálamo e hipotálamo.',
- paths:['pfc','cing','hip','amig','acc'],anim:['pfc','cing','hip','amig','acc'],lit:['rafe'],reg:[],hit:['hipocampo_rh','amigdala_rh','accumbens_rh'],hreg:['cpf_ventromedial','cpf_orbitofrontal','cingulo_anterior','cpf_dorsomedial']},
-{t:'Humor, impulsividade e sono',s:'Receptores 5-HT1A, 5-HT2A e transportador (SERT)',tag:null,
- p:'A serotonina ajuda a esperar, a tolerar frustração e a manter o humor e o sono mais estáveis.',
- f:'Em estudos animais, a serotonina da rafe dorsal aumenta a paciência para esperar recompensas e a inibição de respostas impulsivas; também modula a ansiedade, o sono e o apetite. Autorreceptores 5-HT1A na própria rafe freiam o disparo. Os receptores 5-HT2A corticais são o alvo dos psicodélicos e do antagonismo de vários antipsicóticos atípicos. O SERT recapta a serotonina liberada.',
- paths:['pfc','cing','hip','amig','acc'],lit:['rafe','hipocampo_rh','amigdala_rh','accumbens_rh'],reg:['cpf_ventromedial','cpf_orbitofrontal','cingulo_anterior','cpf_dorsomedial']},
-{t:'Relevância clínica',s:'Antidepressivos, psicodélicos e síndrome serotoninérgica',tag:null,
- p:'Os antidepressivos mais usados agem aqui. A serotonina importa para o humor, mas a depressão não se resume a "falta de serotonina".',
- f:'O sistema é alvo dos ISRS, dos IRSN, da buspirona (agonista parcial 5-HT1A), dos psicodélicos e de parte dos antipsicóticos.',
- x:'Os ISRS bloqueiam o SERT de imediato, mas o efeito clínico leva semanas; uma hipótese é a dessensibilização gradual dos autorreceptores 5-HT1A, que libera o disparo da rafe. Uma revisão guarda-chuva (Moncrieff e cols., 2022) não encontrou evidência consistente de baixa serotonina na depressão, embora os fármacos serotoninérgicos funcionem. Psilocibina e LSD são agonistas 5-HT2A. O excesso serotoninérgico, sobretudo em combinações (ISRS com IMAO, tramadol ou linezolida), causa a síndrome serotoninérgica: clônus, hipertermia e agitação.',
- paths:['pfc','cing','hip','amig','acc'],lit:['rafe','hipocampo_rh','amigdala_rh','accumbens_rh'],reg:['cpf_ventromedial','cpf_orbitofrontal','cingulo_anterior','cpf_dorsomedial']}
-]},
-
-papez:{n:'Circuito de Papez',short:'Papez',sub:'Circuito da memória episódica',c:'#4ee08a',show:[],net:'papez',
-nodes:{hip:{mesh:'hipocampo_rh'},mam:{mesh:'mamilares',half:1},atn:{mm:[5.3,-5.6,7.7],mark:1},cing:{reg:['cingulo_anterior','cingulo_posterior']},tm:{reg:['temporal_medial']}},
-paths:{fornix:{pts:['hip',{mm:[26,-38,1]},{mm:[17,-35,15]},{mm:[5,-17,18]},{mm:[3,0,9]},{mm:[3,-5,-5]},'mam']},
-  mtt:{pts:['mam',{mm:[4,-8,-2]},'atn']},
-  tc:{pts:['atn',{mm:[6,-2,20]},'cing']},
-  cingulum:{pts:['cing',{mm:[7,-40,28]},{mm:[10,-52,8]},{mm:[20,-40,-10]},'tm','hip']}},
-steps:[
-{t:'Hipocampo',s:'Ponto de partida · subículo e fímbria',tag:['hip','Hipocampo'],
- p:'O hipocampo junta os elementos de uma experiência numa memória. É daqui que o circuito parte.',
- f:'Papez propôs o circuito em 1937 como base anatômica da emoção. Hoje ele é entendido sobretudo como circuito da memória episódica; a emoção ficou mais associada à amígdala e ao pré-frontal. A saída principal do hipocampo, pelo subículo, entra no fórnix.',
- paths:[],lit:['hipocampo_rh'],reg:[]},
-{t:'Fórnix',s:'Hipocampo → corpos mamilares',tag:['mam','Corpos mamilares'],
- p:'Um feixe em arco leva a informação do hipocampo, por baixo do corpo caloso, até os corpos mamilares.',
- f:'O fórnix sai da fímbria do hipocampo, sobe em arco sob o corpo caloso e desce, na frente do tálamo, até os corpos mamilares do hipotálamo posterior. Os atlas usados não têm os corpos mamilares; a forma mostrada é esquemática, em posição de literatura.',
- paths:['fornix'],anim:['fornix'],lit:['hipocampo_rh'],reg:[],hit:['mamilares'],hreg:[]},
-{t:'Trato mamilotalâmico',s:'Corpos mamilares → núcleo anterior do tálamo',tag:['atn','Núcleo anterior do tálamo'],
- p:'Dos corpos mamilares, a informação sobe para o núcleo anterior do tálamo.',
- f:'O trato mamilotalâmico (feixe de Vicq d\'Azyr) liga os corpos mamilares ao núcleo anterior do tálamo. O ponto do núcleo anterior é o centro do rótulo correspondente no AAL3.',
- paths:['fornix','mtt'],anim:['mtt'],lit:['hipocampo_rh','mamilares'],reg:[],hit:['talamo_rh'],hreg:[]},
-{t:'Radiação talamocingulada',s:'Núcleo anterior do tálamo → giro do cíngulo',tag:['cing','Giro do cíngulo'],
- p:'O tálamo repassa a informação ao giro do cíngulo, na face medial do hemisfério.',
- f:'As fibras atravessam o ramo anterior da cápsula interna e chegam ao giro do cíngulo, com destaque para as porções posterior e retrosplenial, ligadas à memória e à orientação espacial.',
- paths:['fornix','mtt','tc'],anim:['tc'],lit:['hipocampo_rh','mamilares','talamo_rh'],reg:[],hit:[],hreg:['cingulo_anterior','cingulo_posterior']},
-{t:'Cíngulo → entorrinal → hipocampo',s:'Feixe do cíngulo e via perfurante',tag:['tm','Córtex entorrinal'],
- p:'O feixe do cíngulo leva a informação de volta ao lobo temporal medial e, de lá, ao hipocampo, fechando o circuito.',
- f:'O feixe do cíngulo corre por dentro do giro do cíngulo, contorna o esplênio do corpo caloso e chega aos córtices para-hipocampal e entorrinal. Do entorrinal, a via perfurante entra no giro denteado e no hipocampo.',
- paths:['fornix','mtt','tc','cingulum'],anim:['cingulum'],lit:['hipocampo_rh','mamilares','talamo_rh'],reg:['cingulo_anterior','cingulo_posterior'],hit:[],hreg:['temporal_medial']},
-{t:'Relevância clínica',s:'Amnésias e doença de Alzheimer',tag:null,
- p:'Quando qualquer ponto do circuito é lesado, a pessoa passa a ter dificuldade para guardar novas memórias.',
- f:'O circuito mostra que a memória depende de uma rede, não de um ponto só.',
- x:'Lesões em qualquer ponto causam amnésia anterógrada: síndrome de Wernicke-Korsakoff (corpos mamilares e tálamo medial, por deficiência de tiamina, que deve ser reposta antes da glicose), infartos talâmicos anteriores, secção bilateral do fórnix (cirurgia de cistos do terceiro ventrículo) e esclerose hipocampal. Na doença de Alzheimer, o entorrinal e o hipocampo são atingidos primeiro, e o hipometabolismo do cíngulo posterior aparece cedo. A estimulação cerebral profunda do fórnix foi testada na doença de Alzheimer, sem benefício clínico claro.',
- paths:['fornix','mtt','tc','cingulum'],lit:['hipocampo_rh','mamilares','talamo_rh'],reg:['cingulo_anterior','cingulo_posterior','temporal_medial']}
-]},
-
-cstc:{n:'Alça córtico-estriado-tálamo-cortical',short:'CSTC',sub:'Alça orbitofrontal e cingulada',c:GLU,show:[],net:'cstc',
-legend:'Vermelho: projeção excitatória (glutamato). Azul: projeção inibitória (GABA).',
-nodes:{ofc:{reg:['cpf_orbitofrontal']},acc:{reg:['cingulo_anterior']},cau:{mm:[16,20,3]},pal:{mesh:'palido_rh'},tal:{mm:[6.7,-11.2,3.8]}},
-paths:{ofc_cau:{pts:['ofc',{at:['ofc','cau',0.5],d:[0,0,4]},'cau'],c:GLU},
-  acc_cau:{pts:['acc',{at:['acc','cau',0.5],d:[2,0,0]},'cau'],c:GLU},
-  cau_pal:{pts:['cau',{at:['cau','pal',0.5],d:[2,0,-2]},'pal'],c:GABA},
-  pal_tal:{pts:['pal',{at:['pal','tal',0.5],d:[0,0,-3]},'tal'],c:GABA},
-  tal_ofc:{pts:['tal',{at:['tal','ofc',0.5],d:[-2,0,-4]},'ofc'],c:GLU},
-  tal_acc:{pts:['tal',{at:['tal','acc',0.5],d:[-2,0,6]},'acc'],c:GLU}},
-steps:[
-{t:'Córtex orbitofrontal e cíngulo anterior',s:'Origem da alça afetiva',tag:['ofc','Córtex orbitofrontal'],
- p:'O circuito começa no córtex que avalia valor, erro e ameaça, e que sinaliza quando algo "não está certo".',
- f:'Alexander, DeLong e Strick (1986) descreveram alças paralelas córtex → estriado → pálido → tálamo → córtex: motora, oculomotora, pré-frontal dorsolateral, orbitofrontal e do cíngulo anterior. A animação mostra a alça orbitofrontal e cingulada, a mais estudada no TOC.',
- paths:[],lit:[],reg:['cpf_orbitofrontal','cingulo_anterior']},
-{t:'Córtex → estriado',s:'Projeção glutamatérgica (excitatória) à cabeça do caudado',tag:['cau','Núcleo caudado'],
- p:'O córtex envia um sinal excitatório ao núcleo caudado.',
- f:'Neurônios piramidais da camada V projetam ao estriado. O orbitofrontal e o cíngulo anterior terminam sobretudo na cabeça do caudado e no estriado ventral.',
- paths:['ofc_cau','acc_cau'],anim:['ofc_cau','acc_cau'],lit:[],reg:['cpf_orbitofrontal','cingulo_anterior'],hit:['caudado_rh'],hreg:[]},
-{t:'Estriado → globo pálido',s:'Projeção GABAérgica (inibitória) · vias direta e indireta',tag:['pal','Globo pálido'],
- p:'O estriado responde com um sinal inibitório ao globo pálido.',
- f:'Na via direta, o estriado inibe o globo pálido interno e a substância negra reticulada. Na indireta, passa pelo pálido externo e pelo núcleo subtalâmico (não mostrados) e acaba aumentando a inibição. O pálido interno é inibitório e fica tonicamente ativo.',
- paths:['ofc_cau','acc_cau','cau_pal'],anim:['cau_pal'],lit:['caudado_rh'],reg:['cpf_orbitofrontal','cingulo_anterior'],hit:['palido_rh'],hreg:[]},
-{t:'Pálido → tálamo',s:'Projeção GABAérgica aos núcleos dorsomedial e ventral anterior',tag:['tal','Tálamo dorsomedial'],
- p:'O globo pálido mantém o tálamo freado. Quando o estriado inibe o pálido, o freio se solta.',
- f:'Duas inibições em série (estriado ⊣ pálido ⊣ tálamo) resultam em desinibição: pela via direta, o tálamo fica livre para excitar o córtex. O ponto do tálamo é o centro dos núcleos dorsomedial e ventral anterior no AAL3.',
- paths:['ofc_cau','acc_cau','cau_pal','pal_tal'],anim:['pal_tal'],lit:['caudado_rh','palido_rh'],reg:['cpf_orbitofrontal','cingulo_anterior'],hit:['talamo_rh'],hreg:[]},
-{t:'Tálamo → córtex',s:'Projeção glutamatérgica de volta ao orbitofrontal e ao cíngulo',tag:['ofc','Córtex orbitofrontal'],
- p:'O tálamo devolve um sinal excitatório ao córtex de onde o circuito partiu, fechando a alça.',
- f:'Pela via direta, a alça funciona como retroalimentação positiva; a via indireta a contrabalança. No modelo do TOC, o desequilíbrio a favor da via direta mantém a alça orbitofrontal hiperativa, e pensamentos e comportamentos repetitivos ficam difíceis de interromper.',
- paths:['ofc_cau','acc_cau','cau_pal','pal_tal','tal_ofc','tal_acc'],anim:['tal_ofc','tal_acc'],lit:['caudado_rh','palido_rh','talamo_rh'],reg:['cpf_orbitofrontal','cingulo_anterior'],hit:[],hreg:[]},
-{t:'Relevância clínica',s:'TOC, tiques e apatia',tag:null,
- p:'Quando a alça fica "presa" em hiperatividade, pensamentos e rituais se repetem, como no TOC. Os tratamentos procuram reequilibrá-la.',
- f:'O mesmo desenho de alça se repete para movimento, cognição e emoção.',
- x:'TOC: hiperatividade orbitofrontal, do cíngulo anterior e do caudado na neuroimagem funcional, que tende a diminuir após ISRS ou TCC com exposição e prevenção de resposta. Tratamentos para casos refratários atuam na alça: EMTr profunda do CPF medial e do cíngulo anterior (aprovada pela FDA para TOC em 2018), estimulação cerebral profunda da cápsula interna ventral e estriado ventral ou do núcleo subtalâmico, e capsulotomia anterior. Tiques e síndrome de Tourette envolvem a alça motora (putâmen). A apatia e a abulia de lesões do caudado ou do pálido mostram o papel da alça na motivação.',
- paths:['ofc_cau','acc_cau','cau_pal','pal_tal','tal_ofc','tal_acc'],lit:['caudado_rh','palido_rh','talamo_rh'],reg:['cpf_orbitofrontal','cingulo_anterior']}
-]}
-};
 
 const GROUPS=[...new Set(Object.values(R).map(r=>r.g))];
 $('pick').innerHTML='<optgroup label="Vias animadas">'+Object.entries(CIRC).map(([k,c])=>`<option value="c:${k}">${c.n}</option>`).join('')+'</optgroup><optgroup label="Redes funcionais">'+Object.entries(NET).map(([k,v])=>`<option value="n:${k}">${v.n}</option>`).join('')+'</optgroup>'+
@@ -613,10 +307,10 @@ function regionOf(lab,yA,nxMed){
   return base;
 }
 
-if(!window.THREE||!THREE.OrbitControls){$('load').textContent='Não foi possível carregar o Three.js. Verifique a conexão e recarregue a página.';}
+if(!window.THREE||!THREE.OrbitControls){$('load').textContent='Não foi possível carregar a biblioteca 3D. Recarregue a página.';}
 else{
 
-const S={sel:{t:'r',id:'cpf_dorsolateral'},op:1,sep:0,mode:'atlas',hideL:false,autoOp:false,cut:{a:'none',p:0.5}};
+const S={sel:{t:'r',id:'cpf_dorsolateral'},op:1,sep:0,mode:'atlas',hideL:false,autoOp:false,cut:{a:'none',p:0.5},off:new Set()};
 let selSet=new Set(),hover=null,lastHit=null;
 const lerp=(a,b,t)=>a+t*(b-a);
 
@@ -636,7 +330,9 @@ const ctl=new THREE.OrbitControls(cam,cv);ctl.target.copy(TGT);ctl.enableDamping
 const right=new THREE.Group(),left=new THREE.Group();scene.add(right,left);
 const hemMats=[],deep=[],picks=[],deepBy={};let hR,hL;
 
-function resize(){const w=view.clientWidth,h=view.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;viewShift()}
+function resize(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;
+  /* tela em pé: abre o campo de visão para o modelo caber na largura */
+  cam.fov=2*Math.atan(Math.tan(17*Math.PI/180)*Math.max(1,0.86/cam.aspect))*180/Math.PI;viewShift()}
 /* no modo aula, sobe o enquadramento metade da altura da legenda, para ela não cobrir o modelo */
 function viewShift(){const w=view.clientWidth,h=view.clientHeight,c=document.getElementById('cap');
   if(c&&!c.hidden&&w&&h)cam.setViewOffset(w,h,0,Math.min(h*0.3,c.offsetHeight*0.5),w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
@@ -665,6 +361,11 @@ function buildHemi(h,side){
   g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*3),3));
   const mat=innerGrey(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.7,metalness:0}),'0.42,0.4,0.38');hemMats.push(mat);
   const m=new THREE.Mesh(g,mat);m.userData={cortex:true,reg,lab:h.lab,ao,side};m.renderOrder=2;picks.push(m);
+  /* pré-passe de profundidade: com o córtex transparente, grava antes só a profundidade da face mais próxima; sem ele,
+     as dobras e o outro hemisfério se misturam na ordem dos triângulos (manchas). transparent:true só para entrar no
+     passe transparente, depois das estruturas profundas opacas, que assim continuam visíveis através do córtex */
+  const pre=new THREE.Mesh(g,new THREE.MeshBasicMaterial({colorWrite:false,transparent:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));
+  pre.renderOrder=1;pre.visible=false;m.add(pre);m.userData.pre=pre;
   /* superfície branca: nunca desenhada, só serve para a tampa de substância branca no corte */
   if(h.w){const w=new THREE.Mesh(geom(h.w,h.f),new THREE.MeshBasicMaterial({visible:false}));m.add(w);m.userData.white=w}
   return m;
@@ -706,7 +407,7 @@ function buildAnchors(){
   const out=i=>{const x=pos.getX(i)-cx,y=pos.getY(i)-cy,z=pos.getZ(i)-cz,l=Math.hypot(x,y,z)||1;return (nr.getX(i)*x+nr.getY(i)*y+nr.getZ(i)*z)/l>0.75};
   let found=null;for(const pass of [1,0]){if(!pass)found=new Set(Object.keys(best));for(let i=0;i<reg.length;i++){const r=reg[i];if(pass&&!out(i))continue;if(!pass&&found.has(r))continue;const s=sum[r],d=(pos.getX(i)-s.x/s.n)**2+(pos.getY(i)-s.y/s.n)**2+(pos.getZ(i)-s.z/s.n)**2;if(!best[r]||d<best[r].d)best[r]={d,i}}}
   for(const r in best){const i=best[r].i;anchor[r]={o:hR,v:new THREE.Vector3(pos.getX(i),pos.getY(i),pos.getZ(i)),n:new THREE.Vector3(nr.getX(i),nr.getY(i),nr.getZ(i))}}
-  for(const m of deep){const r=m.userData.rid;if(m.parent===left||!m.visible)continue;
+  for(const m of deep){const r=m.userData.rid;if(m.parent===left||HIDDEN.has(baseOf(m.userData.key)))continue;
     if(!(anchor[r]&&anchor[r].deep)||m.userData.key==='putamen_rh'){const v=new THREE.Vector3(),bb=(m.geometry.computeBoundingBox(),m.geometry.boundingBox);bb.getCenter(v);
       if(/^cerebelo_(ant|cog|post)$/.test(m.userData.key))v.x=(v.x+bb.max.x)/2;
       {const p=m.geometry.attributes.position;let bi=0,bd=1e9;for(let i=0;i<p.count;i++){const d=(p.getX(i)-v.x)**2+(p.getY(i)-v.y)**2+(p.getZ(i)-v.z)**2;if(d<bd){bd=d;bi=i}}v.set(p.getX(bi),p.getY(bi),p.getZ(bi))}
@@ -714,10 +415,39 @@ function buildAnchors(){
 }
 
 function setOp(v,fromUser){S.op=v;$('op').value=Math.round(v*100);if(fromUser)S.autoOp=false;if(CAPS.length)capColors();
-  for(const m of hemMats){const tr=v<0.99;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.opacity=v;m.depthWrite=!tr}}
+  for(const m of hemMats){const tr=v<0.99;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.opacity=v;m.depthWrite=!tr}
+  for(const h of [hR,hL])if(h)h.userData.pre.visible=v<0.99}
 function setSep(v){S.sep=v;$('sep').value=Math.round(v*100);right.position.x=v;left.position.x=-v}
 function setHideL(b){S.hideL=b;left.visible=!b;$('hideL').checked=b;updateClip()}
 function setMode(m){S.mode=m;for(const b of $('modes').children)b.setAttribute('aria-pressed',String(b.dataset.m===m));paint();save()}
+
+/* ===== Mostrar, ocultar e isolar estruturas =====
+   S.off = grupos ocultos. Grupo: [id, nome, bases das malhas, região da cor]; 'cortex' são os dois hemisférios. */
+const VG=[['cortex','Córtex',[],null],['ventriculos','Sistema ventricular',['ventriculo','ventriculo3','ventriculo4'],'ventriculos'],['corpo_caloso','Corpo caloso',['corpo_caloso'],'corpo_caloso'],
+  ['talamo','Tálamo',['talamo'],'talamo'],['caudado','Núcleo caudado',['caudado'],'ganglios'],['putamen','Putâmen',['putamen'],'ganglios'],['palido','Globo pálido',['palido'],'ganglios'],['accumbens','Núcleo accumbens',['accumbens'],'ganglios'],
+  ['hipocampo','Hipocampo',['hipocampo'],'hipocampo'],['amigdala','Amígdala',['amigdala'],'amigdala'],['hipofise','Hipófise',['hipofise'],'hipofise'],['mamilares','Corpos mamilares',['mamilares'],'corpos_mamilares'],
+  ['tronco','Tronco encefálico',['tronco'],'tronco'],['cerebelo','Cerebelo',['cerebelo_ant','cerebelo_cog','cerebelo_post','cerebelo_verme'],'cerebelo_cog']];
+const baseOf=k=>k.replace(/_(lh|rh)$/,''),VGOF={};for(const [g,,bs] of VG)for(const b of bs)VGOF[b]=g;
+/* grupos de uma região didática: núcleos da base = 4 grupos; região do córtex = 'cortex' */
+function groupsOf(id){const g=new Set();for(const b in VGOF)if(SUBN[b][0]===id)g.add(VGOF[b]);if(!g.size)g.add('cortex');return [...g]}
+function applyVis(){
+  for(const h of [hR,hL])if(h)h.visible=!S.off.has('cortex');
+  for(const m of deep){const b=baseOf(m.userData.key);if(!HIDDEN.has(b))m.visible=!S.off.has(VGOF[b])}
+  for(const c of $('vislist').querySelectorAll('input'))c.checked=!S.off.has(c.dataset.g);
+  $('visn').textContent=S.off.size?`· ${S.off.size} de ${VG.length} ocultas`:'';hover=null}
+function setOff(gs){S.off=new Set(gs);applyVis();if(S.sel.t==='r'&&!CI.on&&!QZ.on&&!SY.on)renderInfo();save()}
+/* garante que os grupos pedidos apareçam; se quase tudo está oculto (isolamento), volta a mostrar tudo */
+function needGroups(gs){if(gs.some(g=>S.off.has(g)))setOff(S.off.size>VG.length/2?[]:[...S.off].filter(g=>!gs.includes(g)))}
+const isIso=gs=>S.off.size===VG.length-gs.length&&gs.every(g=>!S.off.has(g));
+/* isola e enquadra: mesma direção da câmera, alvo e distância pela caixa do que ficou visível */
+function isolate(gs){setOff(VG.map(v=>v[0]).filter(g=>!gs.includes(g)));if(gs.includes('cortex'))return;
+  const b=new THREE.Box3();for(const m of deep)if(vis(m))b.expandByObject(m);if(b.isEmpty())return;
+  fly(cam.position.clone().sub(ctl.target).toArray(),b.getCenter(new THREE.Vector3()),Math.min(5,Math.max(1.7,b.getSize(new THREE.Vector3()).length()*2.1)),S.hideL)}
+function showAll(){setOff([]);if(!CI.on&&!SY.on)fly(cam.position.clone().sub(ctl.target).toArray(),null,5,S.hideL)}
+$('vislist').innerHTML=VG.map(([g,n,,r])=>`<div class="vrow"><label><input type="checkbox" checked data-g="${g}"><i style="background:${r?R[r].c:'#d8b0a3'}"></i>${n}</label><button data-iso="${g}" aria-label="Isolar ${n}">Só esta</button></div>`).join('');
+$('vislist').addEventListener('change',e=>{const g=e.target.dataset.g,o=new Set(S.off);e.target.checked?o.delete(g):o.add(g);setOff(o)});
+$('vislist').addEventListener('click',e=>{const b=e.target.closest('[data-iso]');if(b)isolate([b.dataset.iso])});
+$('visall').addEventListener('click',showAll);
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const VIEWS={lat:[5,0.3,0],med:[-5,0.2,0],sup:[0,4.9,-1.3],inf:[0,-4.9,1.3],front:[0,0.35,5],circ:[-2.5,0.35,-0.35]};
@@ -726,25 +456,55 @@ let fl=null;
 function fly(k,tgt,dist,hide){const cust=Array.isArray(k),b=new THREE.Vector3(...(cust?k:VIEWS[k]));if(dist)b.setLength(dist);
   setHideL(k==='med'||k==='circ'||(cust&&!!hide));
   for(const x of $('views').querySelectorAll('[data-v]'))x.setAttribute('aria-pressed',String(x.dataset.v===k));
-  $('hint').textContent=HINT[k]||'Vista do roteiro';
+  $('hint').textContent=HINT[k]||'Vista livre';
   const a=cam.position.clone().sub(ctl.target);fl={da:a.clone().normalize(),la:a.length(),db:b.clone().normalize(),lb:b.length(),ta:ctl.target.clone(),tb:(tgt||TGT).clone(),t0:performance.now()};
   fl.q=new THREE.Quaternion().setFromUnitVectors(fl.da,fl.db);if(reduce)fl.t0=-1e9;save()}
 
-function selRegion(id,src){if(CI.on)stopCirc();S.sel={t:'r',id};selSet=new Set([id]);if(src!=='3d')lastHit=null;afterSel(src,!!R[id].d,R[id].v)}
-function selNet(id,src){if(CI.on&&src!=='circ')stopCirc();S.sel={t:'n',id};selSet=new Set(NET[id].m);lastHit=null;afterSel(src,NET[id].m.some(r=>R[r].d),null)}
+function selRegion(id,src){if(SY.on)stopSyn();if(CI.on)stopCirc();needGroups(groupsOf(id));S.sel={t:'r',id};selSet=new Set([id]);if(src!=='3d')lastHit=null;afterSel(src,!!R[id].d,R[id].v)}
+function selNet(id,src){if(SY.on)stopSyn();if(CI.on&&src!=='circ')stopCirc();needGroups(NET[id].m.flatMap(groupsOf));S.sel={t:'n',id};selSet=new Set(NET[id].m);lastHit=null;afterSel(src,NET[id].m.some(r=>R[r].d),null)}
 function afterSel(src,needDeep,v){
   if(needDeep&&S.op>0.6){setOp(0.3);S.autoOp=true}else if(!needDeep&&S.autoOp){setOp(1);S.autoOp=false}
   if(src==='list'&&v)fly(v);
   for(const b of $('nets').children)b.setAttribute('aria-pressed',String(S.sel.t==='n'&&b.dataset.n===S.sel.id));
   $('pick').value=(S.sel.t==='n'?'n:':'r:')+S.sel.id;
   renderInfo();paint();save();
-  if(src==='3d'&&matchMedia('(max-width:900px)').matches)$('info').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
 }
+/* ===== Celular: abas na base, painel recolhível e barra "agora" =====
+   body[data-tab] = vista|corte|cortex (faixa de comandos) | vis|nav|info (painel) | '' (só o modelo). No desktop não tem efeito. */
+for(const d of document.querySelectorAll('dialog'))if(!d.showModal){   /* iOS < 15.4 */
+  d.showModal=()=>d.setAttribute('open','');d.close=()=>d.removeAttribute('open');d.addEventListener('submit',e=>{e.preventDefault();d.close()});
+  d.style.cssText='position:fixed;top:4vh;left:8px;right:8px;margin:auto;z-index:9;overflow:auto;max-height:90vh'}
+const MOB=matchMedia('(max-width:900px),(max-height:500px)');
+function setTab(t){document.body.dataset.tab=t||'';for(const b of $('mtabs').children)b.setAttribute('aria-pressed',String(b.dataset.tab===t));
+  if(MOB.matches&&t){$('panel').scrollTop=0;if(t==='vis')$('vis').open=true}}
+const mTab=t=>{if(MOB.matches)setTab(t)};
+function updNow(){const st=CI.on||SY.on;let b,s;
+  if(QZ.on){const q=QZ.type&&QZ.i<QZ.qs.length;b=q&&QZ.type==='loc'?'Onde fica: '+R[QZ.qs[QZ.i]].n+'?':'Quiz';s=q?`${QZ.i+1} de ${QZ.qs.length} · ${QZ.type==='loc'&&!QZ.answered?'toque no modelo; aqui para pular':'toque para abrir'}`:'Toque para abrir'}
+  else if(st){const y=SY.on?SYN[SY.id]:CIRC[CI.id],i=SY.on?SY.step:CI.step;b=y.steps[i].t;s=`${y.short} · etapa ${i+1} de ${y.steps.length} · toque para ler`;
+    $('now').children[0].disabled=!i;$('now').children[2].disabled=i===y.steps.length-1}
+  else if(S.sel.t==='r'){b=R[S.sel.id].n;s='Toque para ler: funções e clínica'}
+  else if(S.sel.t==='n'){b=NET[S.sel.id].n;s='Rede funcional · toque para ler'}
+  else{b='Toque numa região';s='Arraste para girar, pince para aproximar'}
+  $('nowt').firstChild.textContent=b;$('nowt').lastChild.textContent=s;$('now').children[0].hidden=!st||QZ.on;$('now').children[2].hidden=QZ.on?!(QZ.answered&&QZ.i<QZ.qs.length):!st;if(QZ.on)$('now').children[2].disabled=false;
+  if(MOB.matches)$('panel').scrollTop=0}
+$('mtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(document.body.dataset.tab===b.dataset.tab?'':b.dataset.tab)});
+$('now').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.w;if(w==='text')setTab(document.body.dataset.tab==='info'?'':'info');else if(QZ.on){if(QZ.answered){QZ.i++;showQuestion()}}else stepBy(w==='next'?1:-1)});
+$('gripx').addEventListener('click',()=>setTab(''));
+{let g=null;const gr=$('grip'),pn=$('panel'),H=()=>pn.parentElement.clientHeight;   /* arrastar a alça muda a altura; para baixo do mínimo, fecha */
+  gr.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;g={y:e.clientY,h:pn.offsetHeight};gr.setPointerCapture(e.pointerId)});
+  gr.addEventListener('pointermove',e=>{if(g)pn.style.setProperty('--sh',Math.max(60,Math.min(H()*0.86,g.h+g.y-e.clientY))+'px')});
+  const end=()=>{if(!g)return;g=null;if(pn.offsetHeight<H()*0.24){pn.style.removeProperty('--sh');setTab('')}else pn.style.setProperty('--sh',Math.round(pn.offsetHeight/H()*100)+'%')};
+  gr.addEventListener('pointerup',end);gr.addEventListener('pointercancel',end)}
+setTab('vista');
+
 const chip=k=>`<button class="chip" data-r="${k}"><i style="background:${R[k].c}"></i>${R[k].n}</button>`;
 const PARTS={};
-function renderInfo(){
+function renderInfo(){renderBody();updNow();
+  const sub=!QZ.on&&S.sel.t!=='none'&&$('info').querySelector('.sub');if(sub)sub.insertAdjacentHTML('afterend','<button type="button" class="lnk share" data-link>Compartilhar link</button>')}
+function renderBody(){
   const el=$('info');
   if(QZ.on){renderQuiz(el);return}
+  if(SY.on){renderSyn(el);return}
   if(CI.on){renderCirc(el);return}
   if(S.sel.t==='none'){el.style.setProperty('--rc','#e8475b');el.innerHTML='<h2>Atlas cerebral 3D</h2><p class="sub">Clique numa região do modelo, ou escolha uma região, rede ou via animada acima.</p>';return}
   if(S.sel.t==='n'){const n=NET[S.sel.id];el.style.setProperty('--rc','#e8475b');
@@ -757,6 +517,7 @@ function renderInfo(){
   const parts=PARTS[id]?[...PARTS[id]]:[];
   el.innerHTML=`<p class="grp"><i style="background:${r.c}"></i>${r.g}</p><h2>${r.n}</h2><p class="sub">${r.s}</p>
   ${lastHit?`<p class="hit">Você clicou em: <b>${lastHit}</b></p>`:''}
+  ${r.d||groupsOf(id)[0]!=='cortex'?`<div class="stepnav"><button data-vis="iso" aria-pressed="${isIso(groupsOf(id))}">${isIso(groupsOf(id))?'Mostrar tudo':'Isolar'}</button><button data-vis="off">Ocultar</button></div>`:''}
   <div class="simple"><b>Em linguagem simples</b><p>${r.p}</p></div>
   <h3>Funções</h3><p>${r.f}</p><ul>${r.l.map(x=>`<li>${x}</li>`).join('')}</ul>
   <h3>Relevância clínica</h3><div class="clin"><p>${r.x}</p></div>
@@ -767,6 +528,7 @@ function renderInfo(){
 
 /* ===== Circuitos animados: motor ===== */
 const CI={on:false,id:null,step:0,t0:0,arr:0,travel:1.6,paths:{},pts:{},marks:[],center:null,dist:2.5,col:new THREE.Color(),saved:null};
+const CNOTE=$('circnote').textContent;
 const PULSES=3,MM=1/80;
 let glowTex=null;
 function glowTexture(){if(glowTex)return glowTex;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
@@ -787,21 +549,21 @@ function pointPos(p){
   const [a,b,t]=p.at,v=CI.pts[a].clone().lerp(CI.pts[b],t);
   if(p.xAt){const [a2,b2,t2]=p.xAt;v.x=lerp(CI.pts[a2].x,CI.pts[b2].x,t2)}
   return offs(v,p.d)}
-function makePath(pts,col){
+function makePath(pts,col,np){
   const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal'),SEG=96,RAD=8;
   const geo=new THREE.TubeGeometry(curve,SEG,0.0075,RAD,false);
   const tube=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.6,depthTest:false,depthWrite:false}));tube.renderOrder=9000;scene.add(tube);
-  const sp=[];for(let i=0;i<=PULSES;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),color:col,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending}));
-    s.scale.setScalar(i===PULSES?0.11:0.075);s.renderOrder=9001;s.visible=false;scene.add(s);sp.push(s)}
-  return {curve,tube,sp,len:curve.getLength(),full:geo.index.count,per:RAD*6}}
+  const sp=[];for(let i=0;i<=np;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),color:col,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending}));
+    s.scale.setScalar(i===np?0.11:0.075);s.renderOrder=9001;s.visible=false;scene.add(s);sp.push(s)}
+  return {np,curve,tube,sp,len:curve.getLength(),full:geo.index.count,per:RAD*6}}
 function buildCirc(c){
   CI.pts={};for(const [k,n] of Object.entries(c.nodes))CI.pts[k]=nodePos(n);
   CI.paths={};const all=[];
-  for(const [k,sp] of Object.entries(c.paths)){const pts=sp.pts.map(pointPos);all.push(...pts);CI.paths[k]=makePath(pts,new THREE.Color(sp.c||c.c))}
+  for(const [k,sp] of Object.entries(c.paths)){const pts=sp.pts.map(pointPos);all.push(...pts);CI.paths[k]=makePath(pts,new THREE.Color(sp.c||c.c),c.np||PULSES)}
   for(const [k,n] of Object.entries(c.nodes))if(n.mark){const m=new THREE.Mesh(new THREE.SphereGeometry(0.016,16,12),new THREE.MeshBasicMaterial({color:c.c,depthTest:false,depthWrite:false,transparent:true}));
     m.renderOrder=9002;m.position.copy(CI.pts[k]);scene.add(m);CI.marks.push(m)}
   const box=new THREE.Box3().setFromPoints(all);CI.center=box.getCenter(new THREE.Vector3());
-  CI.dist=Math.min(5,Math.max(2.4,box.getSize(new THREE.Vector3()).length()/2*4.2));
+  CI.dist=Math.min(c.tr?5.8:5,Math.max(2.4,box.getSize(new THREE.Vector3()).length()/2*4.2));
 }
 function clearCirc(){
   for(const p of Object.values(CI.paths)){scene.remove(p.tube);p.tube.geometry.dispose();p.tube.material.dispose();for(const s of p.sp){scene.remove(s);s.material.dispose()}}
@@ -815,16 +577,18 @@ function circLit(){const st=stepOf(),s=new Set(st.lit);if(st.anim&&CI.arr)for(co
 function circRegions(){const st=stepOf();return new Set([...st.reg,...(st.anim&&CI.arr?st.hreg||[]:[])])}
 function setTronco(transp){const tr=deepBy.tronco;if(!tr)return;tr.material.transparent=transp;tr.material.opacity=transp?0.22:1;tr.material.depthWrite=!transp;tr.material.needsUpdate=true}
 function startCirc(id,step){
-  const c=CIRC[id];if(!c)return;if(QZ.on)stopQuiz(true);
+  const c=CIRC[id];if(!c)return;if(QZ.on)stopQuiz(true);if(SY.on)stopSyn();
+  needGroups([...new Set(['cortex','tronco',...c.steps.flatMap(s=>[...s.lit,...(s.hit||[])]),...Object.values(c.nodes).map(n=>n.mesh)].filter(Boolean).map(k=>VGOF[baseOf(k)]||(k==='cortex'?k:null)).filter(Boolean))]);
   if(CI.on)clearCirc();else CI.saved={sep:S.sep};
   CI.on=true;CI.id=id;CI.col.set(c.c);S.sel={t:'c',id};lastHit=null;
   setSep(0);
   for(const k of HIDDEN)if(deepBy[k]){deepBy[k].visible=c.show.includes(k);deepBy[k].renderOrder=3}
-  setTronco(c.show.length>0);
+  if(S.cut.a!=='none')setCut('none');
+  setTronco(c.show.length>0||!!c.tr);
   setOp(0.22);S.autoOp=true;
   buildCirc(c);
   fly('circ',CI.center,CI.dist);
-  $('circnote').style.display='block';
+  $('circnote').textContent=c.note||CNOTE;$('circnote').style.display='block';
   for(const b of $('nets').children)b.setAttribute('aria-pressed','false');
   for(const b of $('circs').children)b.setAttribute('aria-pressed',String(b.dataset.c===id));
   $('pick').value='c:'+id;
@@ -851,12 +615,12 @@ function circTick(now){
   if(!CI.on)return;const c=CIRC[CI.id],st=stepOf(),an=st.anim||[],t=(now-CI.t0)/1000;
   if(an.length&&!reduce){const pr=Math.min(1,t/CI.travel);
     for(const k of an){const p=CI.paths[k];p.tube.geometry.setDrawRange(0,Math.ceil(pr*p.full/p.per)*p.per);
-      const head=p.sp[PULSES];head.visible=pr<1;if(pr<1)head.position.copy(curveAt(p.curve,pr))}
+      const head=p.sp[p.np];head.visible=pr<1;if(pr<1)head.position.copy(curveAt(p.curve,pr))}
     if(pr>=1&&!CI.arr){CI.arr=now;selSet=circRegions();paint()}}
   /* pulsos contínuos nas vias já desenhadas */
   for(const [k,p] of Object.entries(CI.paths)){const ready=st.paths.includes(k)&&(!an.includes(k)||CI.arr);
-    for(let i=0;i<PULSES;i++){const s=p.sp[i];s.visible=ready&&!reduce;if(!s.visible)continue;
-      const ph=((t*0.42)+i/PULSES)%1;s.position.copy(curveAt(p.curve,ph));s.material.opacity=Math.sin(Math.PI*ph)}}
+    for(let i=0;i<p.np;i++){const s=p.sp[i];s.visible=ready&&!reduce;if(!s.visible)continue;
+      const ph=((t*0.42*Math.min(1,1.1/p.len))+i/p.np)%1;s.position.copy(curveAt(p.curve,ph));s.material.opacity=Math.sin(Math.PI*ph)}}
   /* núcleo de origem pulsa; alvos dão um clarão ao receber o brilho */
   const src=c.src&&deepBy[c.src];if(src)src.material.emissive.copy(CI.col).multiplyScalar(reduce?0.45:0.3+0.3*Math.sin(t*5.5));
   const flash=(CI.arr&&an.length&&!reduce)?Math.max(0,1-(now-CI.arr)/900):0;
@@ -865,33 +629,71 @@ function circTick(now){
 function renderCirc(el){
   const c=CIRC[CI.id],st=stepOf(),n=c.steps.length;el.style.setProperty('--rc',c.c);
   el.innerHTML=`<p class="grp"><i style="background:${c.c}"></i>${c.n} · etapa ${CI.step+1} de ${n}</p><h2>${st.t}</h2><p class="sub">${st.s}</p>
+  ${Object.entries(SYN).filter(([,y])=>y.circ===CI.id).map(([k,y])=>`<button class="cstart" data-s="${k}">▶ Ampliar a sinapse: ${y.short}</button>`).join('')}
   ${c.legend?`<p class="cnote">${c.legend}</p>`:''}
   <div class="stepnav"><button data-ca="prev" ${CI.step?'':'disabled'}>← Anterior</button>${st.anim&&!reduce?'<button data-ca="again">↻ Repetir</button>':''}<button data-ca="next" ${CI.step<n-1?'':'disabled'}>Próxima →</button></div>
   <div class="simple"><b>Em linguagem simples</b><p>${st.p}</p></div>
   <h3>O que acontece</h3><p>${st.f}</p>
   ${st.x?`<h3>Relevância clínica</h3><div class="clin"><p>${st.x}</p></div>`:''}
   <h3>Etapas</h3><ol class="steps">${c.steps.map((s,i)=>`<li><button data-cs="${i}" ${i===CI.step?'aria-current="step"':''}>${s.t}</button></li>`).join('')}</ol>
-  <p class="cnote">Vias esquemáticas: mostram a origem, o destino e a direção das projeções, não o trajeto real das fibras (não é tractografia). Setas ← → do teclado passam as etapas.</p>
+  <p class="cnote">${c.note||'Vias esquemáticas: mostram a origem, o destino e a direção das projeções, não o trajeto real das fibras (não é tractografia).'} Setas ← → do teclado passam as etapas.</p>
   <div class="stepnav"><button data-ca="exit">Sair do circuito</button></div>`;
 }
-addEventListener('keydown',e=>{if((e.target.closest&&e.target.closest('select,input,textarea'))||$('cred').open||$('aula').open)return;
-  if(AULA.on){if(e.key==='ArrowRight'){goSlide(AULA.i+1);e.preventDefault()}else if(e.key==='ArrowLeft'){goSlide(AULA.i-1);e.preventDefault()}return}
-  if(!CI.on)return;
-  if(e.key==='ArrowRight'){goStep(CI.step+1);e.preventDefault()}else if(e.key==='ArrowLeft'){goStep(CI.step-1);e.preventDefault()}});
+/* passo anterior/próximo do que estiver ativo (aula, sinapse ou via); setas, PageUp/PageDown (passador de slides) e L1/R1 */
+function stepBy(d){if(AULA.on)goSlide(AULA.i+d);else if(SY.on)goSyn(SY.step+d);else if(CI.on)goStep(CI.step+d);else return false;return true}
+const dlgOpen=()=>document.querySelector('dialog[open]');
+addEventListener('keydown',e=>{const pg=e.key==='PageDown'||e.key==='PageUp';
+  if(dlgOpen()||(e.target.closest&&e.target.closest('select,input,textarea')&&!(pg&&AULA.on)))return;
+  const d=e.key==='ArrowRight'||e.key==='PageDown'?1:e.key==='ArrowLeft'||e.key==='PageUp'?-1:0;if(d&&stepBy(d))e.preventDefault()});
+
+/* ===== Controle de videogame (Gamepad API, mapeamento padrão: DualSense, DualShock 4, Xbox) ===== */
+const PAD={id:null,prev:[],t:0},padV=new THREE.Vector3(),padU=new THREE.Vector3(),padS=new THREE.Spherical();
+const padAx=v=>{const a=Math.abs(v||0);return a<0.14?0:Math.sign(v)*((a-0.14)/0.86)**1.8};
+function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>{el.style.opacity=0},3500)}
+function stopSpin(){if(ctl.autoRotate){ctl.autoRotate=false;$('spin').setAttribute('aria-pressed','false')}}
+const PADB={
+  0(){if(!SY.on)setOp(S.op>0.6?0.3:1,true)},                                     /* X: córtex transparente */
+  1(){if(SY.on)synCam();else{if(!CI.on){setCut('none');if(S.off.size)setOff([]);setOp(1);S.autoOp=false;fly('lat')}else fly('circ',CI.center,CI.dist)}},  /* círculo: cena inicial */
+  2(){if(SY.on)return;const o=['none','sag','cor','ax'],a=o[(o.indexOf(S.cut.a)+1)%4];setCut(a);if(a!=='none')fly(CUTV[a])},                   /* quadrado: próximo corte */
+  3(){if(SY.on||CI.on||QZ.on)return;if(S.off.size)showAll();else if(S.sel.t==='r')isolate(groupsOf(S.sel.id))},                               /* triângulo: isolar */
+  4(){stepBy(-1)},5(){stepBy(1)},
+  9(){$('pad').showModal()},
+  12(){if(!SY.on)fly('sup')},13(){if(!SY.on)fly('inf')},14(){if(!SY.on)fly('lat')},15(){if(!SY.on)fly('med')}};
+function padTick(now){
+  const dt=Math.min(0.05,(now-PAD.t)/1000);PAD.t=now;
+  if(!navigator.getGamepads)return;const all=[...navigator.getGamepads()].filter(g=>g&&g.connected),g=all.find(g=>g.mapping==='standard');
+  if(!g){PAD.id=null;return}
+  const bt=g.buttons.map(b=>b.pressed);
+  if(PAD.id!==g.id){PAD.id=g.id;PAD.prev=bt;$('padbtn').hidden=false;toast('Controle conectado. Options mostra os comandos.');return}
+  const hit=i=>bt[i]&&!PAD.prev[i],dlg=dlgOpen();
+  if(dlg){if(hit(1)||hit(9))dlg.close();PAD.prev=bt;return}
+  for(const i in PADB)if(hit(+i))PADB[i]();
+  PAD.prev=bt;
+  const lx=padAx(g.axes[0]),ly=padAx(g.axes[1]),rx=padAx(g.axes[2]),ry=padAx(g.axes[3]),z=(g.buttons[6]?.value||0)-(g.buttons[7]?.value||0);
+  if(lx||ly||Math.abs(z)>0.04){fl=null;stopSpin();padV.copy(cam.position).sub(ctl.target);padS.setFromVector3(padV);
+    padS.theta-=lx*2.4*dt;padS.phi-=ly*2*dt;padS.makeSafe();
+    if(Math.abs(z)>0.04)padS.radius=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,padS.radius*Math.exp(z*1.5*dt)));
+    cam.position.copy(ctl.target).add(padV.setFromSpherical(padS))}
+  if(rx||ry){if(!SY.on&&S.cut.a!=='none')setCut(S.cut.a,Math.min(1,Math.max(0,S.cut.p+(Math.abs(rx)>Math.abs(ry)?rx:-ry)*0.4*dt)));
+    else{fl=null;stopSpin();const k=dt*0.22*cam.position.distanceTo(ctl.target);padU.setFromMatrixColumn(cam.matrix,0).multiplyScalar(rx*k);padV.setFromMatrixColumn(cam.matrix,1).multiplyScalar(-ry*k).add(padU);
+      if(padU.copy(ctl.target).add(padV).length()<1.6){ctl.target.add(padV);cam.position.add(padV)}}}
+}
+addEventListener('gamepadconnected',e=>{if(e.gamepad.mapping!=='standard'){$('padbtn').hidden=false;toast('Controle detectado, mas o navegador não reconhece o mapeamento dele. Tente o Chrome.')}});
 
 /* ===== Cortes ===== */
 const CUT=new THREE.Plane(new THREE.Vector3(0,0,-1),0);let BB=null;
 const CUTV={sag:'lat',cor:'front',ax:'sup'};
 function updateClip(){const cut=S.cut.a!=='none';
   for(const m of hemMats){m.clippingPlanes=cut?[CUT]:[];m.side=cut?THREE.DoubleSide:THREE.FrontSide;m.needsUpdate=true}
+  for(const h of [hR,hL])if(h){const m=h.userData.pre.material;m.clippingPlanes=cut?[CUT]:[];m.side=cut?THREE.DoubleSide:THREE.FrontSide;m.needsUpdate=true}
   for(const m of deep){const pl=[...(m.parent===scene&&S.hideL?MID:[]),...(cut?[CUT]:[])];m.material.clippingPlanes=pl;m.material.side=pl.length?THREE.DoubleSide:THREE.FrontSide;m.material.needsUpdate=true}
   updateCaps()}
 /* mantém o que fica atrás do plano: sagital x < c (vista lateral direita), coronal posterior (vista frontal), axial inferior (vista superior) */
-function setCut(a,p){S.cut={a,p:p==null?S.cut.p:p};
+function setCut(a,p){const same=a!=='none'&&S.cut.a===a;S.cut={a,p:p==null?S.cut.p:p};
   if(a!=='none'&&BB){const ax=a==='sag'?'x':a==='cor'?'z':'y',n=new THREE.Vector3();n[ax]=-1;CUT.normal.copy(n);CUT.constant=lerp(BB.min[ax],BB.max[ax],S.cut.p)}
   for(const b of $('cuts').querySelectorAll('[data-a]'))b.setAttribute('aria-pressed',String(b.dataset.a===a));
   $('cutp').disabled=a==='none';$('cutp').value=Math.round(S.cut.p*100);
-  updateClip();save()}
+  if(same)placeCaps();else updateClip();save()}
 /* ===== Tampas de corte (stencil) =====
    Cada malha é uma superfície fechada, oca por dentro. Para cada plano ativo (corte e/ou linha média):
    faces de trás somam +1 e da frente −1 no stencil (sem teste de profundidade, recortadas pelos planos);
@@ -920,10 +722,11 @@ function removeCaps(o){const i=CAPS.findIndex(e=>e.o===o);if(i<0)return;const e=
   CAPS.splice(i,1);orderCaps()}
 function orderCaps(){CAPS.forEach((e,i)=>CAPK.forEach((k,j)=>{const base=1000+(i*2+j)*3;e.st[k][0].renderOrder=base;e.st[k][1].renderOrder=base+1;e.cap[k].renderOrder=base+2}))}
 const Z=new THREE.Vector3(0,0,1);
-function updateCaps(){
-  const cut=S.cut.a!=='none';
+function placeCaps(){
   for(const k of CAPK){const pl=CAPPL[k],c0=pl.coplanarPoint(new THREE.Vector3()),q=new THREE.Quaternion().setFromUnitVectors(Z,pl.normal);
-    for(const e of CAPS){e.cap[k].position.copy(c0);e.cap[k].quaternion.copy(q)}}
+    for(const e of CAPS){e.cap[k].position.copy(c0);e.cap[k].quaternion.copy(q)}}}
+function updateCaps(){
+  const cut=S.cut.a!=='none';placeCaps();
   for(const e of CAPS){
     const mid=!e.hemi&&e.o.parent===scene&&S.hideL,act=[...(cut?[CUT]:[]),...(mid?MID:[])];
     for(const k of CAPK){const on=k==='cut'?cut:mid;e.on[k]=on;
@@ -938,96 +741,154 @@ $('cuts').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!
   if(a!=='none'){fly(CUTV[a]);setOp(1);S.autoOp=false}});
 $('cutp').addEventListener('input',e=>setCut(S.cut.a,e.target.value/100));
 
+/* ===== Onde age o remédio: cena da sinapse =====
+   Cena própria (SY.scene) com a mesma câmera e os mesmos controles. Simulação ilustrativa: partículas em passeio
+   aleatório na fenda, liberadas a cada impulso, ligadas por instantes aos receptores e recolhidas pelos SERT livres.
+   Etapa: T = segundos entre impulsos (0 = nenhum); blk = quantos dos 10 SERT estão ocupados pelo ISRS; lab = rótulos. */
+$('syns').innerHTML=Object.entries(SYN).map(([k,y])=>`<button data-s="${k}" aria-pressed="false"><i style="background:${y.c}"></i>${y.short} na sinapse</button>`).join('');
+const SY={on:false,id:null,step:0,scene:null,P:[],lvl:0,fire:0,last:0,next:0,blk:0,labs:{}},SYMAX=320,GAP=0.26;
+const SYLAB={pre:['Terminal do neurônio da rafe',[0,1.62,0],'#d86bff'],ves:['Vesícula com serotonina',[-0.62,0.86,0.3],'#f0c4ff'],sert:['SERT (transportador)',[1.18,0.36,0],'#4ee08a'],
+  rec:['Receptor pós-sináptico',[0.62,-0.5,0.62],'#6fb8ff'],auto:['Autorreceptor 5-HT1B',[-1.2,0.36,0],'#ffe27a'],pos:['Neurônio seguinte',[0,-1.4,0],'#8fa3c8'],isrs:['ISRS no SERT',[1.12,0.06,0.2],'#ff9d3c']};
+function buildSyn(){
+  const sc=SY.scene=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x40464f,0.75));
+  const k=new THREE.DirectionalLight(0xffffff,0.75);k.position.set(2,3,4);sc.add(k);
+  const std=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.5,metalness:0,...o});
+  const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);sc.add(o);return o};
+  const lathe=(pts,c,op)=>{const cv=new THREE.SplineCurve(pts.map(p=>new THREE.Vector2(...p))),g=new THREE.LatheGeometry(cv.getPoints(60),64);
+    /* face de trás e da frente em malhas separadas, para a transparência sair na ordem certa */
+    for(const side of [THREE.BackSide,THREE.FrontSide]){const o=add(g,std(c,{transparent:true,opacity:op,side,depthWrite:false}),0,0,0);o.renderOrder=side===THREE.BackSide?0:10}};
+  lathe([[0,GAP],[0.5,GAP],[0.92,GAP+0.03],[1.08,GAP+0.22],[0.98,GAP+0.55],[0.62,GAP+0.92],[0.26,GAP+1.2],[0.17,GAP+1.6],[0.16,GAP+2.6]],'#b060d8',0.24);
+  lathe([[0,-GAP],[0.55,-GAP],[1.0,-GAP-0.04],[1.12,-GAP-0.22],[0.95,-GAP-0.5],[0.5,-GAP-0.78],[0.3,-GAP-1.1],[0.34,-GAP-2.4]],'#6f86b8',0.42);
+  SY.ves=[];const vg=new THREE.SphereGeometry(0.115,20,14),dg=new THREE.SphereGeometry(0.026,8,6),dm=std('#e58bff',{emissive:'#8a2fb0'});
+  for(const [x,y,z] of [[-0.45,0.4,0.1],[0.1,0.4,0.42],[0.42,0.4,-0.2],[-0.12,0.4,-0.4],[-0.62,0.72,0.3],[0.55,0.7,0.35],[0,0.72,0.05],[-0.38,0.74,-0.35],[0.35,0.78,-0.4],[-0.25,1,0.2],[0.28,1.02,0.02]]){
+    const v=add(vg,std('#e9b8ff',{transparent:true,opacity:0.38,depthWrite:false}),x,y,z);v.renderOrder=5;
+    for(let i=0;i<6;i++){const d=new THREE.Mesh(dg,dm);d.position.setFromSphericalCoords(0.055,Math.acos(1-2*(i+0.5)/6),i*2.4);v.add(d)}
+    SY.ves.push({o:v,y,t:-9})}
+  SY.sert=[];for(let i=0;i<10;i++){const a=i/10*Math.PI*2,x=Math.cos(a)*0.86,z=Math.sin(a)*0.86;
+    add(new THREE.CylinderGeometry(0.075,0.055,0.2,16),std('#4ee08a',{emissive:'#0f5a30'}),x,GAP+0.02,z);
+    const b=add(new THREE.SphereGeometry(0.07,16,12),std('#ff9d3c',{emissive:'#7a3600'}),x,GAP-0.1,z);b.visible=false;SY.sert.push({x,z,b,cd:0})}
+  SY.rec=[];for(const [x,z] of [[0,0],[0.45,0.1],[-0.42,0.2],[0.1,0.5],[-0.12,-0.46],[0.62,0.55],[-0.7,-0.3],[0.55,-0.45],[-0.5,0.68]]){
+    const o=add(new THREE.CylinderGeometry(0.085,0.05,0.2,16),std('#6fb8ff',{emissive:'#9fd4ff',emissiveIntensity:0}),x,-GAP-0.01,z);SY.rec.push({x,z,o,g:0,busy:0})}
+  for(const [x,z] of [[-0.62,0.05],[0.24,-0.62]])add(new THREE.CylinderGeometry(0.06,0.075,0.16,6),std('#ffe27a',{emissive:'#5a4600'}),x,GAP+0.01,z);
+  SY.im=new THREE.InstancedMesh(new THREE.SphereGeometry(0.03,10,8),std('#e58bff',{emissive:'#a03cc8'}),SYMAX);SY.im.frustumCulled=false;SY.im.count=0;sc.add(SY.im);
+  SY.imp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),color:'#ffd9ff',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));SY.imp.scale.setScalar(0.5);SY.imp.visible=false;SY.imp.renderOrder=20;sc.add(SY.imp);
+}
+function synRelease(now){const v=SY.ves[SY.vi=((SY.vi||0)+1)%4];v.t=now;for(let i=0;i<16&&SY.P.length<SYMAX;i++)SY.P.push({x:v.o.position.x+(Math.random()-0.5)*0.12,y:GAP-0.04,z:v.o.position.z+(Math.random()-0.5)*0.12,s:0,t:0})}
+/* passo da simulação; s: 0 livre, 1 no receptor, 2 no transportador, 3 saindo da fenda */
+function synSim(dt,now){
+  const st=SYN[SY.id].steps[SY.step],sd=0.62*Math.sqrt(dt),rn=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.6;
+  if(st.T){if(now>=SY.next){SY.next=now+st.T;SY.imp0=now}
+    if(SY.imp0!=null&&now-SY.imp0>0.45){SY.imp0=null;synRelease(now);SY.fire+=1}}
+  for(const q of SY.sert)q.cd-=dt;for(const r of SY.rec){r.busy-=dt;r.g=Math.max(0,r.g-dt*1.6)}
+  for(const p of SY.P){p.t-=dt;
+    if(p.s===0){p.x+=rn()*sd;p.z+=rn()*sd;p.y+=rn()*sd*0.7;const lim=GAP-0.05;if(p.y>lim)p.y=2*lim-p.y;if(p.y<-lim)p.y=-2*lim-p.y;p.y=Math.max(-lim,Math.min(lim,p.y));
+      const r=Math.hypot(p.x,p.z);if(r>1.05){if(Math.random()<0.035){p.s=3;p.t=0.8;p.a=Math.atan2(p.z,p.x);continue}p.x*=1.05/r;p.z*=1.05/r}
+      if(p.y>0){for(let i=0;i<10;i++){const q=SY.sert[i];if(!q.b.visible&&q.cd<=0&&Math.hypot(p.x-q.x,p.z-q.z)<0.13){p.s=2;p.t=0.55;p.x=q.x;p.z=q.z;q.cd=0.12;break}}}
+      else if(p.y<-0.1){for(const c of SY.rec)if(c.busy<=0&&Math.hypot(p.x-c.x,p.z-c.z)<0.09){p.s=1;p.t=0.35+Math.random()*0.5;p.x=c.x;p.z=c.z;p.y=-GAP+0.11;c.busy=p.t+0.25;c.g=1;break}}}
+    else if(p.s===1){if(p.t<=0)p.s=0}
+    else if(p.s===2)p.y+=dt*1.1;
+    else{p.x+=Math.cos(p.a)*dt*0.8;p.z+=Math.sin(p.a)*dt*0.8}}
+  SY.P=SY.P.filter(p=>p.s<2||p.t>0);
+  const n=SY.P.reduce((a,p)=>a+(p.s<2),0);SY.lvl+=(n-SY.lvl)*Math.min(1,dt*0.8);
+  SY.rate=(SY.rate||0)+((st.T?1/st.T:0)-(SY.rate||0))*Math.min(1,dt*1.5);
+}
+const synM=new THREE.Matrix4();
+function synTick(now){const t=now/1000,dt=Math.min(0.05,Math.max(0,t-SY.last));SY.last=t;
+  if(!reduce)synSim(dt,t);
+  SY.im.count=SY.P.length;SY.P.forEach((p,i)=>{const k=p.s>1?Math.max(0.05,Math.min(1,p.t*2)):1;synM.makeScale(k,k,k).setPosition(p.x,p.y,p.z);SY.im.setMatrixAt(i,synM)});SY.im.instanceMatrix.needsUpdate=true;
+  for(const c of SY.rec)c.o.material.emissiveIntensity=c.g*0.9;
+  /* vesícula liberada encosta na membrana, some e se refaz */
+  for(const v of SY.ves){const a=reduce?9:t-v.t,k=a<0.25?1-a*4:Math.min(1,Math.max(0,(a-0.5)/0.7));v.o.scale.setScalar(Math.max(0.01,k));v.o.position.y=v.y-(a<0.25?a*0.3:0)}
+  const im=SY.imp0!=null?(t-SY.imp0)/0.45:2;SY.imp.visible=!reduce&&im<1;if(im<1)SY.imp.position.set(0,lerp(GAP+2.4,GAP+0.2,im),0);
+  $('sylv').style.width=Math.min(100,SY.lvl/0.95)+'%';$('syfr').style.width=Math.min(100,(SY.rate||0)*140)+'%';
+  cam.updateMatrixWorld();
+  for(const [k,el] of Object.entries(SY.labs)){tv.set(...SYLAB[k][1]).project(cam);const hw=el.offsetWidth/2+8;el.style.left=Math.max(hw,Math.min(view.clientWidth-hw,(tv.x+1)/2*view.clientWidth))+'px';el.style.top=((1-tv.y)/2*view.clientHeight)+'px'}
+  ren.render(SY.scene,cam)}
+function synCam(){fl=null;ctl.target.set(0,0.12,0);cam.position.set(0.5,0.75,4.6).sub(ctl.target).setLength(Math.min(8.5,Math.max(5.2,6.4/Math.max(0.86,cam.aspect)))).add(ctl.target)}
+function startSyn(id,step){if(!SYN[id])return;if(QZ.on)stopQuiz(true);if(CI.on)stopCirc();if(!SY.scene)buildSyn();stopSpin();
+  SY.on=true;SY.id=id;SY.P=[];SY.lvl=0;SY.last=performance.now()/1000;S.sel={t:'s',id};lastHit=null;hover=null;tip.style.opacity=0;tag.style.display='none';
+  document.body.classList.add('syn');$('hint').textContent='Sinapse ampliada · esquema ilustrativo, fora de escala';$('syl').hidden=false;
+  for(const b of $('nets').children)b.setAttribute('aria-pressed','false');for(const b of $('syns').children)b.setAttribute('aria-pressed',String(b.dataset.s===id));$('pick').value='';
+  synCam();goSyn(step||0)}
+function stopSyn(){if(!SY.on)return;SY.on=false;document.body.classList.remove('syn');$('syl').hidden=true;for(const b of $('syns').children)b.setAttribute('aria-pressed','false');
+  ctl.target.copy(TGT);cam.position.set(...VIEWS.lat);fly('lat');S.sel={t:'none'};selSet=new Set();paint()}
+function goSyn(i){const y=SYN[SY.id];SY.step=Math.max(0,Math.min(y.steps.length-1,i));const st=y.steps[SY.step];SY.next=SY.last+0.3;SY.imp0=null;
+  /* espalha os SERT ocupados: livres ficam em posições opostas */
+  SY.sert.forEach((q,k)=>{q.b.visible=st.blk>0&&(k%5!==2||st.blk>8)});
+  SY.labs={};$('syl').innerHTML=`<div class="sym">Serotonina na fenda<div><i id="sylv" style="background:#e58bff"></i></div>Impulsos do neurônio<div><i id="syfr" style="background:#ffd27a"></i></div><small>Simulação ilustrativa, sem unidades.</small></div>`+st.lab.map(k=>`<span class="syt" data-l="${k}" style="--k:${SYLAB[k][2]}">${SYLAB[k][0]}</span>`).join('');
+  for(const el of $('syl').querySelectorAll('.syt'))SY.labs[el.dataset.l]=el;
+  if(reduce){SY.P=[];SY.lvl=0;SY.next=0;for(let k=0;k<400;k++)synSim(0.03,k*0.03)}   /* movimento reduzido: mostra o estado já estabilizado */
+  renderInfo();save()}
+function renderSyn(el){const y=SYN[SY.id],st=y.steps[SY.step],n=y.steps.length;el.style.setProperty('--rc',y.c);
+  el.innerHTML=`<p class="grp"><i style="background:${y.c}"></i>${y.n} · etapa ${SY.step+1} de ${n}</p><h2>${st.t}</h2><p class="sub">${st.s}</p>
+  <div class="stepnav"><button data-ss="${SY.step-1}" ${SY.step?'':'disabled'}>← Anterior</button><button data-ss="${SY.step+1}" ${SY.step<n-1?'':'disabled'}>Próxima →</button></div>
+  <div class="simple"><b>Em linguagem simples</b><p>${st.p}</p></div>
+  <h3>O que acontece</h3><p>${st.f}</p>
+  ${st.x?`<h3>Relevância clínica</h3><div class="clin"><p>${st.x}</p></div>`:''}
+  <h3>Etapas</h3><ol class="steps">${y.steps.map((q,i)=>`<li><button data-ss="${i}" ${i===SY.step?'aria-current="step"':''}>${q.t}</button></li>`).join('')}</ol>
+  <p class="cnote">Esquema fora de escala: tamanhos, quantidades e tempos são ilustrativos. Material didático, não orienta prescrição.</p>
+  <div class="stepnav"><button data-c="${y.circ}">Voltar à via da rafe</button></div>`}
+
 /* ===== Modo aula =====
-   Roteiro: {n, d, slides:[{cap, sel:{t:'r'|'n'|'c'|'none', id, step?}, view?, cam?:{o:[deslocamento da câmera], t:[alvo], h?:oculta esquerdo},
-   op?, sep?, cut?:{a:'sag'|'cor'|'ax', p:0..1}, mode?:'anat'}]}. "Copiar cena" gera um slide com o estado atual. */
-const ROTEIROS={
-tour:{n:'Tour pelo cérebro',d:'Para pacientes e familiares: lobos, estruturas profundas e redes, em 10 passos.',slides:[
- {sel:{t:'none'},view:'lat',cap:'Este é um cérebro humano "médio", montado a partir de ressonâncias de muitas pessoas. Cada cor marca uma região com funções diferentes.'},
- {sel:{t:'r',id:'cpf_dorsolateral'},view:'lat',cap:'Na frente fica o córtex pré-frontal. Ele ajuda a planejar, a manter o foco e a frear impulsos.'},
- {sel:{t:'r',id:'cortex_motor'},view:'lat',cap:'Esta faixa comanda os movimentos voluntários. Logo atrás dela chegam as sensações do corpo.'},
- {sel:{t:'r',id:'temporal_lateral'},view:'lat',cap:'Na lateral, o lobo temporal participa da audição, da compreensão da linguagem e da memória do significado das coisas.'},
- {sel:{t:'r',id:'occipital'},view:'lat',cap:'Na parte de trás, o lobo occipital transforma o que os olhos captam em imagens.'},
- {sel:{t:'r',id:'cingulo_anterior'},view:'med',cap:'Na face de dentro, o cíngulo anterior funciona como um alarme interno: percebe erros, conflitos e o esforço necessário.'},
- {sel:{t:'r',id:'hipocampo'},view:'lat',cap:'Mais fundo, o hipocampo grava as memórias novas. O córtex fica transparente para que ele apareça.'},
- {sel:{t:'r',id:'amigdala'},view:'lat',cap:'Ao lado dele, a amígdala detecta ameaças e dá peso emocional ao que vivemos.'},
- {sel:{t:'n',id:'dmn'},view:'med',cap:'As regiões trabalham em redes. A rede de modo padrão fica ativa quando a mente "viaja": lembranças, planos e devaneios.'},
- {sel:{t:'r',id:'ganglios'},view:'front',op:1,cut:{a:'cor',p:0.63},cap:'Um corte coronal, como uma fatia, mostra por dentro os núcleos da base, que ajudam a escolher ações e a formar hábitos.'}
-]},
-dopa:{n:'Dopamina: vias e antipsicóticos',d:'Para residentes: vias mesolímbica, mesocortical e nigroestriatal e a lógica dos efeitos dos antipsicóticos, em 6 passos.',slides:[
- {sel:{t:'c',id:'rew',step:0},cap:'A dopamina do prosencéfalo nasce em dois grupos vizinhos do mesencéfalo: a área tegmentar ventral (A10) e a substância negra compacta (A9).'},
- {sel:{t:'c',id:'rew',step:1},cap:'Via mesolímbica: ATV → núcleo accumbens. No modelo clássico, o excesso de sinal dopaminérgico subcortical relaciona-se aos sintomas positivos.'},
- {sel:{t:'c',id:'rew',step:3},cap:'Via mesocortical: ATV → pré-frontal. Pouca dopamina aqui relaciona-se a sintomas negativos e cognitivos; o bloqueio D2 não os trata e pode causar sintomas negativos secundários.'},
- {sel:{t:'c',id:'nigro',step:1},cap:'Via nigroestriatal: substância negra → caudado e putâmen. O bloqueio D2 aqui causa distonia aguda, acatisia, parkinsonismo e, a longo prazo, discinesia tardia.'},
- {sel:{t:'c',id:'rew',step:4},cap:'A via tuberoinfundibular (hipotálamo → hipófise) não está no modelo. Nela a dopamina inibe a prolactina, e o bloqueio D2 causa hiperprolactinemia.'},
- {sel:{t:'n',id:'rew'},view:'med',cap:'O mesmo bloqueio D2 que trata a psicose age em todas as vias. Daí a busca por menor ocupação D2, agonistas parciais e mecanismos não dopaminérgicos.'}
-]}
-};
+   Roteiro: {n, d, slides:[{cap, sel:{t:'r'|'n'|'c'|'s'|'none', id, step?}, view?, cam?:{o:[deslocamento da câmera], t:[alvo], h?:oculta esquerdo},
+   op?, sep?, off?:[grupos ocultos, ver VG], cut?:{a:'sag'|'cor'|'ax', p:0..1}, mode?:'anat'}]}. "Copiar cena" gera um slide com o estado atual. */
 const AULA={on:false,id:null,i:0};
 function applyScene(sc){
   if(QZ.on)stopQuiz(true);
   const s=sc.sel||{t:'none'};
+  if(s.t==='s'){if(SY.on&&SY.id===s.id)goSyn(s.step||0);else startSyn(s.id,s.step||0);return}
   if(s.t==='c'){if(CI.on&&CI.id===s.id)goStep(s.step||0);else startCirc(s.id,s.step||0)}
   else{if(s.t==='n')selNet(s.id,'aula');else if(s.t==='r')selRegion(s.id,'aula');else selNone();setSep(sc.sep||0)}
   setMode(sc.mode||'atlas');
+  if(s.t!=='s')setOff(sc.off||[]);
   setCut(sc.cut?sc.cut.a:'none',sc.cut?sc.cut.p:0.5);
   if(typeof sc.op==='number'){setOp(sc.op);S.autoOp=false}
   if(sc.cam)fly(sc.cam.o,new THREE.Vector3(...sc.cam.t),null,!!sc.cam.h);
   else{const v=sc.view||(s.t==='r'?R[s.id].v:null);if(v)fly(v)}
 }
-function startAula(id){if(!ROTEIROS[id])return;AULA.on=true;AULA.id=id;view.classList.add('lesson');$('cap').hidden=false;$('aula').close();goSlide(0)}
+function startAula(id){if(!ROTEIROS[id])return;AULA.on=true;AULA.id=id;view.classList.add('lesson');document.body.classList.add('aula');$('cap').hidden=false;$('aula').close();goSlide(0)}
 function goSlide(i){const r=ROTEIROS[AULA.id];AULA.i=Math.max(0,Math.min(r.slides.length-1,i));const sc=r.slides[AULA.i];
   applyScene(sc);$('capn').textContent=`${r.n} · ${AULA.i+1} de ${r.slides.length}`;$('capx').textContent=sc.cap;
-  $('cap').querySelector('[data-l=prev]').disabled=AULA.i===0;$('cap').querySelector('[data-l=next]').disabled=AULA.i===r.slides.length-1;viewShift()}
-function stopAula(){AULA.on=false;view.classList.remove('lesson');$('cap').hidden=true;viewShift();if(document.fullscreenElement)document.exitFullscreen()}
+  $('cap').querySelector('[data-l=prev]').disabled=AULA.i===0;$('cap').querySelector('[data-l=next]').disabled=AULA.i===r.slides.length-1;viewShift();save()}
+function stopAula(){AULA.on=false;view.classList.remove('lesson');document.body.classList.remove('aula');$('cap').hidden=true;viewShift();if(document.fullscreenElement)document.exitFullscreen();save()}
 function captureScene(){
   const r3=v=>v.toArray().map(x=>+x.toFixed(3));
+  if(SY.on)return JSON.stringify({cap:'Escreva aqui a legenda',sel:{t:'s',id:SY.id,step:SY.step}});
   const sc={cap:'Escreva aqui a legenda',sel:CI.on?{t:'c',id:CI.id,step:CI.step}:S.sel,cam:{o:r3(cam.position.clone().sub(ctl.target)),t:r3(ctl.target),h:S.hideL}};
-  if(S.op<0.99)sc.op=+S.op.toFixed(2);if(S.sep)sc.sep=+S.sep.toFixed(2);if(S.cut.a!=='none')sc.cut={a:S.cut.a,p:+S.cut.p.toFixed(2)};if(S.mode!=='atlas')sc.mode=S.mode;
+  if(S.op<0.99)sc.op=+S.op.toFixed(2);if(S.off.size)sc.off=[...S.off];if(S.sep)sc.sep=+S.sep.toFixed(2);if(S.cut.a!=='none')sc.cut={a:S.cut.a,p:+S.cut.p.toFixed(2)};if(S.mode!=='atlas')sc.mode=S.mode;
   return JSON.stringify(sc)}
-$('aulalist').innerHTML=Object.entries(ROTEIROS).map(([k,r])=>`<li><div><b>${r.n}</b><span>${r.d}</span></div><button data-aula="${k}">Começar</button></li>`).join('');
+$('aulalist').innerHTML=Object.entries(ROTEIROS).map(([k,r])=>`<li><div><b>${r.n}</b><span>${r.d}</span></div><div class="stepnav"><button data-al="${k}">Link</button><button data-aula="${k}">Começar</button></div></li>`).join('');
+if(!document.fullscreenEnabled)$('cap').querySelector('[data-l=full]').hidden=true;   /* iPhone não permite tela cheia */
 $('aulabtn').addEventListener('click',()=>$('aula').showModal());
+for(const i of ['padbtn','padlnk'])$(i).addEventListener('click',()=>{$('aula').close();$('pad').showModal()});
 $('aula').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.aula)startAula(b.dataset.aula);
-  else if(b.id==='capture'){const t=captureScene();const done=()=>{$('captured').textContent='Copiado. Cole no objeto ROTEIROS do index.html.'};
+  else if(b.dataset.al){$('aula').close();shareLink('#aula='+b.dataset.al,ROTEIROS[b.dataset.al].n)}
+  else if(b.id==='capture'){const t=captureScene();const done=()=>{$('captured').textContent='Copiado. Cole no objeto ROTEIROS do textos.js.'};
     (navigator.clipboard?navigator.clipboard.writeText(t).then(done):Promise.reject()).catch(()=>{$('captured').textContent=t})}});
 $('cap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.l;
   if(l==='next')goSlide(AULA.i+1);else if(l==='prev')goSlide(AULA.i-1);else if(l==='exit')stopAula();
   else if(l==='full'){document.fullscreenElement?document.exitFullscreen():view.requestFullscreen?.()}});
-function selNone(){if(CI.on)stopCirc();S.sel={t:'none'};selSet=new Set();lastHit=null;if(S.autoOp){setOp(1);S.autoOp=false}
+function selNone(){if(SY.on)stopSyn();if(CI.on)stopCirc();S.sel={t:'none'};selSet=new Set();lastHit=null;if(S.autoOp){setOp(1);S.autoOp=false}
   for(const b of $('nets').children)b.setAttribute('aria-pressed','false');$('pick').value='';renderInfo();paint();save()}
 
 /* ===== Quiz ===== */
-const MCQ=[
- {q:'A lesão bilateral do hipocampo, como no paciente H.M., causa principalmente:',o:['Amnésia anterógrada para memória declarativa','Perda do aprendizado de procedimentos motores','Afasia fluente','Negligência espacial'],r:'hipocampo',e:'H.M. não formava novas memórias de fatos e eventos, mas aprendeu novas habilidades motoras (desenho no espelho): a memória de procedimentos depende de núcleos da base e cerebelo.'},
- {q:'Na doença de Alzheimer típica, o hipometabolismo precoce no PET-FDG aparece sobretudo em:',o:['Cíngulo posterior e precúneo','Polo frontal','Córtex visual primário','Cerebelo'],r:'cingulo_posterior',e:'O padrão típico atinge cíngulo posterior, precúneo e córtex temporoparietal; o córtex visual primário e o cerebelo costumam ser poupados.'},
- {q:'O alvo clássico da EMTr de alta frequência na depressão resistente é:',o:['CPF dorsolateral esquerdo','Córtex motor primário direito','Polo occipital','Giro temporal superior esquerdo'],r:'cpf_dorsolateral',e:'O CPFDL esquerdo é o alvo clássico; o protocolo SAINT escolhe o ponto pela anticorrelação funcional com o cíngulo subgenual.'},
- {q:'O primeiro alvo de estimulação cerebral profunda na depressão resistente (Mayberg, 2005) foi:',o:['Cíngulo subgenual (área 25)','Núcleo subtalâmico','Núcleo ventral intermédio do tálamo','Globo pálido interno'],r:'cingulo_anterior',e:'A área 25 é hiperativa na depressão. NST e GPi são alvos no Parkinson; o VIM, no tremor essencial.'},
- {q:'Fala fluente com parafasias e compreensão muito comprometida sugere lesão em:',o:['Giro temporal superior posterior esquerdo','Giro frontal inferior esquerdo','Giro angular direito','Giro pré-central'],r:'temporal_lateral',e:'É a afasia de Wernicke. Lesão do giro frontal inferior esquerdo (Broca) causa afasia não fluente com compreensão relativamente preservada.'},
- {q:'Agrafia, acalculia, agnosia digital e confusão direita-esquerda localizam a lesão em:',o:['Giro angular esquerdo','Giro angular direito','Córtex orbitofrontal','Hipocampo'],r:'parietal_inf',e:'É a síndrome de Gerstmann, do lóbulo parietal inferior dominante. Lesões parietais direitas causam mais negligência e anosognosia.'},
- {q:'Na síndrome de Wernicke-Korsakoff, a amnésia associa-se sobretudo a lesões de:',o:['Corpos mamilares e tálamo medial','Amígdala e ínsula','Putâmen e caudado','Lobo anterior do cerebelo'],r:'talamo',e:'São estruturas do circuito de Papez. A deficiência de tiamina deve ser corrigida antes da glicose.'},
- {q:'Distonia aguda e parkinsonismo por antipsicóticos decorrem do bloqueio D2 na via:',o:['Nigroestriatal','Mesolímbica','Mesocortical','Tuberoinfundibular'],r:'ganglios',e:'A via nigroestriatal liga a substância negra ao estriado dorsal; o bloqueio D2 ali produz os sintomas extrapiramidais.'},
- {q:'A hiperprolactinemia causada por antipsicóticos decorre do bloqueio D2 na via:',o:['Tuberoinfundibular','Nigroestriatal','Mesolímbica','Mesocortical'],r:null,e:'Na via tuberoinfundibular, a dopamina hipotalâmica inibe a secreção de prolactina pela hipófise. Esta via não está representada no modelo.'},
- {q:'Na abstinência de opioides, clonidina e lofexidina reduzem a hiperatividade de:',o:['Locus coeruleus','Núcleos da rafe','Área tegmentar ventral','Núcleo accumbens'],r:'tronco',e:'São agonistas α2: reduzem o disparo noradrenérgico do locus coeruleus, responsável por boa parte dos sintomas autonômicos.'},
- {q:'Fumantes com lesão desta região relataram perda abrupta da vontade de fumar (Naqvi e cols., 2007):',o:['Ínsula','Amígdala','Hipocampo','Cíngulo posterior'],r:'insula',e:'A ínsula integra a interocepção à fissura; o achado motivou estudos de EMTr profunda nas dependências.'},
- {q:'Lesão das partes opercular e triangular do giro frontal inferior esquerdo causa:',o:['Afasia não fluente com agramatismo','Afasia fluente com parafasias','Alexia sem agrafia','Prosopagnosia'],r:'cpf_ventrolateral',e:'É a área de Broca. Alexia sem agrafia vem de lesão occipital esquerda com o esplênio; prosopagnosia, do fusiforme direito.'},
- {q:'A síndrome cognitivo-afetiva cerebelar (Schmahmann) associa-se a lesões de:',o:['Lobo posterior e verme posterior','Apenas o lobo anterior','Apenas o flóculo','Núcleo rubro'],r:'cerebelo_cog',e:'O lobo posterior (Crus I e II) forma alças com o pré-frontal; o verme posterior concentra o componente afetivo. O lobo anterior é sensório-motor.'},
- {q:'Na esquizofrenia, estudos de PET mostram aumento da síntese de dopamina principalmente no:',o:['Estriado associativo (dorsal)','CPF dorsolateral','Cerebelo','Córtex occipital'],r:'ganglios',e:'Os achados de Howes e colaboradores apontam o estriado associativo mais do que o ventral, o que refinou o modelo "mesolímbico" clássico.'},
- {q:'Simultanagnosia, ataxia óptica e apraxia oculomotora (síndrome de Bálint) indicam lesão de:',o:['Lóbulos parietais superiores, bilateralmente','Lobos temporais mediais','Córtex orbitofrontal','Ínsula'],r:'parietal_sup',e:'A síndrome de Bálint resulta de lesões parieto-occipitais dorsais bilaterais, na via visual dorsal ("onde/como").'}
-];
 const QZ={on:false,type:null,qs:[],i:0,score:0,answered:false,last:null};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const LOC=Object.keys(R).filter(k=>k!=='corpos_mamilares');  /* corpos mamilares: pequenos demais para clicar */
-function openQuiz(){if(AULA.on)stopAula();if(CI.on)stopCirc();QZ.on=true;QZ.type=null;renderInfo();$('info').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}
+function openQuiz(){if(SY.on)stopSyn();setOff([]);if(AULA.on)stopAula();if(CI.on)stopCirc();QZ.on=true;QZ.type=null;renderInfo();if(MOB.matches)setTab('info');else $('info').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}
+/* sorteia primeiro as questões ainda não vistas nesta visita */
+const seenQ=new Set();
+function pickMCQ(){let a=shuffle(MCQ.filter(q=>!seenQ.has(q)));if(a.length<10){seenQ.clear();a=[...a,...shuffle(MCQ.filter(q=>!a.includes(q)))]}a=a.slice(0,10);a.forEach(q=>seenQ.add(q));return a}
 function startQuiz(type){QZ.type=type;QZ.i=0;QZ.score=0;QZ.answered=false;QZ.last=null;
-  QZ.qs=type==='loc'?shuffle(LOC).slice(0,10):shuffle(MCQ).slice(0,10).map(q=>{const o=shuffle(q.o.map((t,i)=>({t,ok:i===0})));return {...q,o}});
+  QZ.qs=type==='loc'?shuffle(LOC).slice(0,10):pickMCQ().map(q=>{const o=shuffle(q.o.map((t,i)=>({t,ok:i===0})));return {...q,o}});
   if(type==='loc')setMode('anat');setCut('none');showQuestion()}
-function showQuestion(){QZ.answered=false;QZ.last=null;
+function showQuestion(){mTab(QZ.type==='loc'&&QZ.i<QZ.qs.length?'':'info');QZ.answered=false;QZ.last=null;
   if(QZ.type==='loc'&&QZ.i<QZ.qs.length){const id=QZ.qs[QZ.i];S.sel={t:'none'};selSet=new Set();lastHit=null;
     if(R[id].d){setOp(0.3);S.autoOp=true}else if(S.autoOp){setOp(1);S.autoOp=false}fly(R[id].v)}
   renderInfo();paint()}
 function showRegion(id){if(!id||!R[id])return;S.sel={t:'r',id};selSet=new Set([id]);if(R[id].d){setOp(0.3);S.autoOp=true}else if(S.autoOp){setOp(1);S.autoOp=false}fly(R[id].v);paint()}
-function quizAnswer(v){if(QZ.answered)return;QZ.answered=true;const q=QZ.qs[QZ.i];
+function quizAnswer(v){if(QZ.answered)return;mTab('info');QZ.answered=true;const q=QZ.qs[QZ.i];
   if(QZ.type==='loc'){const ok=v.rid===q;QZ.last={ok,name:v.name,rid:v.rid};if(ok)QZ.score++;showRegion(q)}
   else{const ok=q.o[v].ok;QZ.last={ok,pick:v};if(ok)QZ.score++;showRegion(q.r)}
   renderInfo()}
@@ -1053,14 +914,19 @@ $('quizbtn').addEventListener('click',openQuiz);
 
 $('credbtn').addEventListener('click',()=>$('cred').showModal());
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if('link' in b.dataset){shareLink(linkHash(),$('info').querySelector('h2').textContent);return}
+  if(b.closest('#nav')||b.dataset.vis||b.dataset.s||b.classList.contains('cstart')||b.dataset.iso)mTab('');
   if(b.dataset.q){const q=b.dataset.q;if(q==='loc'||q==='mcq')startQuiz(q);else if(q==='again')startQuiz(QZ.type);else if(q==='menu'){QZ.type=null;setMode('atlas');renderInfo()}
     else if(q==='next'){QZ.i++;showQuestion()}else if(q==='skip'){quizAnswer({rid:null,name:''})}else if(q==='exit')stopQuiz();return}
   if(b.dataset.qo){quizAnswer(+b.dataset.qo);return}
+  if(b.dataset.vis){const gs=groupsOf(S.sel.id);if(b.dataset.vis==='off'){setOff([...S.off,...gs])}else isIso(gs)?showAll():isolate(gs);return}
+  if(b.dataset.s){startSyn(b.dataset.s,0);return}
+  if(b.dataset.ss){goSyn(+b.dataset.ss);return}
   if(b.dataset.c){startCirc(b.dataset.c,0);return}
   if(b.dataset.cs){goStep(+b.dataset.cs);return}
   if(b.dataset.ca){const a=b.dataset.ca;if(a==='next')goStep(CI.step+1);else if(a==='prev')goStep(CI.step-1);else if(a==='again')goStep(CI.step);else if(a==='exit'){const c=CIRC[CI.id];stopCirc();c.net?selNet(c.net,'list'):selRegion(c.back.id,'list')}return}
   if(b.dataset.r)selRegion(b.dataset.r,'list');else if(b.dataset.n)selNet(b.dataset.n,'list')});
-$('pick').addEventListener('change',e=>{const [t,id]=e.target.value.split(':');t==='c'?startCirc(id,0):t==='n'?selNet(id,'list'):selRegion(id,'list')});
+$('pick').addEventListener('change',e=>{mTab('');const [t,id]=e.target.value.split(':');t==='c'?startCirc(id,0):t==='n'?selNet(id,'list'):selRegion(id,'list')});
 $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v)fly(b.dataset.v);else if(b.id==='spin'){ctl.autoRotate=!ctl.autoRotate;b.setAttribute('aria-pressed',String(ctl.autoRotate))}});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 $('op').addEventListener('input',e=>{setOp(e.target.value/100,true);save()});
@@ -1069,7 +935,7 @@ $('hideL').addEventListener('change',e=>{setHideL(e.target.checked);save()});
 
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
 const vis=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
-function pickAt(cx,cy){const b=cv.getBoundingClientRect();mv.set((cx-b.left)/b.width*2-1,-(cy-b.top)/b.height*2+1);ray.setFromCamera(mv,cam);
+function pickAt(cx,cy){if(SY.on)return null;const b=cv.getBoundingClientRect();mv.set((cx-b.left)/b.width*2-1,-(cy-b.top)/b.height*2+1);ray.setFromCamera(mv,cam);
   const list=picks.filter(o=>vis(o)&&!(o.userData.cortex&&S.op<0.45));
   const cut=S.cut.a!=='none';
   const h=ray.intersectObjects(list,false).find(x=>!(cut&&CUT.distanceToPoint(x.point)<0)&&!(S.hideL&&x.object.parent===scene&&x.point.x<0));if(!h)return null;
@@ -1091,7 +957,9 @@ function loop(now){
   if(fl){let t=Math.min(1,(now-fl.t0)/750);const e=t<0.5?2*t*t:1-((-2*t+2)**2)/2;
     const q=new THREE.Quaternion().slerp(fl.q,e);const d=fl.da.clone().applyQuaternion(q).multiplyScalar(lerp(fl.la,fl.lb,e));
     ctl.target.lerpVectors(fl.ta,fl.tb,e);cam.position.copy(ctl.target).add(d);if(t>=1)fl=null}
+  padTick(now);
   ctl.update();
+  if(SY.on){synTick(now);return}
   circTick(now);
   if(pend){const e=pend;pend=null;const h=pickAt(e.clientX,e.clientY);const b=view.getBoundingClientRect();
     if(h&&QZ.on&&QZ.type==='loc'&&!QZ.answered)tip.style.opacity=0;else if(h){tip.textContent=h.name===R[h.rid].n?h.name:`${h.name} · ${R[h.rid].n}`;tip.style.left=(e.clientX-b.left+14)+'px';tip.style.top=(e.clientY-b.top+14)+'px';tip.style.opacity=1}else tip.style.opacity=0;
@@ -1114,13 +982,30 @@ function loop(now){
   ren.render(scene,cam);
 }
 
-const save=()=>window.claude?.hot?.snapshot?.(()=>({sel:S.sel,op:S.op,sep:S.sep,mode:S.mode,hideL:S.hideL,autoOp:S.autoOp,circ:CI.on?{id:CI.id,step:CI.step}:null,cut:S.cut}));
+/* ===== Links diretos =====
+   #r=região · #n=rede · #c=via-etapa · #s=sinapse-etapa · #aula=roteiro-passo · #quiz (etapas e passos a partir de 1).
+   save() mantém o endereço em dia com a seleção; o que a pessoa ainda não mudou não aparece no endereço. */
+const LINK={on:false,h:0,last:''};
+function linkHash(){if(QZ.on)return '#quiz';if(AULA.on)return `#aula=${AULA.id}-${AULA.i+1}`;if(SY.on)return `#s=${SY.id}-${SY.step+1}`;if(CI.on)return `#c=${CI.id}-${CI.step+1}`;
+  return S.sel.t==='r'||S.sel.t==='n'?`#${S.sel.t}=${S.sel.id}`:''}
+function save(){if(!LINK.on)return;clearTimeout(LINK.h);LINK.h=setTimeout(()=>{const h=linkHash();if(h===LINK.last)return;LINK.last=h;
+  try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}},300)}
+function openLink(h){const m=/^#(r|n|c|s|aula|quiz)(?:=([a-z0-9_]+)(?:-(\d+))?)?$/.exec(h||'');if(!m)return false;const [,t,id]=m,i=Math.max(0,(+m[3]||1)-1),has=o=>Object.prototype.hasOwnProperty.call(o,id);
+  if(t!=='aula'&&AULA.on)stopAula();if(t!=='quiz'&&QZ.on)stopQuiz(true);
+  if(t==='quiz')openQuiz();else if(t==='r'&&has(R)){selRegion(id,'list');mTab('info')}else if(t==='n'&&has(NET)){selNet(id,'list');mTab('info')}
+  else if(t==='c'&&has(CIRC)){startCirc(id,i);mTab('')}else if(t==='s'&&has(SYN)){startSyn(id,i);mTab('')}else if(t==='aula'&&has(ROTEIROS)){startAula(id);if(i)goSlide(i)}else return false;
+  LINK.last=linkHash();return true}
+addEventListener('hashchange',()=>{if(location.hash!==LINK.last)openLink(location.hash)});
+/* no celular abre a folha de compartilhamento; no computador copia */
+async function shareLink(h,title){const url=location.origin+location.pathname+h;
+  if(MOB.matches&&navigator.share){try{await navigator.share({title,url})}catch(e){}return}
+  try{await navigator.clipboard.writeText(url);toast('Link copiado.')}catch(e){prompt('Copie o link:',url)}}
 
 let LIGHT=null,DETAIL=null,meshMode='leve';
 function setHemis(hs,first){
-  for(const h of [hR,hL])if(h){const w=h.userData.white;if(w){removeCaps(w);w.geometry.dispose()}removeCaps(h);h.parent.remove(h);h.geometry.dispose();h.material.dispose();picks.splice(picks.indexOf(h),1)}
+  for(const h of [hR,hL])if(h){const w=h.userData.white;if(w){removeCaps(w);w.geometry.dispose()}removeCaps(h);h.userData.pre.material.dispose();h.parent.remove(h);h.geometry.dispose();h.material.dispose();picks.splice(picks.indexOf(h),1)}
   hemMats.length=0;hR=buildHemi(hs.rh,1);hL=buildHemi(hs.lh,-1);right.add(hR);left.add(hL);for(const h of [hR,hL]){addCaps(h,true,GREY_CAP,2);if(h.userData.white)addCaps(h.userData.white,true,WHITE_CAP,1)}updateClip();
-  if(!first){for(const k in anchor)delete anchor[k];buildAnchors();setOp(S.op);hover=null;paint()}
+  if(!first){applyVis();for(const k in anchor)delete anchor[k];buildAnchors();setOp(S.op);hover=null;paint()}
 }
 const MS=$('mesh'),MB=$('meshbtn');
 let pref='detalhada';try{pref=localStorage.getItem('atlas-malha')||(navigator.connection&&navigator.connection.saveData?'leve':'detalhada')}catch(e){}
@@ -1158,15 +1043,10 @@ function build(d){
   buildAnchors();
 }
 
-function start(d){
-  d=d||{};
-  setSep(d.sep||0);setHideL(!!d.hideL);S.mode=d.mode==='anat'?'anat':'atlas';
-  for(const b of $('modes').children)b.setAttribute('aria-pressed',String(b.dataset.m===S.mode));
-  setOp(typeof d.op==='number'?d.op:1);S.autoOp=!!d.autoOp;
-  const s=d.sel;
-  if(s&&s.t==='n'&&NET[s.id])selNet(s.id,'init');else selRegion(s&&s.t==='r'&&R[s.id]?s.id:'cpf_dorsolateral','init');
-  if(d.cut&&d.cut.a)setCut(d.cut.a,d.cut.p);
-  if(d.circ&&CIRC[d.circ.id])startCirc(d.circ.id,d.circ.step);
+function start(){
+  setSep(0);setHideL(false);setOp(1);
+  if(!openLink(location.hash))selRegion('cpf_dorsolateral','init');
+  LINK.last=linkHash();LINK.on=true;
   $('load').style.display='none';requestAnimationFrame(loop);
 }
 
@@ -1180,8 +1060,29 @@ async function loadBuf(url,prog){
 }
 /* arquivos .bin: binário ATL1 comprimido com gzip (ver exportar_cerebro.py); aceita também sem compressão */
 async function unpack(buf){const u=new Uint8Array(buf);
-  if(u[0]===0x1f&&u[1]===0x8b)return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  return buf}
+  if(u[0]!==0x1f||u[1]!==0x8b)return buf;
+  if(window.DecompressionStream)return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  return gunzip(u).buffer}
+/* reserva para navegadores sem DecompressionStream (iOS < 16.4): inflate da RFC 1951, só para os nossos .bin
+   (um membro gzip, sem campos opcionais; os 4 últimos bytes trazem o tamanho original) */
+function gunzip(u){
+  if(u[3])throw new Error('gzip com campos opcionais');
+  const n=u.length,out=new Uint8Array(new DataView(u.buffer,u.byteOffset+n-4,4).getUint32(0,true));let ip=10,op=0,bb=0,bn=0;
+  const bits=k=>{while(bn<k){bb|=u[ip++]<<bn;bn+=8}const v=bb&((1<<k)-1);bb>>>=k;bn-=k;return v};
+  const tree=len=>{const cnt=new Uint16Array(16),off=new Uint16Array(16),sym=new Uint16Array(len.length);for(const l of len)cnt[l]++;cnt[0]=0;
+    for(let i=1;i<16;i++)off[i]=off[i-1]+cnt[i-1];len.forEach((l,i)=>{if(l)sym[off[l]++]=i});return {cnt,sym}};
+  const dec=t=>{let code=0,first=0,ix=0;for(let l=1;l<16;l++){if(!bn){bb=u[ip++];bn=8}code|=bb&1;bb>>>=1;bn--;const c=t.cnt[l];if(code-c<first)return t.sym[ix+code-first];ix+=c;first=(first+c)<<1;code<<=1}throw new Error('dados corrompidos')};
+  const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LX=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],
+    DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DX=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13],ORD=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  for(let last=0;!last;){last=bits(1);const ty=bits(2);let L,Dt;
+    if(ty===0){bb=bn=0;const k=u[ip]|u[ip+1]<<8;ip+=4;out.set(u.subarray(ip,ip+k),op);ip+=k;op+=k;continue}
+    if(ty===1){L=tree(Array.from({length:288},(_,i)=>i<144?8:i<256?9:i<280?7:8));Dt=tree(Array(30).fill(5))}
+    else if(ty===2){const nl=bits(5)+257,nd=bits(5)+1,nc=bits(4)+4,cl=Array(19).fill(0);for(let i=0;i<nc;i++)cl[ORD[i]]=bits(3);
+      const ct=tree(cl),ls=[];while(ls.length<nl+nd){const y=dec(ct);if(y<16)ls.push(y);else{const v=y===16?ls[ls.length-1]:0;let r=y===16?3+bits(2):y===17?3+bits(3):11+bits(7);while(r--)ls.push(v)}}
+      L=tree(ls.slice(0,nl));Dt=tree(ls.slice(nl))}
+    else throw new Error('dados corrompidos');
+    for(;;){const y=dec(L);if(y<256)out[op++]=y;else if(y===256)break;else{const ln=LB[y-257]+bits(LX[y-257]),d=dec(Dt),ds=DB[d]+bits(DX[d]);for(let i=0;i<ln;i++,op++)out[op]=out[op-ds]}}}
+  if(op!==out.length)throw new Error('dados incompletos');return out}
 function parseBin(buf){
   const u8=new Uint8Array(buf);
   if(String.fromCharCode(u8[0],u8[1],u8[2],u8[3])!=='ATL1')throw new Error('formato desconhecido');
@@ -1199,7 +1100,7 @@ function parseBin(buf){
 {const got=[0,0],tot=[0,0],prog=i=>(g,t)=>{got[i]=g;tot[i]=t;$('load').textContent='Carregando o cérebro… '+fmt(got[0]+got[1])+(tot[0]&&tot[1]?' de '+fmt(tot[0]+tot[1]):'')};
 /* córtex (licença FreeSurfer) e estruturas profundas (GPL) vêm em arquivos separados, por licença */
 Promise.all([loadBuf('cortex-5.bin',prog(0)).then(unpack),loadBuf('profundas.bin',prog(1)).then(unpack)]).then(([a,b])=>{const c=parseBin(a),p=parseBin(b);build({labels:c.labels,hemis:c.hemis,sub:p.sub});showMesh();
-  window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+  start();
   if(pref!=='leve')useDetail()})
   .catch(e=>{$('load').textContent='Não foi possível carregar o arquivo do cérebro ('+e.message+'). Recarregue a página.'});}
 }

@@ -3,5 +3,8 @@ __pycache__/
 # atlas de origem (licenças próprias; o script baixa ou explica onde obter)
 atlas/
 para-apagar/
+# livros de consulta (direitos autorais): nunca publicar
+livros de neuroanatomia/
+*.pdf
 # notas de desenvolvimento locais
 CLAUDE.md

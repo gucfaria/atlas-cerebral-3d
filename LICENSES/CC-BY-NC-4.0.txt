@@ -1,8 +1,8 @@
 Textos didáticos do Atlas cerebral 3D
 © 2026 Gustavo Faria
 
-Os textos didáticos contidos em index.html (descrições das regiões, das redes funcionais e das vias animadas,
-roteiros do modo aula e questões do quiz) estão licenciados sob a Creative Commons
+Os textos didáticos do arquivo textos.js (descrições das regiões, das redes funcionais, das vias animadas e da
+sinapse, roteiros do modo aula e questões do quiz) estão licenciados sob a Creative Commons
 Atribuição-NãoComercial 4.0 Internacional (CC BY-NC 4.0).
 
 Você pode copiar, redistribuir, adaptar e transformar esses textos, desde que dê o crédito apropriado,
@@ -11,4 +11,4 @@ indique se houve mudanças e não os use para fins comerciais.
 Resumo: https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br
 Texto legal: https://creativecommons.org/licenses/by-nc/4.0/legalcode.pt
 
-O código do mesmo arquivo (HTML, CSS e JavaScript) está sob a GNU GPL versão 3 (arquivo LICENSE).
+O código (index.html, exportar_cerebro.py) está sob a GNU GPL versão 3 (arquivo LICENSE).

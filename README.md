@@ -16,10 +16,27 @@ Atlas 3D interativo do cérebro para o ensino de neuroanatomia e psiquiatria, em
 - **Redes funcionais:** modo padrão, executiva central, saliência, recompensa, Papez e alça
   córtico-estriado-tálamo-cortical.
 - **Vias animadas:** recompensa (mesolímbica e mesocortical), nigroestriatal, locus coeruleus, rafe, Papez e
-  CSTC. São esquemas da direção das projeções, não tractografia.
+  CSTC, mais a circulação do líquor. São esquemas da direção das projeções, não tractografia.
+- **Onde age o remédio:** cena ampliada da sinapse serotoninérgica, com o efeito de um ISRS nos primeiros dias e
+  após semanas (simulação ilustrativa).
+- **Mostrar, ocultar ou isolar** cada estrutura, inclusive o sistema ventricular.
 - **Cortes** sagital, coronal e axial, com substância cinzenta e branca e a árvore da vida no cerebelo.
-- **Modo aula** com roteiros (um para pacientes, um para residentes) e **quiz** ("Onde fica?" e questões
+- **Modo aula** com roteiros (um para pacientes, dois para residentes), passador de slides e controle de
+  videogame (DualSense, DualShock 4, Xbox), e **quiz** ("Onde fica?" e questões
   clínicas).
+
+## Links diretos
+
+O endereço acompanha o que está na tela e pode ser enviado:
+
+| Endereço | Abre |
+|---|---|
+| `#r=hipocampo` | uma região |
+| `#n=dmn` | uma rede funcional |
+| `#c=rew-2` | uma via animada, na etapa 2 |
+| `#s=isrs-4` | a sinapse, na etapa 4 |
+| `#aula=dopa-3` | um roteiro do modo aula, no passo 3 |
+| `#quiz` | o quiz |
 
 ## Rodar no computador
 
@@ -36,7 +53,10 @@ e abra http://localhost:8000. No macOS, dois cliques em `abrir-atlas.command` fa
 
 | Arquivo | Conteúdo |
 |---|---|
-| `index.html` | A página inteira (HTML, CSS e JavaScript; Three.js r128 via CDN). |
+| `index.html` | A página: HTML, CSS e código JavaScript. |
+| `textos.js` | Textos didáticos: regiões, redes, vias, sinapse, roteiros e questões do quiz. |
+| `vendor/` | Three.js r128 e OrbitControls, sem modificação. A página funciona sem internet, com servidor local. |
+| `previa.jpg` | Imagem que aparece ao compartilhar o link. |
 | `cortex-5.bin` | Hemisférios em fsaverage5 (10.242 vértices cada): carregado primeiro. |
 | `cortex-6.bin` | Hemisférios em fsaverage6 (40.962 vértices cada): baixado em segundo plano. |
 | `profundas.bin` | Estruturas profundas, ventrículos, tronco e cerebelo. |
@@ -44,7 +64,7 @@ e abra http://localhost:8000. No macOS, dois cliques em `abrir-atlas.command` fa
 | `LICENSES/` | Textos e avisos de licença de terceiros. |
 
 Os `.bin` são um binário próprio ("ATL1", descrito em `exportar_cerebro.py`) comprimido com gzip; a página os
-descomprime com `DecompressionStream`. Para regenerá-los:
+com `DecompressionStream`, ou com um descompressor próprio em navegadores antigos. Para regenerá-los:
 
 ```bash
 python3 -m venv ~/atlas-env && source ~/atlas-env/bin/activate
@@ -62,9 +82,10 @@ porque as duas licenças não podem ser combinadas numa mesma obra.
 
 | Parte | Licença |
 |---|---|
-| Código: HTML, CSS e JavaScript do `index.html`, `exportar_cerebro.py`, `abrir-atlas.command` | [GNU GPL v3](LICENSE) |
-| Textos didáticos do `index.html` (descrições de regiões, redes e vias, roteiros do modo aula, questões do quiz) | [CC BY-NC 4.0](LICENSES/CC-BY-NC-4.0.txt), © 2026 Gustavo Faria |
+| Código: `index.html`, `exportar_cerebro.py`, `abrir-atlas.command` | [GNU GPL v3](LICENSE) |
+| Textos didáticos: `textos.js` (descrições de regiões, redes e vias, roteiros do modo aula, questões do quiz) | [CC BY-NC 4.0](LICENSES/CC-BY-NC-4.0.txt), © 2026 Gustavo Faria |
 | `cortex-5.bin`, `cortex-6.bin` (fsaverage e Destrieux) | [Licença do FreeSurfer, Parte B](LICENSES/FreeSurfer.txt) |
+| `vendor/` (Three.js) | [MIT](LICENSES/three.js-MIT.txt) |
 | `profundas.bin` | [GNU GPL v3](LICENSE) (derivado do AAL3v2), com dados CC0 (CerebrA) e o [aviso do MNI ICBM152 2009](LICENSES/MNI-ICBM152-2009.txt) |
 
 O AAL3v2 é distribuído "sob os termos da GNU General Public License", sem indicar a versão; nesse caso a
