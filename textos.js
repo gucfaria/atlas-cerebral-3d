@@ -3,7 +3,7 @@
    https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br · ver LICENSES/CC-BY-NC-4.0.txt
    Este arquivo NÃO está sob a GPL. O código que o utiliza (index.html) está sob a GNU GPL v3.
 
-   R = regiões · NET = redes · CIRC = vias animadas · SYN = sinapse · ROTEIROS = modo aula · MCQ = questões do quiz.
+   R = regiões · NET = redes · CIRC = vias animadas · SYN = sinapse · ROTEIROS = modo aula · SINON = sinônimos da busca · TUTORIAL · MCQ = questões do quiz.
    Formatos: comentários junto de cada objeto e em index.html. */
 
 const R={
@@ -443,14 +443,16 @@ steps:[
 ]}
 };
 
-/* Sinapse: T = segundos entre impulsos (0 = nenhum); blk = quantos dos 10 SERT o ISRS ocupa; lab = rótulos (SYLAB em index.html) */
+/* Sinapse: T = segundos entre impulsos (0 = nenhum); blk = quantos dos 10 transportadores o fármaco ocupa; dr = fármaco da etapa;
+   da = dopamina que chega de fora (por segundo); amp = anfetamina entra e inverte o DAT; lab = rótulos (LABS em index.html).
+   Guanfacina (espinha dendrítica): ne = noradrenalina 0–1; stress; gf = guanfacina presente; camp = AMPc 0–1 */
 /* leg = legenda "Quem é quem": k = modelo 3D (ver MK e SYLAB em index.html), n = nome, t = tipo, p = o que faz */
-const SYN={isrs:{n:'ISRS na sinapse serotoninérgica',short:'ISRS',c:'#d86bff',circ:'rafe',
+const SYN={isrs:{n:'ISRS na sinapse serotoninérgica',short:'ISRS',c:'#d86bff',circ:'rafe',back:'Voltar à via da rafe',
 leg:[
 {k:'ht',n:'Serotonina (5-HT)',t:'Neurotransmissor',p:'As bolinhas lilás. Difunde-se na fenda, liga-se por instantes aos receptores e é recolhida pelo SERT.'},
 {k:'ves',n:'Vesícula',t:'Reserva no terminal',p:'Guarda a serotonina e se funde à membrana quando o impulso faz entrar cálcio.'},
 {k:'sert',n:'SERT',t:'Transportador · tubo de 12 hélices na membrana',p:'Não é um furo sempre aberto: abre para a fenda, fecha-se em volta da serotonina e abre para dentro do terminal, uma molécula por vez, movido pelo gradiente de sódio.'},
-{k:'isrs',n:'ISRS',t:'Fármaco · bloqueador do SERT',p:'Encaixa-se no sítio central, onde a serotonina se ligaria, e prende o SERT aberto para a fenda. O transporte para.'},
+{k:'isrs',dr:1,n:'ISRS',t:'Fármaco · bloqueador do SERT',p:'Encaixa-se no sítio central, onde a serotonina se ligaria, e prende o SERT aberto para a fenda. O transporte para.'},
 {k:'auto',n:'5-HT1B',t:'Autorreceptor · acoplado à proteína Gi',p:'Fica no próprio terminal e percebe a serotonina da fenda: quando ativado, reduz a liberação.'},
 {k:'r1a',n:'5-HT1A',t:'Receptor de 7 hélices · proteína Gi · inibe',p:'Diminui o AMPc e abre canais de potássio; o neurônio fica menos excitável. O mesmo tipo, no corpo dos neurônios da rafe, é o autorreceptor que freia o disparo.'},
 {k:'r2a',n:'5-HT2A',t:'Receptor de 7 hélices · proteína Gq · excita',p:'Ativa a fosfolipase C e libera cálcio dentro da célula. É alvo dos psicodélicos clássicos (agonistas) e dos antipsicóticos atípicos (antagonistas).'},
@@ -475,6 +477,99 @@ leg:[
  p:'O remédio age logo no primeiro dia, mas a melhora costuma levar semanas. Por isso é importante não interromper cedo nem parar de uma vez.',
  f:'O bloqueio do SERT é bem estabelecido. O caminho entre ele e a melhora clínica, não: o efeito dos ISRS não prova que a depressão seja causada por falta de serotonina.',
  x:'Efeitos precoces como náusea, inquietação e ansiedade aparecem antes do benefício, o que justifica avisar o paciente e, em casos sensíveis, iniciar com dose menor. A curva de ocupação do SERT é hiperbólica: perto das doses usuais ela se achata, e nas doses baixas pequenas reduções liberam muitos transportadores, argumento para retirada gradual com passos cada vez menores. Associar IMAO ou outros serotoninérgicos aumenta o risco de síndrome serotoninérgica.'}
+]},
+
+estim:{n:'Psicoestimulantes na sinapse dopaminérgica',short:'Psicoestimulantes',c:'#ff9d3c',circ:'rew',back:'Ver a via da recompensa',
+leg:[
+{k:'da',n:'Dopamina (DA)',t:'Neurotransmissor',p:'As bolinhas âmbar. Difunde-se na fenda, liga-se por instantes aos receptores e é recolhida pelo DAT.'},
+{k:'ves',n:'Vesícula e VMAT2',t:'Reserva no terminal',p:'O VMAT2, transportador da membrana da vesícula, bombeia a dopamina para dentro. Ele não aparece desenhado.'},
+{k:'dat',n:'DAT',t:'Transportador · tubo de 12 hélices na membrana',p:'Recolhe a dopamina da fenda, uma molécula por vez, movido pelo gradiente de sódio. É muito abundante no estriado e escasso no córtex pré-frontal.'},
+{k:'mfd',dr:1,n:'Metilfenidato',t:'Fármaco · bloqueador do DAT e do NET',p:'Ocupa o transportador e impede a recaptação. Não entra no terminal em quantidade relevante nem esvazia as vesículas.'},
+{k:'anf',dr:1,n:'Anfetamina',t:'Fármaco · substrato do DAT e do NET',p:'As bolinhas laranja. É transportada para dentro do terminal como se fosse dopamina, tira a dopamina das vesículas e faz o DAT funcionar ao contrário. A lisdexanfetamina é um pró-fármaco da dexanfetamina.'},
+{k:'d2a',n:'D2 (autorreceptor)',t:'Receptor de 7 hélices · proteína Gi',p:'Fica no próprio terminal e percebe a dopamina da fenda: quando ativado, reduz a liberação.'},
+{k:'d1',n:'D1',t:'Receptor de 7 hélices · proteína Gs',p:'Aumenta o AMPc. No estriado, predomina nos neurônios da via direta, que facilita a ação.'},
+{k:'d2',n:'D2',t:'Receptor de 7 hélices · proteína Gi',p:'Reduz o AMPc. No estriado, predomina nos neurônios da via indireta, que freia a ação. É o alvo comum dos antipsicóticos.'}
+],steps:[
+{t:'O terminal dopaminérgico',s:'Axônio no estriado e o neurônio seguinte',T:0,lab:['pre','ves','dat','d2a','d1','d2','pos'],
+ p:'Este é o ponto de encontro entre dois neurônios, muito ampliado. As bolinhas guardam dopamina, ligada à motivação e à escolha de ações.',
+ f:'No estriado, a membrana do terminal tem muitos transportadores de dopamina (DAT) e autorreceptores D2. Do outro lado estão receptores D1, que aumentam o AMPc, e D2, que o reduzem. Reunir os dois num só neurônio é um recurso didático: no estriado eles predominam em neurônios diferentes, os das vias direta (D1) e indireta (D2).'},
+{t:'Liberação e recaptação',s:'O DAT encerra o sinal',T:1.7,lab:['ves','dat','d1','d2'],
+ p:'A cada impulso a dopamina é solta, age por um instante e é recolhida por uma "bomba".',
+ f:'O impulso faz entrar cálcio, e as vesículas liberam dopamina. No estriado, o DAT é a principal via de retirada da dopamina. No córtex pré-frontal quase não há DAT, e quem recolhe a dopamina é sobretudo o transportador de noradrenalina, o NET (Morón e cols., 2002, em camundongos).'},
+{t:'Metilfenidato',s:'Tampa o transportador; a liberação continua dependendo do impulso',T:1.7,blk:6,dr:'mfd',lab:['mfd','dat'],
+ p:'O remédio tampa parte das bombas. A dopamina que o próprio cérebro soltou fica disponível por mais tempo.',
+ f:'O metilfenidato bloqueia o DAT e o NET. Em PET com voluntários saudáveis, a dose oral de 20 mg ocupou em média 54% dos DAT do estriado, e a de 40 mg, 72% (Volkow e cols., 1998); aqui, 6 de 10 estão travados. As doses clínicas de manutenção ocupam cerca de 70 a 80% dos NET (Hannestad e cols., 2010). Como ele só impede a recaptação, o efeito depende do disparo do neurônio.'},
+{t:'Anfetaminas',s:'Entram pelo DAT, esvaziam as vesículas e invertem o transporte',T:2.6,amp:true,dr:'anf',lab:['anf','ves','dat'],
+ p:'Este outro remédio entra no neurônio e faz a dopamina sair pela própria bomba, mesmo sem impulso. Por isso o efeito é diferente do metilfenidato.',
+ f:'A anfetamina é substrato do DAT: entra no terminal (bolinhas laranja), desloca a dopamina das vesículas para o citosol e provoca o transporte reverso, da célula para a fenda (Sulzer e cols., 1995, em neurônios de caramujo e células de rato). Repare nas vesículas mais vazias e no transportador trabalhando ao contrário. Essa saída não depende do impulso; já a quantidade liberada a cada impulso diminui (Schmitz e cols., 2001, em fatias de estriado de camundongos). A anfetamina também age sobre a noradrenalina, pelo NET.'},
+{t:'Relevância clínica',s:'O que o modelo explica e o que não explica',T:1.7,blk:6,dr:'mfd',lab:['mfd','d1','d2'],
+ p:'No TDAH, doses corretas ajudam a manter o foco e a frear impulsos. O remédio precisa de avaliação e acompanhamento médico, inclusive da pressão e do coração.',
+ f:'Em ratos, doses baixas de metilfenidato, com níveis no sangue comparáveis aos clínicos, aumentam noradrenalina e dopamina no córtex pré-frontal com pouco efeito fora dele (Berridge e cols., 2006). O bloqueio dos transportadores é bem estabelecido; isso não prova que o TDAH seja falta de dopamina.',
+ x:'Numa metanálise em rede de ensaios de curta duração (cerca de 12 semanas), a evidência favoreceu metilfenidato em crianças e adolescentes e anfetaminas em adultos como primeira escolha (Cortese e cols., 2018). Os efeitos comuns decorrem do mesmo mecanismo: redução do apetite, insônia, aumento da frequência cardíaca e da pressão arterial. Cautela em cardiopatia, psicose, mania e uso problemático de substâncias. O potencial de abuso depende da dose, da via e da rapidez com que a droga chega ao cérebro: via oral e formulações de liberação prolongada têm subida mais lenta. Não associar a IMAO.'}
+]},
+
+atomox:{n:'Atomoxetina na sinapse noradrenérgica',short:'Atomoxetina',c:'#5cc3ff',circ:'lc',back:'Ver a via do locus coeruleus',
+leg:[
+{k:'na',n:'Noradrenalina (NA)',t:'Neurotransmissor',p:'As bolinhas azuis. Vem de axônios do locus coeruleus.'},
+{k:'da',n:'Dopamina (DA)',t:'Neurotransmissor vindo de terminais vizinhos',p:'As bolinhas âmbar. No córtex pré-frontal quase não há DAT, e a dopamina se difunde até ser recolhida pelo NET.'},
+{k:'ves',n:'Vesícula',t:'Reserva no terminal',p:'Guarda a noradrenalina e se funde à membrana quando o impulso faz entrar cálcio.'},
+{k:'net',n:'NET',t:'Transportador · tubo de 12 hélices na membrana',p:'Recolhe a noradrenalina e, no córtex pré-frontal, também boa parte da dopamina.'},
+{k:'atx',dr:1,n:'Atomoxetina',t:'Fármaco · bloqueador seletivo do NET',p:'Impede a recaptação pelo NET. Em células, a afinidade pelo NET é cerca de 290 vezes maior que pelo DAT.'},
+{k:'a2a',n:'α2 (autorreceptor)',t:'Receptor de 7 hélices · proteína Gi',p:'Fica no próprio terminal e reduz a liberação de noradrenalina.'},
+{k:'a2',n:'α2A',t:'Receptor de 7 hélices · proteína Gi · alta afinidade',p:'Responde a quantidades moderadas de noradrenalina e fortalece as conexões do córtex pré-frontal. É o alvo da guanfacina.'},
+{k:'d1',n:'D1',t:'Receptor de 7 hélices · proteína Gs',p:'Com estimulação moderada, reduz o "ruído" dos neurônios pré-frontais; em excesso, enfraquece a rede.'},
+{k:'a1',n:'α1',t:'Receptor de 7 hélices · proteína Gq · baixa afinidade',p:'Só é recrutado quando há muita noradrenalina, como no estresse. Enfraquece a função pré-frontal.'}
+],steps:[
+{t:'O terminal noradrenérgico',s:'Axônio do locus coeruleus no córtex pré-frontal',T:0,lab:['pre','ves','net','a2a','a2','a1','d1','pos'],
+ p:'Este contato fica no córtex pré-frontal, a região que ajuda a planejar, manter o foco e frear impulsos.',
+ f:'O terminal libera noradrenalina e tem na membrana o transportador NET e autorreceptores α2. Do outro lado estão α2A, α1 e D1. Reunir todos num só neurônio é um recurso didático, e parte da transmissão ocorre à distância, fora de sinapses bem definidas.'},
+{t:'Um transportador para dois',s:'O NET recolhe noradrenalina e dopamina',T:1.7,da:5,lab:['net','a2','d1'],
+ p:'Nesta região, a mesma "bomba" recolhe dois mensageiros: a noradrenalina e a dopamina.',
+ f:'No córtex frontal, a recaptação de dopamina depende principalmente do NET; no caudado e no accumbens, do DAT (Morón e cols., 2002, em camundongos). As bolinhas âmbar que chegam pelas bordas são dopamina liberada por terminais vizinhos.'},
+{t:'Atomoxetina',s:'NET bloqueado: sobem as duas, só no córtex',T:1.7,da:5,blk:8,dr:'atx',lab:['atx','net'],
+ p:'O remédio tampa essa bomba, e os dois mensageiros ficam mais disponíveis onde o foco é controlado.',
+ f:'Em ratos, a atomoxetina triplicou a noradrenalina e a dopamina no córtex pré-frontal e não alterou a dopamina no estriado nem no accumbens; o metilfenidato aumentou a dopamina também nessas duas regiões (Bymaster e cols., 2002, estudo do fabricante). Isso ajuda a explicar o baixo potencial de abuso. A quantidade de 8 em 10 transportadores ocupados é ilustrativa.'},
+{t:'O meio-termo',s:'Curva em U invertido: falta e excesso prejudicam',T:0.75,da:9,blk:10,dr:'atx',lab:['a2','a1','d1'],
+ p:'Mais não é melhor. Um pouco ajuda o foco; demais, como num estresse forte, atrapalha.',
+ f:'Em macacos, doses moderadas de metilfenidato ou de atomoxetina melhoraram a memória de trabalho, e doses maiores não. O benefício foi bloqueado por antagonistas α2 e D1 (Gamo e cols., 2010). Com noradrenalina em excesso, entram em jogo os receptores α1, de baixa afinidade, que enfraquecem a rede (Arnsten, 2020). Aqui o excesso está exagerado de propósito, para o α1 aparecer.'},
+{t:'Relevância clínica',s:'O que o modelo explica e o que não explica',T:1.7,da:5,blk:8,dr:'atx',lab:['atx','a2'],
+ p:'O remédio não é um estimulante e age aos poucos: o efeito completo costuma levar semanas.',
+ f:'O bloqueio do NET ocorre desde as primeiras doses. A demora do efeito clínico não é explicada por esta cena.',
+ x:'Superou o placebo no TDAH em crianças, adolescentes e adultos, com efeito médio menor que o das anfetaminas (Cortese e cols., 2018). Opção quando há tiques, ansiedade, risco de uso indevido ou intolerância a estimulantes. Efeitos comuns: náusea, redução do apetite, sonolência ou insônia, boca seca, disfunção sexual, aumento da frequência cardíaca e da pressão. É metabolizada pela CYP2D6: metabolizadores lentos e uso de paroxetina ou fluoxetina elevam os níveis. A bula alerta para ideação suicida em crianças e adolescentes e para lesão hepática rara. Não associar a IMAO.'}
+]},
+
+guanf:{n:'Guanfacina na espinha dendrítica pré-frontal',short:'Guanfacina',ln:'Guanfacina na espinha dendrítica',c:'#35c987',circ:'lc',back:'Ver a via do locus coeruleus',
+leg:[
+{k:'nm',n:'Receptor NMDA',t:'Canal iônico de 4 subunidades · glutamato',p:'Traz o sinal de outros neurônios do córtex. Os neurônios que mantêm a informação "na mente" dependem muito dele.'},
+{k:'a2',n:'α2A',t:'Receptor de 7 hélices · proteína Gi',p:'Freia a adenilato ciclase e reduz o AMPc. É ativado por noradrenalina em quantidade moderada e pela guanfacina.'},
+{k:'gfc',dr:1,n:'Guanfacina',t:'Fármaco · agonista α2A',p:'Encaixa-se no α2A e o ativa, imitando a noradrenalina. Não bloqueia transportador nem aumenta a dopamina na fenda.'},
+{k:'na',n:'Noradrenalina (NA)',t:'Neurotransmissor',p:'As bolinhas azuis em volta da espinha. Moderada, ativa o α2A; em excesso, também o α1.'},
+{k:'ac',n:'Adenilato ciclase',t:'Enzima da membrana',p:'Fabrica AMPc. O α2A a freia, e o D1 a estimula.'},
+{k:'camp',n:'AMPc',t:'Segundo mensageiro',p:'As bolinhas rosa. Nestas espinhas ele abre canais de potássio próximos, em parte por meio da PKA.'},
+{k:'hcn',n:'Canal HCN',t:'Canal de 4 subunidades',p:'Fica ao lado do α2A na espinha e é aberto pelo AMPc.'},
+{k:'kc',n:'Canal KCNQ',t:'Canal de potássio de 4 subunidades',p:'É aberto pela sinalização da PKA. As bolinhas violeta são potássio saindo da célula.'},
+{k:'d1',n:'D1',t:'Receptor de 7 hélices · proteína Gs',p:'Com dopamina em excesso, aumenta o AMPc.'},
+{k:'a1',n:'α1',t:'Receptor de 7 hélices · proteína Gq',p:'Com noradrenalina em excesso, libera cálcio dentro da espinha, o que alimenta a mesma cascata.'}
+],steps:[
+{t:'A espinha dendrítica',s:'Onde um neurônio pré-frontal recebe o sinal de outro',ne:0,camp:0.5,lab:['glu','nm','esp','den','a2','ac','hcn','kc'],
+ p:'Os neurônios do córtex pré-frontal se mantêm ativos conversando entre si. Esta é uma dessas conexões, muito ampliada.',
+ f:'A cena muda de lugar: não é um terminal de noradrenalina, e sim uma espinha dendrítica da camada III do córtex pré-frontal dorsolateral, que recebe glutamato de outro neurônio piramidal. A excitação recíproca entre esses neurônios mantém a informação "na mente" (memória de trabalho). O clarão dourado é o sinal que desce até o dendrito. Ao lado da sinapse ficam canais que, abertos, deixam o sinal escapar.'},
+{t:'Noradrenalina na medida',s:'α2A → menos AMPc → canais fechados',ne:1,camp:0.1,lab:['a2','ac','hcn','kc'],
+ p:'Quando estamos alertas e tranquilos, um pouco de noradrenalina fecha os "vazamentos", e a conexão fica forte.',
+ f:'Em alerta e segurança, a noradrenalina moderada ativa os α2A, de alta afinidade. A proteína Gi freia a adenilato ciclase, o AMPc cai, os canais HCN e KCNQ ficam fechados e o sinal chega inteiro ao dendrito (Wang e cols., 2007). É o contrário de outros circuitos, como o hipocampo, em que o AMPc fortalece a sinapse.'},
+{t:'Estresse',s:'α1 e D1 → mais AMPc → o sinal vaza',stress:true,ne:1,camp:1,lab:['a1','d1','ac','hcn','kc'],
+ p:'Num estresse que não controlamos, há mensageiros demais. Os vazamentos se abrem, e fica difícil pensar com clareza.',
+ f:'No estresse incontrolável, a noradrenalina em excesso recruta os α1, e a dopamina em excesso, os D1. Cálcio e AMPc se reforçam mutuamente, os canais se abrem, o potássio sai e o disparo cai: o córtex pré-frontal fica "fora do ar" em instantes, enquanto a amígdala ganha força (Arnsten, 2020).'},
+{t:'Guanfacina',s:'Imita a noradrenalina no α2A da espinha',ne:0.3,gf:true,camp:0.06,dr:'gfc',lab:['gfc','ac','hcn','kc'],
+ p:'O remédio se encaixa nesse receptor e fecha os vazamentos. A conexão se fortalece e ajuda a manter o foco e a frear impulsos.',
+ f:'A guanfacina ativa diretamente o α2A pós-sináptico: menos AMPc, canais fechados, conexão mais forte. Aplicada sobre neurônios pré-frontais de macacos, aumentou o disparo durante a memória de trabalho, efeito desfeito quando o AMPc foi reativado (Wang e cols., 2007). Em camundongos com o α2A mutado, ela deixou de melhorar a memória de trabalho. Não é estimulante nem depende de aumentar a dopamina.'},
+{t:'Guanfacina sob estresse',s:'O freio do AMPc protege a conexão',stress:true,ne:1,gf:true,camp:0.38,dr:'gfc',lab:['gfc','a1','d1','kc'],
+ p:'Mesmo sob estresse, o remédio segura parte dos vazamentos.',
+ f:'Em ratos, a guanfacina protegeu a memória de trabalho no estresse agudo e, no uso diário, evitou a perda de espinhas causada por estresse crônico (revisão de Arnsten, 2020). O grau de proteção mostrado aqui é ilustrativo. Em pessoas a evidência é menos firme: no TEPT de longa duração, por exemplo, um ensaio controlado com veteranos foi negativo.'},
+{t:'Relevância clínica',s:'O que o modelo explica e o que não explica',ne:0.3,gf:true,camp:0.06,dr:'gfc',lab:['gfc','a2'],
+ p:'Pode ser usada sozinha ou junto com um estimulante. Dá sono no começo e baixa a pressão; não deve ser interrompida de uma vez.',
+ f:'O modelo vem sobretudo de macacos e roedores e de um grupo de pesquisa principal. Fora da espinha, os agonistas α2 também reduzem a liberação de noradrenalina e agem na amígdala e na micróglia. O papel exato do HCN ainda é discutido: a hipótese atual é que ele abra canais de potássio vizinhos.',
+ x:'A guanfacina de liberação prolongada é aprovada para TDAH nos EUA, no Canadá e na Europa, e no Japão também para adultos. Sozinha ou associada a estimulante, é opção quando há tiques. A clonidina age em mais subtipos de receptor α2 e seda mais. Na metanálise de Cortese e cols. (2018), crianças e adolescentes interromperam mais por efeitos adversos do que com placebo. Efeitos comuns: sonolência, fadiga, cefaleia, tontura, hipotensão e bradicardia. Retirar aos poucos, pelo risco de hipertensão de rebote. Inibidores potentes da CYP3A4 elevam os níveis, e indutores os reduzem.'}
 ]}};
 
 /* Modo aula: formato dos passos no comentário "Modo aula" de index.html */
@@ -508,6 +603,71 @@ isrs:{n:'Como age um ISRS',d:'Para residentes: da rafe à sinapse, bloqueio do S
  {sel:{t:'s',id:'isrs',step:5},cap:'O bloqueio do SERT é bem estabelecido; como ele melhora o humor, ainda não. Isso não equivale a dizer que a depressão é falta de serotonina.'}
 ]}
 };
+
+/* Sinônimos da busca. Chave = tipo:id (r região, e estrutura, n rede, c via, s sinapse, g giro ou sulco pelo índice em D, no index.html).
+   Maiúsculas, acentos e hífens não importam. As áreas de Brodmann não entram aqui: saem do subtítulo das regiões. */
+const SINON={
+'r:cpf_dorsolateral':['DLPFC','CPFDL','Pré-frontal dorsolateral'],
+'r:cpf_ventrolateral':['Área de Broca','VLPFC','CPFVL','Pré-frontal ventrolateral','Opérculo frontal'],
+'r:cpf_dorsomedial':['Área motora suplementar','AMS','SMA','Pré-AMS','DMPFC','CPFDM','Pré-frontal dorsomedial'],
+'r:cpf_ventromedial':['VMPFC','CPFVM','Pré-frontal ventromedial'],
+'r:cpf_orbitofrontal':['OFC','COF','Córtex orbitofrontal'],
+'r:cpf_anterior':['Córtex frontopolar','Pré-frontal rostral'],
+'r:cingulo_anterior':['ACC','CCA','Giro do cíngulo','Córtex cingulado anterior','Cíngulo subgenual','sgACC'],
+'r:cingulo_posterior':['PCC','CCP','Giro do cíngulo','Córtex cingulado posterior','Córtex retrosplenial'],
+'r:cortex_premotor':['Campos oculares frontais','FEF'],
+'r:cortex_motor':['M1','Área motora primária'],
+'r:cortex_somatosens':['S1','Córtex somestésico'],
+'r:parietal_sup':['SPL','LPS'],
+'r:parietal_inf':['IPL','LPI','Junção temporoparietal','JTP','TPJ'],
+'r:precuneo':['Pré-cúneo','Precuneus'],
+'r:temporal_lateral':['Área de Wernicke','Córtex auditivo','A1','Área fusiforme de faces','FFA','Lobo temporal'],
+'r:temporal_medial':['Córtex entorrinal','Córtex perirrinal','Para-hipocampo','Lobo temporal medial'],
+'r:occipital':['Córtex visual','V1','Córtex estriado','Lobo occipital'],
+'r:insula':['Córtex insular','Lobo da ínsula'],
+'r:hipocampo':['Corno de Ammon','CA1','CA3','Giro denteado','Subículo','Hippocampus'],
+'r:amigdala':['Corpo amigdaloide','Complexo amigdaloide','Amygdala'],
+'r:talamo':['Thalamus','Pulvinar','Corpo geniculado'],
+'r:ganglios':['Gânglios da base','Estriado','Corpo estriado','Striatum','Núcleo lentiforme','Núcleo subtalâmico'],
+'r:cerebelo_cog':['Cerebelo cognitivo','Crus I','Crus II'],
+'r:cerebelo_post':['Flóculo','Tonsila do cerebelo'],
+'r:cerebelo_verme':['Vermis','Núcleo fastigial'],
+'r:tronco':['Tronco cerebral','Mesencéfalo','Ponte','Bulbo','Substância cinzenta periaquedutal'],
+'r:ventriculos':['Líquor','LCR','Ventrículos laterais','Aqueduto do mesencéfalo','Plexo coroide'],
+'r:hipofise':['Pituitária','Glândula pituitária'],
+'r:corpos_mamilares':['Corpo mamilar','Hipotálamo posterior'],
+'r:corpo_caloso':['Corpus callosum','Esplênio','Joelho do corpo caloso'],
+'e:accumbens':['NAc','Estriado ventral','Nucleus accumbens'],
+'e:palido':['GPi','GPe','Pallidum'],
+'e:vta':['VTA','ATV'],
+'e:sn':['SNc','SNr'],
+'e:lc':['Cerúleo','Lócus cerúleo'],
+'n:dmn':['DMN','Default mode network','Modo default'],
+'n:cen':['CEN','ECN','Rede frontoparietal'],
+'n:sal':['Salience network'],
+'c:rew':['Via mesolímbica','Via mesocortical','Dopamina'],
+'c:nigro':['Dopamina'],
+'c:lc':['Norepinefrina'],
+'c:rafe':['5-HT'],
+'c:liq':['LCR','Líquido cefalorraquidiano','Liquor'],
+'c:cstc':['CSTC','Glutamato','GABA'],
+'s:isrs':['Antidepressivo','SSRI','SERT','Fluoxetina','Sertralina','Paroxetina','Citalopram','Escitalopram','Fluvoxamina','Receptores de serotonina'],
+'s:estim':['Estimulantes','Metilfenidato','Ritalina','Concerta','Lisdexanfetamina','Venvanse','Anfetamina','Dexanfetamina','DAT','TDAH','ADHD'],
+'s:atomox':['NET','Inibidor da recaptação de noradrenalina','Strattera','TDAH','ADHD'],
+'s:guanf':['Intuniv','Agonista alfa-2A','α2A','Clonidina','AMPc','HCN','Espinha dendrítica','TDAH','ADHD']
+};
+
+/* Tutorial: t = título, x = texto (xm = versão do celular), el = comando contornado (elm = no celular), al = outro comando que fica aceso, tab = aba aberta (tabm = no celular),
+   sc = cena montada no modelo (mesmo formato dos passos do modo aula) */
+const TUTORIAL=[
+ {t:'Gire o modelo',x:'Arraste para girar e role para aproximar. Experimente agora: o modelo responde durante todo o tutorial.',xm:'Arraste para girar e use dois dedos para aproximar. Experimente agora: o modelo responde durante todo o tutorial.',el:'#view'},
+ {t:'Clique numa região',x:'O painel mostra o que ela faz, com o que se conecta e a relevância clínica. Aqui, o hipocampo. Clicar de novo na região remove a seleção. No campo do alto você busca por nome, sigla ou área de Brodmann.',xm:'O nome aparece nesta barra. Toque nela para ler o que a região faz e a relevância clínica. Aqui, o hipocampo. Tocar de novo na região remove a seleção.',el:'#info',elm:'#now',al:'#busca',sc:{sel:{t:'r',id:'hipocampo'},view:'lat'}},
+ {t:'Mude o ângulo',x:'Estes botões levam às vistas clássicas da anatomia. Aqui, a superior. "Girar" deixa o modelo rodando sozinho.',el:'#views',tab:'vista',sc:{view:'sup'}},
+ {t:'Corte o cérebro',x:'Escolha o plano sagital, coronal ou axial e deslize a posição do corte para percorrer as fatias.',el:'#cuts',al:'.ctrl>[for=cutp]',tab:'corte',sc:{view:'front',cut:{a:'cor',p:0.55}}},
+ {t:'Veja por dentro',x:'Deixe o córtex transparente para enxergar as estruturas profundas. Na aba "Camadas", você oculta ou isola cada uma.',el:'.ctrl>[for=op]',al:'#mtabs [data-tab=vis]',tab:'cortex',sc:{op:0.2,view:'lat'}},
+ {t:'Siga as vias animadas',x:'Aqui ficam as redes funcionais, as vias animadas passo a passo e a ação de um antidepressivo na sinapse. No modelo, a via da recompensa.',xm:'Nesta aba ficam a busca, as redes funcionais, as vias animadas passo a passo e a ação de um antidepressivo na sinapse. No modelo, a via da recompensa.',el:'#nav',elm:'#mtabs [data-tab=nav]',tab:'nav',tabm:'',sc:{sel:{t:'c',id:'rew',step:0}}},
+ {t:'Aprenda e ensine',x:'O modo aula traz roteiros prontos para pacientes e residentes. O quiz testa a localização das regiões e o raciocínio clínico. Para rever este tutorial, abra o menu "⋯".',el:'#aulabtn,#quizbtn',al:'#morebtn',sc:{view:'lat'}}
+];
 
 /* Quiz: a primeira opção é a correta (embaralhada ao sortear); r = região que acende ao responder; e = explicação */
 const MCQ=[
