@@ -12,7 +12,7 @@ while lsof -iTCP:"$PORTA" -sTCP:LISTEN >/dev/null 2>&1; do
 done
 URL="http://localhost:$PORTA/index.html"
 
-echo "Atlas cerebral 3D em $URL"
+echo "Brain What? Atlas cerebral 3D em $URL"
 echo "Feche esta janela ou aperte Ctrl+C para encerrar o servidor."
 echo
 

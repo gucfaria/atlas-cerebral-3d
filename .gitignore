@@ -6,5 +6,8 @@ para-apagar/
 # livros de consulta (direitos autorais): nunca publicar
 livros de neuroanatomia/
 *.pdf
+# rascunhos de ícone e logo
+ideias para icones e logo/
 # notas de desenvolvimento locais
 CLAUDE.md
+.claude/

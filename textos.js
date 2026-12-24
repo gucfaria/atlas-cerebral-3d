@@ -126,7 +126,7 @@ p:'Detecta perigo e dá peso emocional às experiências. Quando muito ativa, de
 f:'O complexo basolateral associa estímulos a desfechos (medo condicionado, valor de recompensa). O núcleo central dispara as respostas de defesa via hipotálamo e tronco (congelamento, taquicardia, cortisol). Modula a consolidação de memórias emocionais no hipocampo.',
 l:['Detecção de ameaça e relevância emocional','Condicionamento de medo e de recompensa','Leitura de expressões faciais, sobretudo de medo','Memórias emocionais mais intensas e duradouras','Ativação autonômica e do eixo HPA'],
 k:['cpf_ventromedial','cpf_orbitofrontal','hipocampo','insula','cingulo_anterior','tronco'],
-x:'Hiper-reatividade no TEPT, na fobia social, no TAG e no pânico, com controle reduzido pelo CPF ventromedial. Lesão bilateral (doença de Urbach-Wiethe, paciente S.M.): ausência de medo e dificuldade em reconhecer expressões de medo. Síndrome de Klüver-Bucy em lesões temporais bilaterais. Estratégias de interferência na reconsolidação no TEPT seguem experimentais.'},
+x:'Hiper-reatividade no TEPT, na fobia social, no TAG e no pânico, com controle reduzido pelo CPF ventromedial. Lesão bilateral (doença de Urbach-Wiethe, paciente S.M.): quase nenhum medo diante de ameaças externas e dificuldade em reconhecer expressões de medo, com pânico preservado à inalação de CO₂ (Feinstein e cols., 2013). Síndrome de Klüver-Bucy em lesões temporais bilaterais. Estratégias de interferência na reconsolidação no TEPT seguem experimentais.'},
 talamo:{n:'Tálamo',s:'Diencéfalo · mais de 50 núcleos',g:'Estruturas subcorticais',c:'#a08bcf',v:'lat',d:1,
 p:'É a "estação" que distribui quase toda a informação dos sentidos para o córtex e ajuda a regular o sono e a vigília.',
 f:'Relé obrigatório de quase todas as vias sensoriais para o córtex, exceto a olfação. Núcleos de associação (dorsomedial, pulvinar, anterior) participam das alças com o pré-frontal, o cíngulo e o hipocampo. O núcleo reticular controla o fluxo de informação e gera os fusos do sono.',
@@ -221,7 +221,7 @@ x:'Modelo neurobiológico do TOC e dos tiques. Alvos de DBS (cápsula interna ve
    back = seleção ao sair (se não houver net); tr = tronco translúcido mesmo sem show; np = pulsos por via; note = aviso próprio; legend = legenda de cores.
    nodes: {mesh, half} (centróide da malha; half = só a metade direita) | {reg:[ids]} (centro das regiões
    no hemisfério direito) | {mm:[x,y,z]} (RAS em mm); d = deslocamento em mm [direita, anterior, superior];
-   mark = desenha um ponto (para estruturas sem malha).
+   mark = desenha um ponto (para estruturas sem malha). Descreve-se só o lado direito; a página espelha para o esquerdo.
    paths: {pts:[nó | {mm} | {at:[a,b,t], xAt?:[a,b,t], d?}], c?}.
    Etapa: paths = vias visíveis com pulsos; anim = vias desenhadas nesta etapa (os alvos acendem na chegada);
    lit/hit = malhas por chave; reg/hreg = regiões do córtex; tag = [nó, rótulo]. */
@@ -444,20 +444,31 @@ steps:[
 };
 
 /* Sinapse: T = segundos entre impulsos (0 = nenhum); blk = quantos dos 10 SERT o ISRS ocupa; lab = rótulos (SYLAB em index.html) */
-const SYN={isrs:{n:'ISRS na sinapse serotoninérgica',short:'ISRS',c:'#d86bff',circ:'rafe',steps:[
-{t:'O terminal serotoninérgico',s:'Axônio de um neurônio da rafe e o neurônio seguinte',T:0,blk:0,lab:['pre','ves','sert','rec','auto','pos'],
+/* leg = legenda "Quem é quem": k = modelo 3D (ver MK e SYLAB em index.html), n = nome, t = tipo, p = o que faz */
+const SYN={isrs:{n:'ISRS na sinapse serotoninérgica',short:'ISRS',c:'#d86bff',circ:'rafe',
+leg:[
+{k:'ht',n:'Serotonina (5-HT)',t:'Neurotransmissor',p:'As bolinhas lilás. Difunde-se na fenda, liga-se por instantes aos receptores e é recolhida pelo SERT.'},
+{k:'ves',n:'Vesícula',t:'Reserva no terminal',p:'Guarda a serotonina e se funde à membrana quando o impulso faz entrar cálcio.'},
+{k:'sert',n:'SERT',t:'Transportador · tubo de 12 hélices na membrana',p:'Não é um furo sempre aberto: abre para a fenda, fecha-se em volta da serotonina e abre para dentro do terminal, uma molécula por vez, movido pelo gradiente de sódio.'},
+{k:'isrs',n:'ISRS',t:'Fármaco · bloqueador do SERT',p:'Encaixa-se no sítio central, onde a serotonina se ligaria, e prende o SERT aberto para a fenda. O transporte para.'},
+{k:'auto',n:'5-HT1B',t:'Autorreceptor · acoplado à proteína Gi',p:'Fica no próprio terminal e percebe a serotonina da fenda: quando ativado, reduz a liberação.'},
+{k:'r1a',n:'5-HT1A',t:'Receptor de 7 hélices · proteína Gi · inibe',p:'Diminui o AMPc e abre canais de potássio; o neurônio fica menos excitável. O mesmo tipo, no corpo dos neurônios da rafe, é o autorreceptor que freia o disparo.'},
+{k:'r2a',n:'5-HT2A',t:'Receptor de 7 hélices · proteína Gq · excita',p:'Ativa a fosfolipase C e libera cálcio dentro da célula. É alvo dos psicodélicos clássicos (agonistas) e dos antipsicóticos atípicos (antagonistas).'},
+{k:'r3',n:'5-HT3',t:'Canal iônico de 5 subunidades · excita',p:'O único receptor de serotonina que é um canal: aberto, deixa entrar sódio (pontos amarelos) em milissegundos. É alvo da ondansetrona.'}
+],steps:[
+{t:'O terminal serotoninérgico',s:'Axônio de um neurônio da rafe e o neurônio seguinte',T:0,blk:0,lab:['pre','ves','sert','auto','r1a','r3','r2a','pos'],
  p:'Este é o ponto de encontro entre dois neurônios, muito ampliado. As bolinhas guardam serotonina.',
- f:'O terminal pré-sináptico armazena serotonina em vesículas. Na membrana dele ficam o transportador de serotonina (SERT) e autorreceptores 5-HT1B, que reduzem a liberação. Do outro lado estão receptores pós-sinápticos, como 5-HT1A e 5-HT2A. Boa parte da serotonina também age à distância, fora de sinapses bem definidas (transmissão por volume); aqui a fenda é um esquema.'},
-{t:'Liberação',s:'Impulso → entrada de cálcio → exocitose',T:1.7,blk:0,lab:['ves','rec'],
+ f:'O terminal pré-sináptico armazena serotonina em vesículas. Na membrana dele ficam o transportador de serotonina (SERT) e autorreceptores 5-HT1B, que reduzem a liberação. Do outro lado estão receptores pós-sinápticos de dois tipos: acoplados à proteína G, como 5-HT1A e 5-HT2A, mais lentos, e o canal iônico 5-HT3, rápido. Reunir os três num só neurônio é um recurso didático: cada célula expressa a sua combinação. Boa parte da serotonina também age à distância, fora de sinapses bem definidas (transmissão por volume); aqui a fenda é um esquema.'},
+{t:'Liberação',s:'Impulso → entrada de cálcio → exocitose',T:1.7,blk:0,lab:['ves','r1a','r3','r2a'],
  p:'A cada impulso, a serotonina é solta no espaço entre os neurônios e se encaixa nos receptores do neurônio vizinho.',
- f:'O potencial de ação abre canais de cálcio dependentes de voltagem, as vesículas se fundem à membrana e a serotonina se difunde na fenda. Os receptores pós-sinápticos acendem quando ocupados.'},
+ f:'O potencial de ação abre canais de cálcio dependentes de voltagem, as vesículas se fundem à membrana e a serotonina se difunde na fenda. Ao ligá-la, o 5-HT3 abre o poro e deixa entrar sódio; o 5-HT1A e o 5-HT2A afastam uma hélice e soltam a proteína G, que aciona segundos mensageiros. Brilho laranja é excitação, azul é inibição. Quando a excitação somada passa do limiar, o neurônio seguinte dispara (clarão que desce).'},
 {t:'Recaptação',s:'SERT, a bomba que encerra o sinal',T:1.7,blk:0,lab:['sert'],
  p:'Uma "bomba" recolhe a serotonina de volta para ser usada de novo. É assim que o sinal termina.',
- f:'O SERT leva a serotonina de volta ao terminal usando o gradiente de sódio. Dentro dele, parte retorna às vesículas pelo VMAT2 e parte é degradada pela MAO.'},
+ f:'O SERT leva a serotonina de volta ao terminal usando o gradiente de sódio. Repare no movimento: o tubo abre para a fenda, fecha-se com a molécula e abre para dentro (acesso alternado). Dentro do terminal, parte retorna às vesículas pelo VMAT2 e parte é degradada pela MAO.'},
 {t:'ISRS: primeiros dias',s:'SERT bloqueado, mas a rafe dispara menos',T:3.4,blk:8,lab:['isrs','sert'],
  p:'O remédio tampa a bomba, e a serotonina fica mais tempo entre os neurônios. No começo, porém, o cérebro reage e produz menos impulsos.',
- f:'Em doses terapêuticas usuais, os ISRS ocupam cerca de 80% dos SERT em estudos de PET (Meyer e cols., 2004), o que aparece aqui como 8 de 10 transportadores tampados. A serotonina também sobe na própria rafe e ativa os autorreceptores 5-HT1A dos corpos celulares, que ficam fora desta cena. O disparo cai, e isso limita o aumento de serotonina nos terminais.'},
-{t:'ISRS: após semanas',s:'Autorreceptores dessensibilizados, disparo recuperado',T:1.7,blk:8,lab:['isrs','rec'],
+ f:'Em doses terapêuticas usuais, os ISRS ocupam cerca de 80% dos SERT em estudos de PET (Meyer e cols., 2004), o que aparece aqui como 8 de 10 transportadores travados. Na estrutura cristalográfica, citalopram e paroxetina ocupam o sítio central do SERT e o prendem aberto para a fenda (Coleman e cols., 2016). A serotonina também sobe na própria rafe e ativa os autorreceptores 5-HT1A dos corpos celulares, que ficam fora desta cena. O disparo cai, e isso limita o aumento de serotonina nos terminais.'},
+{t:'ISRS: após semanas',s:'Autorreceptores dessensibilizados, disparo recuperado',T:1.7,blk:8,lab:['isrs','r1a','r2a'],
  p:'Com o uso diário, esse freio perde força. Os impulsos voltam ao normal, e a serotonina sobe mais.',
  f:'Em estudos animais, a exposição contínua reduz a sensibilidade dos autorreceptores 5-HT1A, e o disparo da rafe se recupera com o SERT ainda bloqueado. Essa é uma das explicações para o atraso do efeito clínico; mudanças posteriores de plasticidade, com participação do BDNF e de seu receptor TrkB, são outra.'},
 {t:'Relevância clínica',s:'O que o modelo explica e o que não explica',T:1.7,blk:8,lab:['isrs'],
@@ -506,7 +517,7 @@ const MCQ=[
  {q:'O primeiro alvo de estimulação cerebral profunda na depressão resistente (Mayberg, 2005) foi:',o:['Cíngulo subgenual (área 25)','Núcleo subtalâmico','Núcleo ventral intermédio do tálamo','Globo pálido interno'],r:'cingulo_anterior',e:'A área 25 é hiperativa na depressão. NST e GPi são alvos no Parkinson; o VIM, no tremor essencial.'},
  {q:'Fala fluente com parafasias e compreensão muito comprometida sugere lesão em:',o:['Giro temporal superior posterior esquerdo','Giro frontal inferior esquerdo','Giro angular direito','Giro pré-central'],r:'temporal_lateral',e:'É a afasia de Wernicke. Lesão do giro frontal inferior esquerdo (Broca) causa afasia não fluente com compreensão relativamente preservada.'},
  {q:'Agrafia, acalculia, agnosia digital e confusão direita-esquerda localizam a lesão em:',o:['Giro angular esquerdo','Giro angular direito','Córtex orbitofrontal','Hipocampo'],r:'parietal_inf',e:'É a síndrome de Gerstmann, do lóbulo parietal inferior dominante. Lesões parietais direitas causam mais negligência e anosognosia.'},
- {q:'Na síndrome de Wernicke-Korsakoff, a amnésia associa-se sobretudo a lesões de:',o:['Corpos mamilares e tálamo medial','Amígdala e ínsula','Putâmen e caudado','Lobo anterior do cerebelo'],r:'talamo',e:'São estruturas do circuito de Papez. A deficiência de tiamina deve ser corrigida antes da glicose.'},
+ {q:'Na síndrome de Wernicke-Korsakoff, a amnésia associa-se sobretudo a lesões de:',o:['Corpos mamilares e tálamo medial','Amígdala e ínsula','Putâmen e caudado','Lobo anterior do cerebelo'],r:'talamo',e:'Os corpos mamilares e o núcleo anterior do tálamo fazem parte do circuito de Papez; o núcleo dorsomedial, também atingido, não. A deficiência de tiamina deve ser corrigida antes da glicose.'},
  {q:'Distonia aguda e parkinsonismo por antipsicóticos decorrem do bloqueio D2 na via:',o:['Nigroestriatal','Mesolímbica','Mesocortical','Tuberoinfundibular'],r:'ganglios',e:'A via nigroestriatal liga a substância negra ao estriado dorsal; o bloqueio D2 ali produz os sintomas extrapiramidais.'},
  {q:'A hiperprolactinemia causada por antipsicóticos decorre do bloqueio D2 na via:',o:['Tuberoinfundibular','Nigroestriatal','Mesolímbica','Mesocortical'],r:null,e:'Na via tuberoinfundibular, a dopamina hipotalâmica inibe a secreção de prolactina pela hipófise. Esta via não está representada no modelo.'},
  {q:'Na abstinência de opioides, clonidina e lofexidina reduzem a hiperatividade de:',o:['Locus coeruleus','Núcleos da rafe','Área tegmentar ventral','Núcleo accumbens'],r:'tronco',e:'São agonistas α2: reduzem o disparo noradrenérgico do locus coeruleus, responsável por boa parte dos sintomas autonômicos.'},

@@ -3,20 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Atlas cerebral 3D</title>
+<title>Brain What? · Atlas cerebral 3D</title>
 <meta name="description" content="Atlas 3D interativo do cérebro em português: gire, corte e clique para ver funções, redes, vias animadas e relevância clínica. Para pacientes, estudantes e residentes.">
 <link rel="canonical" href="https://gucfaria.github.io/atlas-cerebral-3d/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:site_name" content="Atlas cerebral 3D">
-<meta property="og:title" content="Atlas cerebral 3D">
+<meta property="og:site_name" content="Brain What?">
+<meta property="og:title" content="Brain What? · Atlas cerebral 3D">
 <meta property="og:description" content="Gire, corte e explore o cérebro: regiões, redes, vias animadas e quiz, com explicações em linguagem simples.">
 <meta property="og:url" content="https://gucfaria.github.io/atlas-cerebral-3d/">
-<meta property="og:image" content="https://gucfaria.github.io/atlas-cerebral-3d/previa.jpg">
+<meta property="og:image" content="https://gucfaria.github.io/atlas-cerebral-3d/previa.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Modelo 3D do cérebro com as regiões coloridas">
+<meta property="og:image:alt" content="Logo Brain What? ao lado de um modelo 3D do cérebro com as regiões coloridas">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131418" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="48x48" href="icones/icone-48.png">
+<link rel="icon" type="image/svg+xml" href="icones/icone.svg">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Brain What?">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -28,17 +35,19 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
-header{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px;padding:14px max(2vw,16px);border-bottom:1px solid var(--line)}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;padding:14px max(2vw,16px);border-bottom:1px solid var(--line)}
 h1{margin:0;font-size:clamp(24px,2.6vw,32px);line-height:1.05;font-weight:800;letter-spacing:-.01em}
+#home{all:unset;cursor:pointer;border-radius:6px}#home:hover{opacity:.75}#home .nm{display:flex;align-items:center;letter-spacing:-.03em;white-space:nowrap}#home .q{width:0.94em;height:1.05em;margin-left:.1em;flex:none}#home small{display:block;font-size:13px;font-weight:500;letter-spacing:0;line-height:1.2;color:var(--mute);margin-top:3px}#home:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 header p{margin:0;color:var(--mute);font-size:14px}
 .app{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 410px;min-height:0}
 .stage{display:flex;flex-direction:column;background:var(--stage);min-height:0}
 .view{position:relative;flex:1;min-height:0;overflow:hidden}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
-#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;pointer-events:none}
+#load{position:absolute;inset:0;color:var(--mute);font-size:15px;pointer-events:none}#load svg{position:absolute;left:50%;top:50%;height:min(42cqh,42cqw);transform:translate(-50%,-50%);color:var(--ink)}#load span{position:absolute;left:0;right:0;bottom:7%;text-align:center;padding:0 16px}#view{container-type:size}
 #tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:5px 9px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .12s}
-#tag{position:absolute;pointer-events:none;transform:translate(-50%,calc(-100% - 14px));background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:14px;font-weight:700;padding:6px 11px;border-radius:8px;white-space:nowrap;display:none;box-shadow:0 6px 18px rgb(0 0 0/.15)}
+#tag{position:absolute;font:inherit;line-height:1.3;min-height:0;cursor:pointer;transform:translate(-50%,calc(-100% - 14px));background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:14px;font-weight:700;padding:6px 11px;border-radius:8px;white-space:nowrap;display:none;box-shadow:0 6px 18px rgb(0 0 0/.15)}
+#tag.sel::before{content:"×";float:right;margin-left:8px;font-weight:500;color:var(--mute)}#tag:not(.sel){pointer-events:none}#tag:hover{border-color:var(--mute)}
 #tag::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:12px;background:var(--ink);transform:translateX(-50%)}
 .ctrl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:10px max(2vw,16px) 12px;border-top:1px solid var(--line)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -94,7 +103,7 @@ header .hbtn{margin-left:auto;display:flex;gap:6px}
 .capnav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.capnav button{background:rgb(255 255 255/.12);color:#fff;border-color:rgb(255 255 255/.35)}
 .view.lesson #circnote{top:34px;bottom:auto}.view:fullscreen{background:var(--stage)}
 .alist{list-style:none;padding:0;margin:12px 0}.alist li{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
-.alist .stepnav{margin:0;flex:none}.share{display:block;margin:8px 0 0;font-size:14px;min-height:32px}.alist span{display:block;font-size:14px;color:var(--mute)}
+.alist .stepnav{margin:0;flex:none}.panel .acts{display:flex;gap:4px 18px;flex-wrap:wrap;margin:6px 0 0}.acts .lnk{font-size:14px;min-height:32px}.alist span{display:block;font-size:14px;color:var(--mute)}
 dialog code{font-size:13px;background:var(--card);padding:1px 5px;border-radius:5px}
 .qmenu{display:grid;gap:8px;margin:16px 0}.qmenu button{text-align:left;border-radius:12px;padding:12px 14px;min-height:0}.qmenu b{display:block;font-size:16px}.qmenu span{display:block;font-weight:500;color:var(--mute);font-size:14px;margin-top:2px}
 .qq{font-size:clamp(20px,1.7vw,24px);line-height:1.3;margin-top:10px}
@@ -109,16 +118,19 @@ dialog .x{position:absolute;right:14px;top:14px;min-height:40px;width:40px;paddi
 #vis{margin:12px 0 18px;padding:6px 14px;border:1px solid var(--line);border-radius:12px}#vis summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px;display:list-item;align-content:center}#visn{font-weight:500;color:var(--mute)}
 #vislist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px;margin:6px 0 10px}.vrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;font-size:14px}.vrow label{display:flex;align-items:center;gap:8px;cursor:pointer}.vrow i{width:10px;height:10px;border-radius:50%;flex:none}.vrow button{min-height:30px;padding:2px 10px;font-size:13px}
 #toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:8px 14px;border-radius:10px;background:rgb(0 0 0/.8);color:#fff;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:3}
-.padt{border-collapse:collapse;width:100%}.padt th,.padt td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line);vertical-align:top}.padt th{white-space:nowrap}
+.padt{border-collapse:collapse;width:100%}.padt th,.padt td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line);vertical-align:top}.padt td:not(:first-child){font-weight:700;white-space:nowrap}.padw{overflow-x:auto}.padt[data-k=ps] [data-k=ps],.padt[data-k=xbox] [data-k=xbox],.padt[data-k=nin] [data-k=nin]{background:color-mix(in srgb,var(--acc) 14%,var(--bg))}.padt [data-k]{padding-left:10px}
 #syl[hidden]{display:none}#syl{position:absolute;inset:0;pointer-events:none;overflow:hidden}.syt{position:absolute;transform:translate(-50%,-50%);padding:3px 9px;border-radius:7px;background:rgb(12 14 20/.78);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;border-left:3px solid var(--k)}
-.sym{position:absolute;left:max(2vw,16px);top:38px;width:190px;padding:10px 12px;border-radius:10px;background:rgb(12 14 20/.72);color:#fff;font-size:13px}.sym div{height:7px;border-radius:4px;background:rgb(255 255 255/.18);margin:4px 0 9px;overflow:hidden}.sym div i{display:block;height:100%;width:0;border-radius:4px}.sym small{opacity:.75;display:block;line-height:1.3}
+.sym{position:absolute;left:max(2vw,16px);top:38px;width:190px;padding:10px 12px;border-radius:10px;background:rgb(12 14 20/.72);color:#fff;font-size:13px}.sym div{height:7px;border-radius:4px;background:rgb(255 255 255/.18);margin:4px 0 9px;overflow:hidden}.sym div i{display:block;height:100%;width:0;border-radius:4px}.sym small{opacity:.75;display:block;line-height:1.3}.sym .bi{position:relative;margin-bottom:2px}.sym .bi i{position:absolute;top:0;border-radius:0}.sym .bi #syex{left:50%}.sym .bi #syin{right:50%}.bil{display:flex;justify-content:space-between;font-size:11px;opacity:.75;margin-bottom:6px}
+.syln{position:absolute;inset:0;width:100%;height:100%}.syln line{stroke-width:1.5;opacity:.75}
+.leg{display:grid;gap:6px}.leg button{display:flex;gap:12px;align-items:flex-start;text-align:left;border-radius:12px;padding:10px 12px;font-weight:400;line-height:1.4;height:auto}.leg img{flex:none;border-radius:10px;background:#20232b}.leg b,.leg small{display:block}.leg b{font-weight:800;font-size:15px}.leg small{color:var(--mute);font-size:13px;margin-bottom:3px}.leg [data-static]{cursor:default}
+.leg button[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--rc);box-shadow:inset 0 0 0 1px var(--rc)}
 body.syn .ctrl,body.syn #vis{display:none!important}
 .hint{position:absolute;left:max(2vw,16px);top:12px;font-size:13px;color:var(--mute);pointer-events:none}
-#mtabs,#now,#grip{display:none}
+#mtabs,#now,#grip,#inst2{display:none}
 /* celular e tablet em pé (ou tela muito baixa): nada rola além do painel; modelo sempre visível, comandos em abas na base */
 @media(max-width:900px),(max-height:500px){
 html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
-header{flex-wrap:nowrap;align-items:center;padding:6px 12px;padding-top:max(6px,env(safe-area-inset-top))}header p{display:none}h1{font-size:18px;white-space:nowrap}header .hbtn button{min-height:40px;padding:0 12px;font-size:13px;white-space:nowrap}
+header{flex-wrap:nowrap;align-items:center;padding:6px 12px;padding-top:max(6px,env(safe-area-inset-top))}header p{display:none}h1{font-size:20px;white-space:nowrap}#home small{font-size:11px;margin-top:1px}header .hbtn button{min-height:40px;padding:0 12px;font-size:13px;white-space:nowrap}header #instbtn,header #padbtn{display:none}#inst2:not([hidden]){display:block;margin:20px 0 4px;width:100%}#home{padding:8px 0}
 .app{display:flex;flex-direction:column}.stage{flex:1}
 .view{min-height:0}
 #now{display:flex;gap:6px;align-items:stretch;padding:6px 10px;border-top:1px solid var(--line)}#now>button{min-height:44px;min-width:48px;border-radius:12px}#now>button[hidden]{display:none}
@@ -139,12 +151,13 @@ body[data-tab=nav] .panel,body[data-tab=vis] .panel,body[data-tab=info] .panel{d
 #mtabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 2px var(--acc)}
 body.syn #mtabs [data-tab=vista],body.syn #mtabs [data-tab=corte],body.syn #mtabs [data-tab=cortex],body.syn #mtabs [data-tab=vis]{display:none}
 body[data-tab=nav] #circnote,body[data-tab=vis] #circnote,body[data-tab=info] #circnote{visibility:hidden}#circnote{font-size:11px;line-height:1.3;bottom:6px;left:10px;right:10px}.sym{top:8px;left:8px;width:150px;padding:7px 9px;font-size:11.5px}.sym small{display:none}.sym div:last-of-type{margin-bottom:2px}
+body[data-tab=info] .sym,body[data-tab=nav] .sym{display:none}body.syn #hint{left:168px}
 #tag{font-size:13px;padding:4px 9px}
 body.aula header,body.aula #now,body.aula .ctrl,body.aula .panel,body.aula #mtabs{display:none!important}
 #cap{flex-direction:column;align-items:stretch;gap:10px;padding:28px 14px max(12px,env(safe-area-inset-bottom))}#capx{font-size:16px}.capnav{flex-wrap:nowrap}.capnav button{flex:1;white-space:nowrap;padding:0 8px}
 dialog{padding:18px;max-width:calc(100vw - 16px)}
 }
-@media(max-width:345px){#views{grid-template-columns:repeat(3,1fr)}#mtabs button{font-size:10px}h1{font-size:16px}}
+@media(max-width:345px){#views{grid-template-columns:repeat(3,1fr)}#mtabs button{font-size:10px}h1{font-size:17px}}
 /* celular deitado: abas em coluna à esquerda, texto ao lado do modelo */
 @media(max-height:500px) and (orientation:landscape){
 body{display:grid;grid-template:auto minmax(0,1fr)/calc(62px + env(safe-area-inset-left)) minmax(0,1fr)}body.aula{display:flex}
@@ -163,18 +176,18 @@ dialog:not([open]){display:none}
 </head>
 <body>
 <header>
-  <h1>Atlas cerebral 3D</h1>
+  <h1><button type="button" id="home" title="Voltar ao início" aria-label="Brain What? Atlas cerebral 3D. Voltar ao início"><span class="nm">Brain What<svg class="q" viewBox="-240 -266 477 535" aria-hidden="true"><g transform="rotate(-14) translate(-949 -738)"><path d="M1058 812C1055 813 1052 813 1049 812C1039 809 1029 804 1020 799C1018 798 1018 796 1017 795C1016 794 1016 792 1016 791C1017 788 1018 785 1020 782C1022 779 1025 776 1028 774C1034 769 1041 764 1048 760C1069 749 1090 739 1111 728C1118 724 1124 720 1130 716C1133 713 1136 711 1138 708C1140 705 1143 702 1144 698C1146 694 1147 691 1148 687C1149 683 1149 680 1149 676C1149 673 1149 669 1148 666C1148 663 1147 659 1145 656C1141 647 1136 639 1130 631C1118 614 1105 598 1092 582C1087 576 1082 571 1076 566C1072 562 1067 558 1062 555C1055 551 1048 548 1041 545C1037 544 1033 543 1029 542C1025 542 1022 542 1018 542C1012 542 1006 543 1000 544C993 545 986 547 979 549C970 552 962 556 954 560C936 570 918 582 901 594C890 601 880 610 870 619C858 630 847 640 837 652C831 658 827 664 822 671C817 679 813 688 807 697C806 699 805 700 803 701C802 702 800 703 799 703C796 703 792 703 789 702C778 698 768 693 757 690C749 688 740 689 732 687C730 686 727 684 726 682C725 679 724 676 725 673C726 666 728 660 730 653C732 646 735 640 738 633C742 626 746 619 750 613C757 603 764 593 773 583C779 576 785 570 792 564C796 560 801 556 806 552C817 545 828 538 840 532C848 528 856 525 864 522C871 519 878 516 885 514C894 512 904 510 914 508C929 506 944 505 959 502C971 500 983 496 995 494C1004 493 1012 492 1021 492C1027 492 1033 492 1039 493C1044 494 1050 495 1055 497C1061 499 1066 501 1072 504C1078 506 1084 509 1089 513C1096 518 1103 523 1110 529C1116 534 1122 540 1128 547C1134 554 1140 561 1146 569C1158 584 1169 599 1180 615C1184 621 1187 628 1190 634C1192 639 1194 644 1196 649C1197 655 1199 660 1199 666C1200 672 1200 679 1199 685C1198 691 1197 698 1195 704C1193 710 1191 717 1188 723C1185 728 1182 733 1178 738C1174 743 1169 748 1164 752C1155 759 1146 766 1136 771C1119 781 1100 789 1083 798C1074 802 1067 808 1058 812Z" fill="currentColor"/><path d="M800 833C794 833 788 832 782 831C776 829 771 827 766 824C755 816 744 806 734 796C730 793 726 789 724 785C720 780 718 773 716 767C714 760 711 752 711 744C711 739 712 734 714 730C716 726 719 722 723 720C727 717 733 715 738 714C743 714 748 714 753 716C772 722 790 729 808 736C812 738 815 740 818 743C821 745 823 748 825 751C829 757 832 764 835 770C837 775 839 780 841 785C842 789 842 793 842 797C842 801 842 805 841 809C840 813 838 816 836 819C834 822 831 825 828 826C824 829 820 830 815 831C810 833 805 833 800 833Z" fill="#f0a63c"/><path d="M968 1011C964 1011 959 1011 955 1010C950 1009 946 1007 942 1004C938 1002 935 999 932 996C928 992 925 988 923 983C919 975 916 967 913 959C910 949 908 939 906 929C904 924 904 918 904 913C904 908 905 903 906 898C907 894 909 891 911 887C913 884 915 881 918 878C921 874 925 870 929 867C933 864 937 861 942 858C952 853 964 849 974 844C983 840 992 834 1001 830C1005 828 1009 827 1013 827C1016 827 1020 828 1023 829C1026 830 1029 831 1031 832C1034 834 1036 837 1038 840C1040 842 1041 844 1042 847C1043 851 1044 854 1044 858C1044 863 1044 867 1043 872C1042 882 1039 891 1038 901C1037 911 1038 922 1037 932C1036 938 1035 944 1033 950C1030 958 1028 965 1023 972C1019 978 1014 984 1009 989C1003 995 995 1000 988 1004C985 1006 982 1008 978 1009C975 1010 971 1011 968 1011Z" fill="#e8475b"/></g></svg></span><small>Atlas cerebral 3D</small></button></h1>
   <p>Arraste para girar, role ou pince para aproximar, clique numa região para ver suas funções.</p>
-  <div class="hbtn"><button id="aulabtn">Modo aula</button><button id="quizbtn">Quiz</button><button id="padbtn" hidden>Controle</button></div>
+  <div class="hbtn"><button id="aulabtn">Modo aula</button><button id="quizbtn">Quiz</button><button id="padbtn" hidden>Controle</button><button id="instbtn" hidden>Instalar</button></div>
 </header>
 <main class="app">
   <section class="stage">
     <div class="view" id="view">
       <canvas id="cv" aria-label="Modelo 3D interativo do cérebro"></canvas>
-      <div id="load">Carregando o cérebro…</div>
-      <div class="hint" id="hint">Hemisfério direito · anterior à esquerda</div>
+      <div id="load"><svg id="lgm" viewBox="-240 -258 469 495" aria-hidden="true"><g transform="rotate(-14) translate(-949 -738)"><path d="M1049 807C1046 808 1044 808 1041 806C1037 805 1033 802 1030 799C1028 797 1027 794 1026 792C1026 790 1028 787 1029 785C1032 782 1035 780 1038 777C1043 774 1048 770 1053 768C1073 757 1095 747 1115 736C1122 732 1128 728 1134 724C1138 721 1142 717 1145 713C1148 710 1150 707 1151 704C1153 700 1155 696 1156 692C1157 688 1158 684 1158 680C1159 676 1158 672 1158 668C1158 664 1157 661 1155 657C1154 653 1152 649 1150 645C1147 640 1144 636 1141 631C1127 612 1113 593 1098 575C1093 569 1088 564 1082 559C1078 555 1073 552 1068 548C1064 546 1060 543 1055 541C1051 539 1047 538 1043 537C1039 536 1034 535 1030 535C1026 535 1022 535 1018 536C1014 536 1009 537 1005 539C998 541 992 543 985 546C978 548 971 551 964 555C957 558 950 562 944 566C927 576 910 587 894 599C880 609 867 622 854 634C849 638 845 642 841 647C836 652 831 658 827 664C819 676 813 688 806 699C805 701 804 702 802 703C801 704 799 705 798 705C794 705 790 704 787 703C776 700 766 694 755 691C748 690 740 691 732 690C730 689 727 687 726 685C724 682 724 678 724 675C725 668 727 661 730 654C732 647 735 640 738 633C742 626 746 619 750 612C758 602 765 592 774 582C780 575 786 569 793 563C798 559 803 554 808 551C819 544 830 537 842 531C850 527 858 524 866 521C873 518 880 515 888 514C898 511 908 509 918 507C935 505 953 502 970 501C984 499 998 498 1012 498C1019 498 1026 499 1033 500C1038 501 1043 502 1048 504C1054 505 1060 508 1065 510C1072 514 1079 517 1085 521C1091 525 1097 530 1103 535C1110 541 1117 548 1123 555C1140 576 1156 598 1172 620C1176 626 1179 632 1182 638C1184 643 1186 648 1188 653C1189 658 1190 663 1190 668C1191 674 1191 680 1190 686C1189 692 1188 698 1186 703C1185 708 1183 713 1180 718C1178 723 1175 727 1172 731C1168 736 1164 740 1160 744C1152 750 1144 757 1135 762C1116 772 1096 781 1077 791C1067 796 1059 803 1049 807Z" fill="currentColor"/><path d="M802 813C796 813 790 812 785 811C781 810 776 808 773 806C762 797 751 788 741 778C737 775 733 771 730 767C728 763 726 758 724 753C722 746 720 738 719 731C718 727 719 723 721 720C723 716 725 713 728 711C732 708 737 707 741 706C746 706 750 706 755 708C772 713 789 720 806 727C809 728 812 731 815 733C818 735 820 738 822 741C826 746 829 752 831 757C833 762 835 766 837 771C838 775 838 778 838 782C838 786 838 790 837 793C836 796 835 799 833 802C831 805 828 807 825 808C822 810 819 811 816 812C811 812 807 813 802 813Z" fill="#f0a63c"/><path d="M970 980C966 981 963 980 959 979C955 978 951 976 948 974C945 972 942 970 940 967C937 964 934 960 932 956C929 949 926 942 924 934C921 926 919 917 917 908C916 903 915 897 915 892C915 888 916 883 917 879C918 876 919 873 921 870C922 867 925 864 927 861C930 858 932 855 935 853C939 850 943 847 947 845C958 839 969 835 980 830C988 826 996 820 1005 817C1008 815 1011 815 1014 814C1017 814 1019 814 1022 815C1024 816 1026 817 1028 818C1030 819 1032 821 1033 823C1034 825 1035 828 1036 830C1037 833 1038 835 1037 838C1036 852 1032 865 1031 879C1030 889 1031 900 1030 910C1029 915 1028 921 1026 926C1024 933 1021 939 1018 945C1015 950 1011 956 1006 960C1000 965 994 970 987 974C982 977 976 979 970 980Z" fill="#e8475b"/></g></svg><span id="loadt">Carregando o cérebro…</span></div>
+      <div class="hint" id="hint">Hemisfério esquerdo · anterior à esquerda</div>
       <div id="tip"></div>
-      <div id="tag"></div>
+      <button type="button" id="tag" title="Remover a seleção"></button>
       <div id="toast" role="status"></div>
       <div id="syl" hidden></div>
       <div id="cap" hidden><div class="capt"><span id="capn"></span><p id="capx"></p></div>
@@ -214,6 +227,7 @@ dialog:not([open]){display:none}
     <div class="nets" id="circs"></div>
     <p class="lbl">Onde age o remédio</p>
     <div class="nets" id="syns"></div>
+    <button type="button" id="inst2" hidden>Instalar como aplicativo</button>
     </div>
     <details id="vis"><summary>Estruturas visíveis <span id="visn"></span></summary><div id="vislist"></div><button id="visall">Mostrar tudo</button></details>
     <article id="info"></article>
@@ -233,19 +247,27 @@ dialog:not([open]){display:none}
 <dialog id="pad" aria-labelledby="padt">
   <form method="dialog"><button class="x" aria-label="Fechar">×</button></form>
   <h2 id="padt">Controle de videogame</h2>
-  <p>Funciona com DualSense (PS5), DualShock 4 e Xbox, por cabo ou Bluetooth. Para parear o DualSense, segure Create e o botão PS até a luz piscar e escolha-o nos ajustes de Bluetooth. Depois, com esta página aberta, aperte qualquer botão.</p>
-  <table class="padt">
-    <tr><th>Analógico esquerdo</th><td>Girar</td></tr>
-    <tr><th>Analógico direito</th><td>Mover o plano de corte; sem corte, deslocar a imagem</td></tr>
-    <tr><th>R2 / L2</th><td>Aproximar / afastar</td></tr>
-    <tr><th>R1 / L1</th><td>Próximo passo / anterior (aula, via animada ou sinapse)</td></tr>
-    <tr><th>✕</th><td>Córtex transparente ou opaco</td></tr>
-    <tr><th>□</th><td>Alternar corte: sagital, coronal, axial, nenhum</td></tr>
-    <tr><th>△</th><td>Isolar a estrutura selecionada ou mostrar tudo</td></tr>
-    <tr><th>○</th><td>Voltar à cena inicial; fechar janelas</td></tr>
-    <tr><th>Direcional</th><td>Vistas: ↑ superior, ↓ inferior, ← lateral, → medial</td></tr>
-    <tr><th>Options</th><td>Esta ajuda</td></tr>
-  </table>
+  <p>Funciona com qualquer controle que o navegador reconheça no formato padrão, por cabo ou Bluetooth: PlayStation (DualSense e DualShock 4), Xbox e Nintendo Switch (Pro Controller). Pareie nos ajustes de Bluetooth e, com esta página aberta, aperte qualquer botão. No Switch, o Chrome e o Edge são os navegadores com melhor suporte.</p>
+  <div class="padw"><table class="padt" id="padtab"><tr><th>Ação</th><th data-k="ps">PlayStation</th><th data-k="xbox">Xbox</th><th data-k="nin">Switch</th></tr>
+    <tr><td>Girar</td><td data-k="ps">Analógico esq.</td><td data-k="xbox">Analógico esq.</td><td data-k="nin">Analógico esq.</td></tr>
+    <tr><td>Mover o plano de corte; sem corte, deslocar a imagem</td><td data-k="ps">Analógico dir.</td><td data-k="xbox">Analógico dir.</td><td data-k="nin">Analógico dir.</td></tr>
+    <tr><td>Aproximar / afastar</td><td data-k="ps">R2 / L2</td><td data-k="xbox">RT / LT</td><td data-k="nin">ZR / ZL</td></tr>
+    <tr><td>Próximo passo / anterior (aula, via animada ou sinapse)</td><td data-k="ps">R1 / L1</td><td data-k="xbox">RB / LB</td><td data-k="nin">R / L</td></tr>
+    <tr><td>Córtex transparente ou opaco</td><td data-k="ps">✕</td><td data-k="xbox">A</td><td data-k="nin">B</td></tr>
+    <tr><td>Voltar à vista inicial; fechar janelas</td><td data-k="ps">○</td><td data-k="xbox">B</td><td data-k="nin">A</td></tr>
+    <tr><td>Alternar corte: sagital, coronal, axial, nenhum</td><td data-k="ps">□</td><td data-k="xbox">X</td><td data-k="nin">Y</td></tr>
+    <tr><td>Isolar a estrutura selecionada ou mostrar tudo</td><td data-k="ps">△</td><td data-k="xbox">Y</td><td data-k="nin">X</td></tr>
+    <tr><td>Vistas: ↑ superior, ↓ inferior, ← lateral, → medial</td><td data-k="ps">Direcional</td><td data-k="xbox">Direcional</td><td data-k="nin">Direcional</td></tr>
+    <tr><td>Remover a seleção e voltar ao início</td><td data-k="ps">Create / Share</td><td data-k="xbox">View</td><td data-k="nin">−</td></tr>
+    <tr><td>Esta ajuda</td><td data-k="ps">Options</td><td data-k="xbox">Menu</td><td data-k="nin">+</td></tr>
+  </table></div>
+  <p class="cnote">Pareamento: DualSense, segure Create e PS; Xbox, o botão de parear no topo; Switch Pro, o botão SYNC ao lado do USB.</p>
+</dialog>
+<dialog id="inst" aria-labelledby="instt">
+  <form method="dialog"><button class="x" aria-label="Fechar">×</button></form>
+  <h2 id="instt">Instalar no iPhone ou iPad</h2>
+  <p>O atlas abre em tela cheia, com ícone próprio, e funciona sem internet depois do primeiro uso.</p>
+  <p>1. Toque em Compartilhar (o quadrado com a seta para cima).<br>2. Escolha "Adicionar à Tela de Início".<br>3. Abra uma vez com internet pelo novo ícone, para baixar o modelo.</p>
 </dialog>
 <dialog id="cred" aria-labelledby="credt">
   <form method="dialog"><button class="x" aria-label="Fechar">×</button></form>
@@ -268,7 +290,7 @@ dialog:not([open]){display:none}
   <p><b>MNI ICBM152 2009</b> (molde não linear, mapa de probabilidade de substância branca, distribuído com o nilearn), usado para o corpo caloso e a substância branca do cerebelo. Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies. The authors and McGill University make no representations about the suitability of this software for any purpose. It is provided “as is” without express or implied warranty. Fonov VS et al. NeuroImage 2011;54(1):313–27. <a href="https://www.bic.mni.mcgill.ca/ServicesAtlases/ICBM152NLin2009">bic.mni.mcgill.ca</a></p>
   <p><b>Estruturas esquemáticas.</b> A cauda do caudado, a árvore da vida do verme, a hipófise e os corpos mamilares não existem nos atlas usados; foram construídos a partir deles (parede ventricular, lóbulos do verme) ou de coordenadas de literatura (hipófise em MNI 0, 2, −32 mm; corpos mamilares em ±3,5, −10, −13,5 mm), com forma simplificada.</p>
   <h3>Livros consultados</h3>
-  <p>Os dados de volume, produção e percurso do líquor foram conferidos em Blumenfeld H, <i>Neuroanatomy through Clinical Cases</i>, 3ª ed. (Sinauer/Oxford), cap. 5, e Rohkamm R, <i>Color Atlas of Neurology</i> (Thieme, 2004). Blumenfeld também serviu para conferir parte das questões do quiz. Os textos são próprios; nenhuma figura foi reproduzida.</p>
+  <p>Os dados de volume, produção e percurso do líquor foram conferidos em Blumenfeld H, <i>Neuroanatomy through Clinical Cases</i>, 3ª ed. (Sinauer/Oxford), cap. 5, e Rohkamm R, <i>Color Atlas of Neurology</i> (Thieme, 2004). Blumenfeld e Machado A, <i>Neuroanatomia Funcional</i>, também serviram para conferir parte dos textos e das questões. Na sinapse: ocupação do transportador, Meyer JH e cols., Am J Psychiatry 2004;161:826–35; encaixe do ISRS, Coleman JA e cols., Nature 2016;532:334–9. Pânico sem amígdala: Feinstein JS e cols., Nat Neurosci 2013;16:270–2. Os textos são próprios; nenhuma figura foi reproduzida.</p>
   <h3>Software</h3>
   <p>Three.js r128 (© 2010–2021 three.js authors, licença MIT), incluído em <code>vendor/</code>. Fonte Manrope (SIL Open Font License), via Google Fonts.</p>
   <h3>Limitações</h3>
@@ -283,7 +305,7 @@ dialog:not([open]){display:none}
 const $=id=>document.getElementById(id);
 
 const GROUPS=[...new Set(Object.values(R).map(r=>r.g))];
-$('pick').innerHTML='<optgroup label="Vias animadas">'+Object.entries(CIRC).map(([k,c])=>`<option value="c:${k}">${c.n}</option>`).join('')+'</optgroup><optgroup label="Redes funcionais">'+Object.entries(NET).map(([k,v])=>`<option value="n:${k}">${v.n}</option>`).join('')+'</optgroup>'+
+$('pick').innerHTML='<option value="">Nenhuma seleção</option><optgroup label="Vias animadas">'+Object.entries(CIRC).map(([k,c])=>`<option value="c:${k}">${c.n}</option>`).join('')+'</optgroup><optgroup label="Redes funcionais">'+Object.entries(NET).map(([k,v])=>`<option value="n:${k}">${v.n}</option>`).join('')+'</optgroup>'+
   GROUPS.map(g=>`<optgroup label="${g}">`+Object.entries(R).filter(([,r])=>r.g===g).map(([k,r])=>`<option value="r:${k}">${r.n}</option>`).join('')+'</optgroup>').join('');
 $('circs').innerHTML=Object.entries(CIRC).map(([k,c])=>`<button data-c="${k}" aria-pressed="false"><i style="background:${c.c}"></i>${c.short}</button>`).join('');
 $('nets').innerHTML=Object.entries(NET).map(([k,v])=>`<button data-n="${k}" aria-pressed="false">${v.n}</button>`).join('');
@@ -307,21 +329,21 @@ function regionOf(lab,yA,nxMed){
   return base;
 }
 
-if(!window.THREE||!THREE.OrbitControls){$('load').textContent='Não foi possível carregar a biblioteca 3D. Recarregue a página.';}
+if(!window.THREE||!THREE.OrbitControls){$('loadt').textContent='Não foi possível carregar a biblioteca 3D. Recarregue a página.';}
 else{
 
-const S={sel:{t:'r',id:'cpf_dorsolateral'},op:1,sep:0,mode:'atlas',hideL:false,autoOp:false,cut:{a:'none',p:0.5},off:new Set()};
+const S={sel:{t:'r',id:'cpf_dorsolateral'},op:1,sep:0,mode:'atlas',hideL:false,autoOp:false,cut:{a:'none',p:0.5},off:new Set(['ventriculos']),vUser:false};
 let selSet=new Set(),hover=null,lastHit=null;
 const lerp=(a,b,t)=>a+t*(b-a);
 
 const cv=$('cv'),view=$('view');
 const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,stencil:true});
 ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.localClippingEnabled=true;
-const MID=[new THREE.Plane(new THREE.Vector3(1,0,0),0)];
+const MID=[new THREE.Plane(new THREE.Vector3(-1,0,0),0)];   /* fica a metade direita (x<0 na cena) */
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(34,1,0.1,100);
 const TGT=new THREE.Vector3(0,0,0);
-cam.position.set(3.7,1.1,2.6);
+cam.position.set(3.7,1.1,2.6);   /* mesma direção de HOMECAM (abertura) */
 scene.add(cam);
 scene.add(new THREE.HemisphereLight(0xffffff,0x40464f,0.6));
 const key=new THREE.DirectionalLight(0xffffff,0.8);key.position.set(1.5,2.5,2);cam.add(key);
@@ -338,11 +360,12 @@ function viewShift(){const w=view.clientWidth,h=view.clientHeight,c=document.get
   if(c&&!c.hidden&&w&&h)cam.setViewOffset(w,h,0,Math.min(h*0.3,c.offsetHeight*0.5),w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(view);resize();
 
-/* converte RAS mm em coordenadas da cena: x=direita, y=superior, z=anterior */
+/* converte RAS mm em coordenadas da cena: x=ESQUERDA, y=superior, z=anterior. O sinal de x é invertido porque
+   (direita, superior, anterior) é um sistema de mão trocada: sem isso o cérebro inteiro aparece espelhado. */
 const SC=1/80,Q=0.01;let C=[0,0,0];
 function geom(v,f){
   const n=v.length/3,p=new Float32Array(n*3);
-  for(let i=0;i<n;i++){p[i*3]=(v[i*3]*Q-C[0])*SC;p[i*3+1]=(v[i*3+2]*Q-C[2])*SC;p[i*3+2]=(v[i*3+1]*Q-C[1])*SC}
+  for(let i=0;i<n;i++){p[i*3]=(C[0]-v[i*3]*Q)*SC;p[i*3+1]=(v[i*3+2]*Q-C[2])*SC;p[i*3+2]=(v[i*3+1]*Q-C[1])*SC}
   const idx=Uint32Array.from(f);
   let vol=0;for(let t=0;t<idx.length;t+=3){const a=idx[t]*3,b=idx[t+1]*3,c=idx[t+2]*3;
     vol+=p[a]*(p[b+1]*p[c+2]-p[b+2]*p[c+1])-p[a+1]*(p[b]*p[c+2]-p[b+2]*p[c])+p[a+2]*(p[b]*p[c+1]-p[b+1]*p[c])}
@@ -398,27 +421,34 @@ function paint(){
     if(hover&&hover.m===m)c.lerp(WHT,0.35);m.material.color.copy(c);m.material.emissive.copy(COL[r]).multiplyScalar(!lit&&selSet.has(r)?0.22:0)}
 }
 
-const anchor={};
-function buildAnchors(){
-  const pos=hR.geometry.attributes.position,nr=hR.geometry.attributes.normal,reg=hR.userData.reg,sum={};
+/* ponto do rótulo de cada região, por hemisfério: L é o que se vê ao abrir; R vale com o esquerdo oculto ou visto do outro lado */
+const ANC={L:{},R:{}};
+function buildAnchors(){for(const s of ['L','R'])ANC[s]=anchorsOf(s)}
+function anchorsOf(side){
+  const anchor={},H=side==='L'?hL:hR,other=side==='L'?right:left,pos=H.geometry.attributes.position,nr=H.geometry.attributes.normal,reg=H.userData.reg,sum={};
   for(let i=0;i<reg.length;i++){const r=reg[i];(sum[r]||(sum[r]={x:0,y:0,z:0,n:0}));sum[r].x+=pos.getX(i);sum[r].y+=pos.getY(i);sum[r].z+=pos.getZ(i);sum[r].n++}
   const best={};
   let cx=0,cy=0,cz=0;for(let i=0;i<reg.length;i++){cx+=pos.getX(i);cy+=pos.getY(i);cz+=pos.getZ(i)}cx/=reg.length;cy/=reg.length;cz/=reg.length;
   const out=i=>{const x=pos.getX(i)-cx,y=pos.getY(i)-cy,z=pos.getZ(i)-cz,l=Math.hypot(x,y,z)||1;return (nr.getX(i)*x+nr.getY(i)*y+nr.getZ(i)*z)/l>0.75};
   let found=null;for(const pass of [1,0]){if(!pass)found=new Set(Object.keys(best));for(let i=0;i<reg.length;i++){const r=reg[i];if(pass&&!out(i))continue;if(!pass&&found.has(r))continue;const s=sum[r],d=(pos.getX(i)-s.x/s.n)**2+(pos.getY(i)-s.y/s.n)**2+(pos.getZ(i)-s.z/s.n)**2;if(!best[r]||d<best[r].d)best[r]={d,i}}}
-  for(const r in best){const i=best[r].i;anchor[r]={o:hR,v:new THREE.Vector3(pos.getX(i),pos.getY(i),pos.getZ(i)),n:new THREE.Vector3(nr.getX(i),nr.getY(i),nr.getZ(i))}}
-  for(const m of deep){const r=m.userData.rid;if(m.parent===left||HIDDEN.has(baseOf(m.userData.key)))continue;
-    if(!(anchor[r]&&anchor[r].deep)||m.userData.key==='putamen_rh'){const v=new THREE.Vector3(),bb=(m.geometry.computeBoundingBox(),m.geometry.boundingBox);bb.getCenter(v);
-      if(/^cerebelo_(ant|cog|post)$/.test(m.userData.key))v.x=(v.x+bb.max.x)/2;
+  for(const r in best){const i=best[r].i;anchor[r]={o:H,v:new THREE.Vector3(pos.getX(i),pos.getY(i),pos.getZ(i)),n:new THREE.Vector3(nr.getX(i),nr.getY(i),nr.getZ(i))}}
+  for(const m of deep){const r=m.userData.rid;if(m.parent===other||HIDDEN.has(baseOf(m.userData.key)))continue;
+    if(!(anchor[r]&&anchor[r].deep)||m.userData.key==='putamen_'+side.toLowerCase()+'h'){const v=new THREE.Vector3(),bb=(m.geometry.computeBoundingBox(),m.geometry.boundingBox);bb.getCenter(v);
+      if(/^cerebelo_(ant|cog|post)$/.test(m.userData.key))v.x=(v.x+(side==='L'?bb.max.x:bb.min.x))/2;
       {const p=m.geometry.attributes.position;let bi=0,bd=1e9;for(let i=0;i<p.count;i++){const d=(p.getX(i)-v.x)**2+(p.getY(i)-v.y)**2+(p.getZ(i)-v.z)**2;if(d<bd){bd=d;bi=i}}v.set(p.getX(bi),p.getY(bi),p.getZ(bi))}
       anchor[r]={o:m,v,deep:1}}}
+  return anchor;
 }
 
 function setOp(v,fromUser){S.op=v;$('op').value=Math.round(v*100);if(fromUser)S.autoOp=false;if(CAPS.length)capColors();
   for(const m of hemMats){const tr=v<0.99;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.opacity=v;m.depthWrite=!tr}
   for(const h of [hR,hL])if(h)h.userData.pre.visible=v<0.99}
-function setSep(v){S.sep=v;$('sep').value=Math.round(v*100);right.position.x=v;left.position.x=-v}
-function setHideL(b){S.hideL=b;left.visible=!b;$('hideL').checked=b;updateClip()}
+function setSep(v){S.sep=v;$('sep').value=Math.round(v*100);right.position.x=-v;left.position.x=v}
+function setHideL(b){S.hideL=b;left.visible=!b;$('hideL').checked=b;updateClip();showHint()}
+/* lateral e medial têm a mesma câmera: o que muda é o hemisfério esquerdo estar à mostra ou oculto */
+function showHint(){let k=fly.k;if(SY.on||!k)return;if(k==='lat'||k==='med')k=S.hideL?'med':'lat';
+  for(const x of $('views').querySelectorAll('[data-v]'))x.setAttribute('aria-pressed',String(x.dataset.v===k));
+  $('hint').textContent=(k==='lat'&&S.cut.a==='sag'?HINT.sag:HINT[k])||'Vista livre'}
 function setMode(m){S.mode=m;for(const b of $('modes').children)b.setAttribute('aria-pressed',String(b.dataset.m===m));paint();save()}
 
 /* ===== Mostrar, ocultar e isolar estruturas =====
@@ -434,34 +464,41 @@ function applyVis(){
   for(const h of [hR,hL])if(h)h.visible=!S.off.has('cortex');
   for(const m of deep){const b=baseOf(m.userData.key);if(!HIDDEN.has(b))m.visible=!S.off.has(VGOF[b])}
   for(const c of $('vislist').querySelectorAll('input'))c.checked=!S.off.has(c.dataset.g);
-  $('visn').textContent=S.off.size?`· ${S.off.size} de ${VG.length} ocultas`:'';hover=null}
-function setOff(gs){S.off=new Set(gs);applyVis();if(S.sel.t==='r'&&!CI.on&&!QZ.on&&!SY.on)renderInfo();save()}
+  $('visn').textContent=S.off.size?`· ${S.off.size} de ${VG.length} ${S.off.size>1?'ocultas':'oculta'}`:'';hover=null}
+function setOff(gs){S.off=new Set(gs);applyVis();if((S.sel.t==='r'||S.sel.t==='none')&&!CI.on&&!QZ.on&&!SY.on)renderInfo();save()}
+/* Ventrículos são cavidades, não estruturas: ficam ocultos por padrão. Aparecem sozinhos quando selecionados, na via do
+   líquor, no quiz (escondê-los entregaria a resposta) e nos cortes (sem eles a fatia pareceria maciça ali).
+   Se a pessoa mexe neles, ou isola algo, vale a escolha dela (vUser) até voltar ao início ou mostrar tudo. */
+const needV=()=>S.cut.a!=='none'||QZ.on||(CI.on?CI.id==='liq':S.sel.t==='r'&&S.sel.id==='ventriculos');
+const defOff=()=>needV()?[]:['ventriculos'];
+const offCustom=()=>[...S.off].sort().join()!==defOff().join();
+function syncV(){if(S.vUser||S.off.has('ventriculos')!==needV())return;const o=new Set(S.off);needV()?o.delete('ventriculos'):o.add('ventriculos');setOff(o)}
+function resetOff(){S.vUser=false;setOff(defOff())}
 /* garante que os grupos pedidos apareçam; se quase tudo está oculto (isolamento), volta a mostrar tudo */
-function needGroups(gs){if(gs.some(g=>S.off.has(g)))setOff(S.off.size>VG.length/2?[]:[...S.off].filter(g=>!gs.includes(g)))}
+function needGroups(gs){if(gs.some(g=>S.off.has(g))){if(S.off.size>VG.length/2){S.vUser=false;setOff(defOff().filter(g=>!gs.includes(g)))}else setOff([...S.off].filter(g=>!gs.includes(g)))}}
 const isIso=gs=>S.off.size===VG.length-gs.length&&gs.every(g=>!S.off.has(g));
 /* isola e enquadra: mesma direção da câmera, alvo e distância pela caixa do que ficou visível */
-function isolate(gs){setOff(VG.map(v=>v[0]).filter(g=>!gs.includes(g)));if(gs.includes('cortex'))return;
+function isolate(gs){S.vUser=true;setOff(VG.map(v=>v[0]).filter(g=>!gs.includes(g)));if(gs.includes('cortex'))return;
   const b=new THREE.Box3();for(const m of deep)if(vis(m))b.expandByObject(m);if(b.isEmpty())return;
   fly(cam.position.clone().sub(ctl.target).toArray(),b.getCenter(new THREE.Vector3()),Math.min(5,Math.max(1.7,b.getSize(new THREE.Vector3()).length()*2.1)),S.hideL)}
-function showAll(){setOff([]);if(!CI.on&&!SY.on)fly(cam.position.clone().sub(ctl.target).toArray(),null,5,S.hideL)}
+function showAll(vent){if(vent===true){S.vUser=true;setOff([])}else resetOff();if(!CI.on&&!SY.on)fly(cam.position.clone().sub(ctl.target).toArray(),null,5,S.hideL)}
 $('vislist').innerHTML=VG.map(([g,n,,r])=>`<div class="vrow"><label><input type="checkbox" checked data-g="${g}"><i style="background:${r?R[r].c:'#d8b0a3'}"></i>${n}</label><button data-iso="${g}" aria-label="Isolar ${n}">Só esta</button></div>`).join('');
-$('vislist').addEventListener('change',e=>{const g=e.target.dataset.g,o=new Set(S.off);e.target.checked?o.delete(g):o.add(g);setOff(o)});
+$('vislist').addEventListener('change',e=>{const g=e.target.dataset.g,o=new Set(S.off);if(g==='ventriculos')S.vUser=true;e.target.checked?o.delete(g):o.add(g);setOff(o)});
 $('vislist').addEventListener('click',e=>{const b=e.target.closest('[data-iso]');if(b)isolate([b.dataset.iso])});
-$('visall').addEventListener('click',showAll);
+$('visall').addEventListener('click',()=>showAll(true));
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const VIEWS={lat:[5,0.3,0],med:[-5,0.2,0],sup:[0,4.9,-1.3],inf:[0,-4.9,1.3],front:[0,0.35,5],circ:[-2.5,0.35,-0.35]};
-const HINT={lat:'Hemisfério direito · anterior à esquerda',med:'Face medial do hemisfério direito · anterior à direita',sup:'Vista superior · anterior acima',inf:'Vista inferior · anterior acima',front:'Vista frontal',circ:'Face medial do hemisfério direito, ampliada · anterior à direita'};
+const VIEWS={lat:[5,0.3,0],med:[5,0.2,0],sup:[0,4.9,-1.3],inf:[0,-4.9,1.3],front:[0,0.35,5],circ:[2.5,0.35,-0.35]};
+const HINT={lat:'Hemisfério esquerdo · anterior à esquerda',med:'Face medial do hemisfério direito · anterior à esquerda',sup:'Vista superior · anterior acima, lado direito à direita',inf:'Vista inferior · anterior acima, lado direito à esquerda',front:'Vista frontal · lado direito à esquerda',circ:'Face medial do hemisfério direito, ampliada · anterior à esquerda',bi:'Circuito nos dois hemisférios · visto de cima, anterior acima',sag:'Corte sagital visto pela esquerda · anterior à esquerda'};
 let fl=null;
 function fly(k,tgt,dist,hide){const cust=Array.isArray(k),b=new THREE.Vector3(...(cust?k:VIEWS[k]));if(dist)b.setLength(dist);
   setHideL(k==='med'||k==='circ'||(cust&&!!hide));
-  for(const x of $('views').querySelectorAll('[data-v]'))x.setAttribute('aria-pressed',String(x.dataset.v===k));
-  $('hint').textContent=HINT[k]||'Vista livre';
+  fly.k=k;showHint();
   const a=cam.position.clone().sub(ctl.target);fl={da:a.clone().normalize(),la:a.length(),db:b.clone().normalize(),lb:b.length(),ta:ctl.target.clone(),tb:(tgt||TGT).clone(),t0:performance.now()};
   fl.q=new THREE.Quaternion().setFromUnitVectors(fl.da,fl.db);if(reduce)fl.t0=-1e9;save()}
 
-function selRegion(id,src){if(SY.on)stopSyn();if(CI.on)stopCirc();needGroups(groupsOf(id));S.sel={t:'r',id};selSet=new Set([id]);if(src!=='3d')lastHit=null;afterSel(src,!!R[id].d,R[id].v)}
-function selNet(id,src){if(SY.on)stopSyn();if(CI.on&&src!=='circ')stopCirc();needGroups(NET[id].m.flatMap(groupsOf));S.sel={t:'n',id};selSet=new Set(NET[id].m);lastHit=null;afterSel(src,NET[id].m.some(r=>R[r].d),null)}
+function selRegion(id,src){if(SY.on)stopSyn();if(CI.on)stopCirc();needGroups(groupsOf(id));S.sel={t:'r',id};syncV();selSet=new Set([id]);if(src!=='3d')lastHit=null;afterSel(src,!!R[id].d,R[id].v)}
+function selNet(id,src){if(SY.on)stopSyn();if(CI.on&&src!=='circ')stopCirc();needGroups(NET[id].m.flatMap(groupsOf));S.sel={t:'n',id};syncV();selSet=new Set(NET[id].m);lastHit=null;afterSel(src,NET[id].m.some(r=>R[r].d),null)}
 function afterSel(src,needDeep,v){
   if(needDeep&&S.op>0.6){setOp(0.3);S.autoOp=true}else if(!needDeep&&S.autoOp){setOp(1);S.autoOp=false}
   if(src==='list'&&v)fly(v);
@@ -475,8 +512,11 @@ for(const d of document.querySelectorAll('dialog'))if(!d.showModal){   /* iOS < 
   d.showModal=()=>d.setAttribute('open','');d.close=()=>d.removeAttribute('open');d.addEventListener('submit',e=>{e.preventDefault();d.close()});
   d.style.cssText='position:fixed;top:4vh;left:8px;right:8px;margin:auto;z-index:9;overflow:auto;max-height:90vh'}
 const MOB=matchMedia('(max-width:900px),(max-height:500px)');
+/* rolagem: cada aba do painel guarda a sua; a de textos volta ao topo só quando o conteúdo muda de assunto */
+let SCR={},infoKey='';
+$('panel').addEventListener('scroll',()=>{if(MOB.matches)SCR[document.body.dataset.tab]=$('panel').scrollTop},{passive:true});
 function setTab(t){document.body.dataset.tab=t||'';for(const b of $('mtabs').children)b.setAttribute('aria-pressed',String(b.dataset.tab===t));
-  if(MOB.matches&&t){$('panel').scrollTop=0;if(t==='vis')$('vis').open=true}}
+  if(MOB.matches){if(t==='vis')$('vis').open=true;if(t!==setTab.was)$('panel').scrollTop=SCR[t]||0}setTab.was=t}
 const mTab=t=>{if(MOB.matches)setTab(t)};
 function updNow(){const st=CI.on||SY.on;let b,s;
   if(QZ.on){const q=QZ.type&&QZ.i<QZ.qs.length;b=q&&QZ.type==='loc'?'Onde fica: '+R[QZ.qs[QZ.i]].n+'?':'Quiz';s=q?`${QZ.i+1} de ${QZ.qs.length} · ${QZ.type==='loc'&&!QZ.answered?'toque no modelo; aqui para pular':'toque para abrir'}`:'Toque para abrir'}
@@ -486,7 +526,8 @@ function updNow(){const st=CI.on||SY.on;let b,s;
   else if(S.sel.t==='n'){b=NET[S.sel.id].n;s='Rede funcional · toque para ler'}
   else{b='Toque numa região';s='Arraste para girar, pince para aproximar'}
   $('nowt').firstChild.textContent=b;$('nowt').lastChild.textContent=s;$('now').children[0].hidden=!st||QZ.on;$('now').children[2].hidden=QZ.on?!(QZ.answered&&QZ.i<QZ.qs.length):!st;if(QZ.on)$('now').children[2].disabled=false;
-  if(MOB.matches)$('panel').scrollTop=0}
+  const k=QZ.on?`q${QZ.type}${QZ.i}${QZ.answered}`:JSON.stringify(S.sel)+(CI.on?CI.step:SY.on?SY.step:'');
+  if(k!==infoKey){infoKey=k;SCR.info=0;if(MOB.matches&&document.body.dataset.tab==='info')$('panel').scrollTop=0}}
 $('mtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(document.body.dataset.tab===b.dataset.tab?'':b.dataset.tab)});
 $('now').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.w;if(w==='text')setTab(document.body.dataset.tab==='info'?'':'info');else if(QZ.on){if(QZ.answered){QZ.i++;showQuestion()}}else stepBy(w==='next'?1:-1)});
 $('gripx').addEventListener('click',()=>setTab(''));
@@ -500,13 +541,15 @@ setTab('vista');
 const chip=k=>`<button class="chip" data-r="${k}"><i style="background:${R[k].c}"></i>${R[k].n}</button>`;
 const PARTS={};
 function renderInfo(){renderBody();updNow();
-  const sub=!QZ.on&&S.sel.t!=='none'&&$('info').querySelector('.sub');if(sub)sub.insertAdjacentHTML('afterend','<button type="button" class="lnk share" data-link>Compartilhar link</button>')}
+  const sub=!QZ.on&&S.sel.t!=='none'&&$('info').querySelector('.sub');if(sub)sub.insertAdjacentHTML('afterend',`<p class="acts"><button type="button" class="lnk" data-link>Compartilhar link</button>${canClear()?'<button type="button" class="lnk" data-desel>Remover seleção</button>':''}</p>`)}
 function renderBody(){
   const el=$('info');
   if(QZ.on){renderQuiz(el);return}
   if(SY.on){renderSyn(el);return}
   if(CI.on){renderCirc(el);return}
-  if(S.sel.t==='none'){el.style.setProperty('--rc','#e8475b');el.innerHTML='<h2>Atlas cerebral 3D</h2><p class="sub">Clique numa região do modelo, ou escolha uma região, rede ou via animada acima.</p>';return}
+  if(S.sel.t==='none'){el.style.setProperty('--rc','#e8475b');el.innerHTML=`<h2>Explore o cérebro</h2><p class="sub">Clique numa região do modelo, ou escolha uma região, rede ou via animada na lista. Clicar de novo na mesma região remove a seleção.</p>
+    ${offCustom()?'<div class="stepnav"><button data-vis="all">Mostrar todas as estruturas</button></div>':''}
+    <div class="qmenu"><button data-go="tour"><b>Tour pelo cérebro</b><span>Dez passos em linguagem simples, para pacientes e familiares.</span></button><button data-c="rew"><b>Via da recompensa</b><span>O caminho da dopamina, animado passo a passo.</span></button><button data-s="isrs"><b>Um antidepressivo na sinapse</b><span>O que o ISRS faz no primeiro dia e depois de semanas.</span></button></div>`;return}
   if(S.sel.t==='n'){const n=NET[S.sel.id];el.style.setProperty('--rc','#e8475b');
     el.innerHTML=`<p class="grp">Rede funcional · ${n.m.length} regiões destacadas</p><h2>${n.n}</h2>
     ${Object.entries(CIRC).filter(([,c])=>c.net===S.sel.id).map(([k])=>`<button class="cstart" data-c="${k}">▶ Ver o circuito animado, passo a passo</button>`).join('')}
@@ -534,21 +577,23 @@ let glowTex=null;
 function glowTexture(){if(glowTex)return glowTex;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
   const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(0.3,'rgba(255,255,255,0.7)');r.addColorStop(1,'rgba(255,255,255,0)');
   g.fillStyle=r;g.fillRect(0,0,64,64);return glowTex=new THREE.CanvasTexture(c)}
-const ras=(x,y,z)=>new THREE.Vector3((x-C[0])*SC,(z-C[2])*SC,(y-C[1])*SC);
-const offs=(v,d)=>{if(d){v.x+=d[0]*MM;v.y+=d[2]*MM;v.z+=d[1]*MM}return v};
-function worldCenter(m,half){m.updateMatrixWorld();const p=m.geometry.attributes.position,v=new THREE.Vector3();let n=0;
-  for(let i=0;i<p.count;i++){if(half&&p.getX(i)<=0)continue;v.x+=p.getX(i);v.y+=p.getY(i);v.z+=p.getZ(i);n++}
+const ras=(x,y,z)=>new THREE.Vector3((C[0]-x)*SC,(z-C[2])*SC,(y-C[1])*SC);
+/* sd = lado: 1 direito (o descrito em CIRC), -1 esquerdo (espelhado, com as malhas e regiões do próprio lado) */
+const offs=(v,d,sd)=>{if(d){v.x-=d[0]*sd*MM;v.y+=d[2]*MM;v.z+=d[1]*MM}return v};
+function worldCenter(m,half,sd){m.updateMatrixWorld();const p=m.geometry.attributes.position,v=new THREE.Vector3();let n=0;
+  for(let i=0;i<p.count;i++){if(half&&p.getX(i)*sd>=0)continue;v.x+=p.getX(i);v.y+=p.getY(i);v.z+=p.getZ(i);n++}
   return m.localToWorld(v.divideScalar(n||1))}
-function regionCenter(ids){hR.updateMatrixWorld();const p=hR.geometry.attributes.position,reg=hR.userData.reg,v=new THREE.Vector3();let n=0;
+function regionCenter(ids,sd){const h=sd>0?hR:hL;h.updateMatrixWorld();const p=h.geometry.attributes.position,reg=h.userData.reg,v=new THREE.Vector3();let n=0;
   for(let i=0;i<reg.length;i++)if(ids.includes(reg[i])){v.x+=p.getX(i);v.y+=p.getY(i);v.z+=p.getZ(i);n++}
-  return hR.localToWorld(v.divideScalar(n||1))}
-function nodePos(n){const v=n.mesh?worldCenter(deepBy[n.mesh],n.half):n.reg?regionCenter(n.reg):ras(...n.mm);return offs(v,n.d)}
-function pointPos(p){
-  if(typeof p==='string')return CI.pts[p].clone();
-  if(p.mm)return offs(ras(...p.mm),p.d);
-  const [a,b,t]=p.at,v=CI.pts[a].clone().lerp(CI.pts[b],t);
-  if(p.xAt){const [a2,b2,t2]=p.xAt;v.x=lerp(CI.pts[a2].x,CI.pts[b2].x,t2)}
-  return offs(v,p.d)}
+  return h.localToWorld(v.divideScalar(n||1))}
+const lhOf=k=>k.replace(/_rh$/,'_lh'),mmOf=(m,sd)=>ras(m[0]*sd,m[1],m[2]);
+function nodePos(n,sd){const v=n.mesh?worldCenter(deepBy[sd>0?n.mesh:lhOf(n.mesh)],n.half,sd):n.reg?regionCenter(n.reg,sd):mmOf(n.mm,sd);return offs(v,n.d,sd)}
+function pointPos(p,P,sd){
+  if(typeof p==='string')return P[p].clone();
+  if(p.mm)return offs(mmOf(p.mm,sd),p.d,sd);
+  const [a,b,t]=p.at,v=P[a].clone().lerp(P[b],t);
+  if(p.xAt){const [a2,b2,t2]=p.xAt;v.x=lerp(P[a2].x,P[b2].x,t2)}
+  return offs(v,p.d,sd)}
 function makePath(pts,col,np){
   const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal'),SEG=96,RAD=8;
   const geo=new THREE.TubeGeometry(curve,SEG,0.0075,RAD,false);
@@ -557,11 +602,13 @@ function makePath(pts,col,np){
     s.scale.setScalar(i===np?0.11:0.075);s.renderOrder=9001;s.visible=false;scene.add(s);sp.push(s)}
   return {np,curve,tube,sp,len:curve.getLength(),full:geo.index.count,per:RAD*6}}
 function buildCirc(c){
-  CI.pts={};for(const [k,n] of Object.entries(c.nodes))CI.pts[k]=nodePos(n);
   CI.paths={};const all=[];
-  for(const [k,sp] of Object.entries(c.paths)){const pts=sp.pts.map(pointPos);all.push(...pts);CI.paths[k]=makePath(pts,new THREE.Color(sp.c||c.c),c.np||PULSES)}
-  for(const [k,n] of Object.entries(c.nodes))if(n.mark){const m=new THREE.Mesh(new THREE.SphereGeometry(0.016,16,12),new THREE.MeshBasicMaterial({color:c.c,depthTest:false,depthWrite:false,transparent:true}));
-    m.renderOrder=9002;m.position.copy(CI.pts[k]);scene.add(m);CI.marks.push(m)}
+  for(const sd of [1,-1]){const P={};for(const [k,n] of Object.entries(c.nodes))P[k]=nodePos(n,sd);if(sd>0)CI.pts=P;
+    for(const [k,sp] of Object.entries(c.paths)){const pts=sp.pts.map(p=>pointPos(p,P,sd));if(sd>0)all.push(...pts);
+      else if(pts.every(p=>Math.abs(p.x)<0.02))continue;   /* via na linha média: uma só */
+      CI.paths[sd>0?k:k+'~']=Object.assign(makePath(pts,new THREE.Color(sp.c||c.c),c.np||PULSES),{k,left:sd<0})}
+    for(const [k,n] of Object.entries(c.nodes))if(n.mark){const m=new THREE.Mesh(new THREE.SphereGeometry(0.016,16,12),new THREE.MeshBasicMaterial({color:c.c,depthTest:false,depthWrite:false,transparent:true}));
+      m.renderOrder=9002;m.position.copy(P[k]);m.userData.left=sd<0;scene.add(m);CI.marks.push(m)}}
   const box=new THREE.Box3().setFromPoints(all);CI.center=box.getCenter(new THREE.Vector3());
   CI.dist=Math.min(c.tr?5.8:5,Math.max(2.4,box.getSize(new THREE.Vector3()).length()/2*4.2));
 }
@@ -573,14 +620,14 @@ function clearCirc(){
 /* getPointAt do r128 pode mapear u≈1 para t>1 por arredondamento e ler um ponto inexistente */
 const curveAt=(c,u)=>c.getPointAt(Math.min(0.999,Math.max(0,u)));
 const stepOf=()=>CIRC[CI.id].steps[CI.step];
-function circLit(){const st=stepOf(),s=new Set(st.lit);if(st.anim&&CI.arr)for(const k of st.hit||[])s.add(k);return s}
+function circLit(){const st=stepOf(),s=new Set(st.lit);if(st.anim&&CI.arr)for(const k of st.hit||[])s.add(k);for(const k of [...s])s.add(lhOf(k));return s}
 function circRegions(){const st=stepOf();return new Set([...st.reg,...(st.anim&&CI.arr?st.hreg||[]:[])])}
 function setTronco(transp){const tr=deepBy.tronco;if(!tr)return;tr.material.transparent=transp;tr.material.opacity=transp?0.22:1;tr.material.depthWrite=!transp;tr.material.needsUpdate=true}
 function startCirc(id,step){
   const c=CIRC[id];if(!c)return;if(QZ.on)stopQuiz(true);if(SY.on)stopSyn();
   needGroups([...new Set(['cortex','tronco',...c.steps.flatMap(s=>[...s.lit,...(s.hit||[])]),...Object.values(c.nodes).map(n=>n.mesh)].filter(Boolean).map(k=>VGOF[baseOf(k)]||(k==='cortex'?k:null)).filter(Boolean))]);
   if(CI.on)clearCirc();else CI.saved={sep:S.sep};
-  CI.on=true;CI.id=id;CI.col.set(c.c);S.sel={t:'c',id};lastHit=null;
+  CI.on=true;CI.id=id;CI.col.set(c.c);S.sel={t:'c',id};lastHit=null;syncV();
   setSep(0);
   for(const k of HIDDEN)if(deepBy[k]){deepBy[k].visible=c.show.includes(k);deepBy[k].renderOrder=3}
   if(S.cut.a!=='none')setCut('none');
@@ -602,23 +649,26 @@ function stopCirc(){
   if(CI.saved)setSep(CI.saved.sep);
   fly('med');
 }
+/* mostra ou esconde o lado esquerdo do circuito; os dois juntos pedem uma vista em que não se sobreponham */
+function circSides(both){if(both){fly([0,2.7,-1.1],new THREE.Vector3(0,CI.center.y,CI.center.z),Math.max(3.5,CI.dist*1.25),false);$('hint').textContent=HINT.bi}else fly('circ',CI.center,CI.dist);renderInfo()}
 function goStep(i){
   const c=CIRC[CI.id];CI.step=Math.max(0,Math.min(c.steps.length-1,i));CI.t0=performance.now();
   const st=stepOf(),an=st.anim||[];
   CI.travel=an.length?Math.min(2.6,Math.max(1.2,Math.max(...an.map(k=>CI.paths[k].len))/0.45)):0;
   CI.arr=(!an.length||reduce)?1:0;
-  for(const [k,p] of Object.entries(CI.paths)){const on=st.paths.includes(k);p.tube.visible=on;
-    p.tube.geometry.setDrawRange(0,(on&&(!an.includes(k)||reduce))?p.full:0);for(const s of p.sp)s.visible=false}
+  for(const p of Object.values(CI.paths)){const on=st.paths.includes(p.k);p.tube.visible=on&&!(p.left&&S.hideL);
+    p.tube.geometry.setDrawRange(0,(on&&(!an.includes(p.k)||reduce))?p.full:0);for(const s of p.sp)s.visible=false}
   selSet=circRegions();renderInfo();paint();save();
 }
 function circTick(now){
   if(!CI.on)return;const c=CIRC[CI.id],st=stepOf(),an=st.anim||[],t=(now-CI.t0)/1000;
   if(an.length&&!reduce){const pr=Math.min(1,t/CI.travel);
-    for(const k of an){const p=CI.paths[k];p.tube.geometry.setDrawRange(0,Math.ceil(pr*p.full/p.per)*p.per);
-      const head=p.sp[p.np];head.visible=pr<1;if(pr<1)head.position.copy(curveAt(p.curve,pr))}
+    for(const p of Object.values(CI.paths)){if(!an.includes(p.k))continue;p.tube.geometry.setDrawRange(0,Math.ceil(pr*p.full/p.per)*p.per);
+      const head=p.sp[p.np];head.visible=pr<1&&!(p.left&&S.hideL);if(pr<1)head.position.copy(curveAt(p.curve,pr))}
     if(pr>=1&&!CI.arr){CI.arr=now;selSet=circRegions();paint()}}
   /* pulsos contínuos nas vias já desenhadas */
-  for(const [k,p] of Object.entries(CI.paths)){const ready=st.paths.includes(k)&&(!an.includes(k)||CI.arr);
+  for(const m of CI.marks)m.visible=!(m.userData.left&&S.hideL);
+  for(const p of Object.values(CI.paths)){const on=st.paths.includes(p.k)&&!(p.left&&S.hideL),ready=on&&(!an.includes(p.k)||CI.arr);p.tube.visible=on;
     for(let i=0;i<p.np;i++){const s=p.sp[i];s.visible=ready&&!reduce;if(!s.visible)continue;
       const ph=((t*0.42*Math.min(1,1.1/p.len))+i/p.np)%1;s.position.copy(curveAt(p.curve,ph));s.material.opacity=Math.sin(Math.PI*ph)}}
   /* núcleo de origem pulsa; alvos dão um clarão ao receber o brilho */
@@ -631,7 +681,7 @@ function renderCirc(el){
   el.innerHTML=`<p class="grp"><i style="background:${c.c}"></i>${c.n} · etapa ${CI.step+1} de ${n}</p><h2>${st.t}</h2><p class="sub">${st.s}</p>
   ${Object.entries(SYN).filter(([,y])=>y.circ===CI.id).map(([k,y])=>`<button class="cstart" data-s="${k}">▶ Ampliar a sinapse: ${y.short}</button>`).join('')}
   ${c.legend?`<p class="cnote">${c.legend}</p>`:''}
-  <div class="stepnav"><button data-ca="prev" ${CI.step?'':'disabled'}>← Anterior</button>${st.anim&&!reduce?'<button data-ca="again">↻ Repetir</button>':''}<button data-ca="next" ${CI.step<n-1?'':'disabled'}>Próxima →</button></div>
+  <div class="stepnav"><button data-ca="prev" ${CI.step?'':'disabled'}>← Anterior</button>${st.anim&&!reduce?'<button data-ca="again">↻ Repetir</button>':''}<button data-ca="bi" aria-pressed="${!S.hideL}">Dois lados</button><button data-ca="next" ${CI.step<n-1?'':'disabled'}>Próxima →</button></div>
   <div class="simple"><b>Em linguagem simples</b><p>${st.p}</p></div>
   <h3>O que acontece</h3><p>${st.f}</p>
   ${st.x?`<h3>Relevância clínica</h3><div class="clin"><p>${st.x}</p></div>`:''}
@@ -644,27 +694,32 @@ function stepBy(d){if(AULA.on)goSlide(AULA.i+d);else if(SY.on)goSyn(SY.step+d);e
 const dlgOpen=()=>document.querySelector('dialog[open]');
 addEventListener('keydown',e=>{const pg=e.key==='PageDown'||e.key==='PageUp';
   if(dlgOpen()||(e.target.closest&&e.target.closest('select,input,textarea')&&!(pg&&AULA.on)))return;
+  if(e.key==='Escape'&&canClear()&&!document.fullscreenElement){selNone();return}
   const d=e.key==='ArrowRight'||e.key==='PageDown'?1:e.key==='ArrowLeft'||e.key==='PageUp'?-1:0;if(d&&stepBy(d))e.preventDefault()});
 
-/* ===== Controle de videogame (Gamepad API, mapeamento padrão: DualSense, DualShock 4, Xbox) ===== */
+/* ===== Controle de videogame (Gamepad API, mapeamento padrão) =====
+   Os índices do mapeamento padrão valem pela posição do botão, não pela letra: 0 baixo, 1 direita, 2 esquerda, 3 cima.
+   Por isso A/B e X/Y do Switch ficam trocados em relação ao Xbox; padKind() só escolhe os nomes mostrados. */
+const padKind=id=>/057e|nintendo|switch|joy-?con|^pro controller/i.test(id)?'nin':/045e|xbox|xinput/i.test(id)?'xbox':/054c|dualsense|dualshock|playstation|wireless controller/i.test(id)?'ps':'';
+const PADN={ps:['PlayStation','Options'],xbox:['Xbox','Menu'],nin:['Nintendo Switch','+'],'':['Controle','Start']};
 const PAD={id:null,prev:[],t:0},padV=new THREE.Vector3(),padU=new THREE.Vector3(),padS=new THREE.Spherical();
 const padAx=v=>{const a=Math.abs(v||0);return a<0.14?0:Math.sign(v)*((a-0.14)/0.86)**1.8};
 function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>{el.style.opacity=0},3500)}
 function stopSpin(){if(ctl.autoRotate){ctl.autoRotate=false;$('spin').setAttribute('aria-pressed','false')}}
 const PADB={
   0(){if(!SY.on)setOp(S.op>0.6?0.3:1,true)},                                     /* X: córtex transparente */
-  1(){if(SY.on)synCam();else{if(!CI.on){setCut('none');if(S.off.size)setOff([]);setOp(1);S.autoOp=false;fly('lat')}else fly('circ',CI.center,CI.dist)}},  /* círculo: cena inicial */
+  1(){if(SY.on){SY.foc=null;synLabs();renderInfo();synCam()}else{if(!CI.on){setCut('none');resetOff();setOp(1);S.autoOp=false;fly('lat')}else fly('circ',CI.center,CI.dist)}},  /* círculo: cena inicial */
   2(){if(SY.on)return;const o=['none','sag','cor','ax'],a=o[(o.indexOf(S.cut.a)+1)%4];setCut(a);if(a!=='none')fly(CUTV[a])},                   /* quadrado: próximo corte */
-  3(){if(SY.on||CI.on||QZ.on)return;if(S.off.size)showAll();else if(S.sel.t==='r')isolate(groupsOf(S.sel.id))},                               /* triângulo: isolar */
+  3(){if(SY.on||CI.on||QZ.on)return;if(offCustom())showAll();else if(S.sel.t==='r')isolate(groupsOf(S.sel.id))},                               /* triângulo: isolar */
   4(){stepBy(-1)},5(){stepBy(1)},
-  9(){$('pad').showModal()},
+  8(){goHome()},9(){$('pad').showModal()},
   12(){if(!SY.on)fly('sup')},13(){if(!SY.on)fly('inf')},14(){if(!SY.on)fly('lat')},15(){if(!SY.on)fly('med')}};
 function padTick(now){
   const dt=Math.min(0.05,(now-PAD.t)/1000);PAD.t=now;
   if(!navigator.getGamepads)return;const all=[...navigator.getGamepads()].filter(g=>g&&g.connected),g=all.find(g=>g.mapping==='standard');
-  if(!g){PAD.id=null;return}
+  if(!g){PAD.id=null;if(all.length&&PAD.bad!==all[0].id){PAD.bad=all[0].id;toast('Este navegador não reconhece os botões deste controle. Tente no Chrome ou no Edge.')}return}
   const bt=g.buttons.map(b=>b.pressed);
-  if(PAD.id!==g.id){PAD.id=g.id;PAD.prev=bt;$('padbtn').hidden=false;toast('Controle conectado. Options mostra os comandos.');return}
+  if(PAD.id!==g.id){PAD.id=g.id;PAD.prev=bt;$('padbtn').hidden=false;const k=padKind(g.id);$('padtab').dataset.k=k;toast(`${PADN[k][0]} conectado. ${PADN[k][1]} mostra os comandos.`);return}
   const hit=i=>bt[i]&&!PAD.prev[i],dlg=dlgOpen();
   if(dlg){if(hit(1)||hit(9))dlg.close();PAD.prev=bt;return}
   for(const i in PADB)if(hit(+i))PADB[i]();
@@ -688,12 +743,12 @@ function updateClip(){const cut=S.cut.a!=='none';
   for(const h of [hR,hL])if(h){const m=h.userData.pre.material;m.clippingPlanes=cut?[CUT]:[];m.side=cut?THREE.DoubleSide:THREE.FrontSide;m.needsUpdate=true}
   for(const m of deep){const pl=[...(m.parent===scene&&S.hideL?MID:[]),...(cut?[CUT]:[])];m.material.clippingPlanes=pl;m.material.side=pl.length?THREE.DoubleSide:THREE.FrontSide;m.material.needsUpdate=true}
   updateCaps()}
-/* mantém o que fica atrás do plano: sagital x < c (vista lateral direita), coronal posterior (vista frontal), axial inferior (vista superior) */
+/* mantém o que fica atrás do plano: sagital x < c, o lado direito (visto da esquerda), coronal posterior (vista frontal), axial inferior (vista superior) */
 function setCut(a,p){const same=a!=='none'&&S.cut.a===a;S.cut={a,p:p==null?S.cut.p:p};
   if(a!=='none'&&BB){const ax=a==='sag'?'x':a==='cor'?'z':'y',n=new THREE.Vector3();n[ax]=-1;CUT.normal.copy(n);CUT.constant=lerp(BB.min[ax],BB.max[ax],S.cut.p)}
   for(const b of $('cuts').querySelectorAll('[data-a]'))b.setAttribute('aria-pressed',String(b.dataset.a===a));
   $('cutp').disabled=a==='none';$('cutp').value=Math.round(S.cut.p*100);
-  if(same)placeCaps();else updateClip();save()}
+  if(same)placeCaps();else{updateClip();showHint();syncV()}save()}
 /* ===== Tampas de corte (stencil) =====
    Cada malha é uma superfície fechada, oca por dentro. Para cada plano ativo (corte e/ou linha média):
    faces de trás somam +1 e da frente −1 no stencil (sem teste de profundidade, recortadas pelos planos);
@@ -746,77 +801,158 @@ $('cutp').addEventListener('input',e=>setCut(S.cut.a,e.target.value/100));
    aleatório na fenda, liberadas a cada impulso, ligadas por instantes aos receptores e recolhidas pelos SERT livres.
    Etapa: T = segundos entre impulsos (0 = nenhum); blk = quantos dos 10 SERT estão ocupados pelo ISRS; lab = rótulos. */
 $('syns').innerHTML=Object.entries(SYN).map(([k,y])=>`<button data-s="${k}" aria-pressed="false"><i style="background:${y.c}"></i>${y.short} na sinapse</button>`).join('');
-const SY={on:false,id:null,step:0,scene:null,P:[],lvl:0,fire:0,last:0,next:0,blk:0,labs:{}},SYMAX=320,GAP=0.26;
-const SYLAB={pre:['Terminal do neurônio da rafe',[0,1.62,0],'#d86bff'],ves:['Vesícula com serotonina',[-0.62,0.86,0.3],'#f0c4ff'],sert:['SERT (transportador)',[1.18,0.36,0],'#4ee08a'],
-  rec:['Receptor pós-sináptico',[0.62,-0.5,0.62],'#6fb8ff'],auto:['Autorreceptor 5-HT1B',[-1.2,0.36,0],'#ffe27a'],pos:['Neurônio seguinte',[0,-1.4,0],'#8fa3c8'],isrs:['ISRS no SERT',[1.12,0.06,0.2],'#ff9d3c']};
-function buildSyn(){
+const SY={on:false,id:null,step:0,scene:null,P:[],I:[],lvl:0,last:0,next:0,labs:{},foc:null,vm:0,ex:0,inh:0,spk:-9},SYMAX=320,IOMAX=220,GAP=0.26,TR=0.7;
+const YPRE=GAP+0.03,YPOS=-GAP-0.03;   /* centro das duas membranas */
+/* rótulo: [nome, posição, cor, ponto apontado pela linha] */
+const SYLAB={pre:['Terminal do neurônio da rafe',[0,1.42,0],'#d86bff'],ves:['Vesícula com serotonina',[1.3,1.1,0.3],'#f0c4ff',[0.55,0.72,0.35]],
+  sert:['SERT (transportador)',[1.3,0.62,0],'#4ee08a',[0.27,YPRE+0.02,0.82]],auto:['Autorreceptor 5-HT1B',[-1.35,0.55,0.3],'#ffe27a',[-0.33,YPRE+0.05,0.45]],
+  r1a:['5-HT1A (inibe)',[-1.25,-0.62,0.6],'#7f9bff',[-0.5,YPOS,0.68]],r3:['5-HT3 (canal, excita)',[0.05,-0.98,0.6],'#35d0e0',[0.1,YPOS-0.1,0.5]],r2a:['5-HT2A (excita)',[1.3,-0.62,0.5],'#ff8492',[0.62,YPOS,0.55]],
+  pos:['Neurônio seguinte',[0,-1.5,0],'#8fa3c8'],isrs:['ISRS dentro do SERT',[1.3,0.02,0.3],'#ff9d3c',[0.27,YPRE-0.05,0.82]]};
+/* ----- modelos das proteínas -----
+   Esquemáticos, mas com a arquitetura real: SERT = 12 hélices em duas metades que abrem ora para fora, ora para dentro;
+   5-HT1A/1B/2A = 7 hélices + proteína G (αβγ); 5-HT3 = 5 subunidades em volta de um poro.
+   Eixo y local = eixo da membrana. SERT: fenda para −y. Receptores: fenda para +y (o autorreceptor é virado). */
+function mergeGeo(l){const P=[],N=[],X=[];let o=0;const v=new THREE.Vector3(),nm=new THREE.Matrix3();
+  for(const [g,m] of l){nm.getNormalMatrix(m);const p=g.attributes.position,n=g.attributes.normal;
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);P.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();N.push(v.x,v.y,v.z)}
+    for(let i=0;i<g.index.count;i++)X.push(g.index.getX(i)+o);o+=p.count}
+  const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.Float32BufferAttribute(P,3));r.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));r.setIndex(X);return r}
+function rodGeo(r,h){const p=[];for(let i=0;i<=5;i++){const a=-Math.PI/2+i/5*Math.PI/2;p.push(new THREE.Vector2(Math.max(1e-4,Math.cos(a)*r),-h/2+r+Math.sin(a)*r))}
+  for(let i=0;i<=5;i++){const a=i/5*Math.PI/2;p.push(new THREE.Vector2(Math.max(1e-4,Math.cos(a)*r),h/2-r+Math.sin(a)*r))}return new THREE.LatheGeometry(p,12)}
+const mat4=(x,y,z,rx,ry,rz,s)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),Array.isArray(s)?new THREE.Vector3(...s):new THREE.Vector3(1,1,1).multiplyScalar(s||1));
+const smat=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.45,metalness:0,...o});
+const SG={};   /* geometrias compartilhadas, criadas uma vez */
+function synGeos(){if(SG.half)return;const rod=rodGeo(0.027,0.36),thin=rodGeo(0.024,0.33),L=[];
+  /* metade do SERT: 4 hélices por fora e 2 forrando o canal; sobra uma janela entre as metades por onde se vê a molécula */
+  [-52,-18,18,52].forEach((g,i)=>{const a=g*Math.PI/180;L.push([rod,mat4(Math.cos(a)*0.122,(i%2-0.5)*0.02,Math.sin(a)*0.122,(i%2-0.5)*0.22,0,(i%3-1)*0.08)])});
+  [-36,36].forEach((g,i)=>{const a=g*Math.PI/180;L.push([thin,mat4(Math.cos(a)*0.077,0,Math.sin(a)*0.077,(i-0.5)*0.24)])});SG.half=mergeGeo(L);
+  /* receptor acoplado à proteína G: hélices 1–5 e 7 fixas, a 6 em malha própria (é a que se afasta na ativação), alças ligando as vizinhas */
+  const h7=[],loop=new THREE.TorusGeometry(0.036,0.008,6,8,Math.PI),R7=0.082,an=i=>i/7*Math.PI*2+0.5,pt=i=>[Math.cos(an(i))*R7,Math.sin(an(i))*R7];SG.tm6=pt(5);
+  for(let i=0;i<7;i++){const [x,z]=pt(i),m=mat4(i===5?0:x,0,i===5?0:z,(i%2-0.5)*0.2,0,(i%3-1)*0.09);if(i===5)SG.six=mergeGeo([[rod,m]]);else h7.push([rod,m]);
+    if(i<6){const [x2,z2]=pt(i+1),up=i%2;h7.push([loop,mat4((x+x2)/2,up?0.155:-0.155,(z+z2)/2,up?0:Math.PI,(up?1:-1)*-Math.atan2(z2-z,x2-x),0)])}}
+  SG.h7=mergeGeo(h7);
+  const ball=new THREE.SphereGeometry(1,18,14);SG.ball=ball;SG.bg=mergeGeo([[ball,mat4(-0.05,0,0,0,0,0,[0.055,0.05,0.05])],[ball,mat4(-0.1,0.015,0.03,0,0,0,[0.03,0.045,0.03])]]);
+  /* subunidade do 5-HT3: domínio extracelular grande + hélices na membrana */
+  SG.sub=mergeGeo([[ball,mat4(0.092,0.155,0,0,0,-0.12,[0.045,0.085,0.05])],[thin,mat4(0.066,-0.01,0,0,0,0.05)],[thin,mat4(0.112,-0.01,0.028,0.1)],[thin,mat4(0.112,-0.01,-0.028,-0.1)]]);
+  /* fármaco: dois anéis ligados */
+  const hex=new THREE.CylinderGeometry(0.034,0.034,0.016,6),bar=new THREE.CylinderGeometry(0.009,0.009,0.05,8);SG.drug=mergeGeo([[hex,mat4(-0.032,0,0,Math.PI/2,0.5)],[hex,mat4(0.032,-0.012,0,Math.PI/2,-0.3)],[bar,mat4(0,-0.006,0,0,0,Math.PI/2)],[bar,mat4(0.045,0.035,0,0,0,-0.5)]]);
+  SG.tube=new THREE.CylinderGeometry(0.052,0.052,0.34,20,1,true)}
+const MK={
+  sert(){const g=new THREE.Group(),m=smat('#4ee08a',{emissive:'#0f5a30',emissiveIntensity:0.7}),A=new THREE.Mesh(SG.half,m),B=new THREE.Mesh(SG.half,m),b=new THREE.Group();B.rotation.y=Math.PI;b.add(B);g.add(A,b);
+    const t=new THREE.Mesh(SG.tube,smat('#c9ffe0',{transparent:true,opacity:0.16,depthWrite:false,side:THREE.DoubleSide}));t.renderOrder=4;g.add(t);
+    const d=new THREE.Mesh(SG.drug,smat('#ff7a14',{emissive:'#ff5a00',emissiveIntensity:0.25}));d.position.y=-0.055;d.scale.setScalar(1.35);d.visible=false;g.add(d);
+    /* th > 0 abre para a fenda; th < 0 abre para o interior do terminal */
+    return {g,d,pose(th){A.rotation.z=th;b.rotation.z=-th}}},
+  gpcr(c){const g=new THREE.Group(),m=smat(c,{emissive:c,emissiveIntensity:0.12}),six=new THREE.Mesh(SG.six,m),al=new THREE.Mesh(SG.ball,smat('#f4efe6',{emissive:c,emissiveIntensity:0})),bg=new THREE.Mesh(SG.bg,smat('#b9b2a6'));
+    g.add(new THREE.Mesh(SG.h7,m),six,al,bg);al.scale.set(0.06,0.05,0.055);
+    return {g,pose(k){const [x,z]=SG.tm6;six.position.set(x*(1+0.55*k),0,z*(1+0.55*k));six.rotation.z=-k*0.12;m.emissiveIntensity=0.12+0.3*k;
+      al.position.set(0.035+0.17*k,-0.225,0);al.material.emissiveIntensity=k;bg.position.set(-0.01-0.05*k,-0.235,0)}}},
+  r3(){const g=new THREE.Group(),m=smat('#22b3c6',{emissive:'#22b3c6',emissiveIntensity:0.05}),S5=[];for(let i=0;i<5;i++){const h=new THREE.Group(),o=new THREE.Mesh(SG.sub,m);h.rotation.y=i/5*Math.PI*2+0.3;h.add(o);g.add(h);S5.push(o)}
+    return {g,pose(k){for(const o of S5){o.position.x=0.03*k;o.rotation.y=0.22*k}m.emissiveIntensity=0.05+0.3*k}}},
+  ves(){const g=new THREE.Group(),v=new THREE.Mesh(SG.vg||(SG.vg=new THREE.SphereGeometry(0.115,20,14)),smat('#e9b8ff',{transparent:true,opacity:0.38,depthWrite:false})),dg=SG.dg||(SG.dg=new THREE.SphereGeometry(0.026,8,6)),dm=smat('#e58bff',{emissive:'#8a2fb0'});v.renderOrder=5;g.add(v);
+    for(let i=0;i<6;i++){const d=new THREE.Mesh(dg,dm);d.position.setFromSphericalCoords(0.055,Math.acos(1-2*(i+0.5)/6),i*2.4);g.add(d)}return {g,pose(){}}}};
+const RCOL={r1a:'#5f7ff0',r2a:'#ee6577',auto:'#f0c94a'},mkRec=k=>k==='r3'?MK.r3():MK.gpcr(RCOL[k]);
+function buildSyn(){synGeos();
   const sc=SY.scene=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x40464f,0.75));
-  const k=new THREE.DirectionalLight(0xffffff,0.75);k.position.set(2,3,4);sc.add(k);
-  const std=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.5,metalness:0,...o});
-  const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);sc.add(o);return o};
+  const k=new THREE.DirectionalLight(0xffffff,0.75);k.position.set(2,3,4);sc.add(k);SY.pk=[];
+  const put=(o,key,x,y,z)=>{o.g.position.set(x,y,z);o.g.userData.k=key;sc.add(o.g);SY.pk.push(o.g);return o};
   const lathe=(pts,c,op)=>{const cv=new THREE.SplineCurve(pts.map(p=>new THREE.Vector2(...p))),g=new THREE.LatheGeometry(cv.getPoints(60),64);
     /* face de trás e da frente em malhas separadas, para a transparência sair na ordem certa */
-    for(const side of [THREE.BackSide,THREE.FrontSide]){const o=add(g,std(c,{transparent:true,opacity:op,side,depthWrite:false}),0,0,0);o.renderOrder=side===THREE.BackSide?0:10}};
+    return [THREE.BackSide,THREE.FrontSide].map(side=>{const o=new THREE.Mesh(g,smat(c,{transparent:true,opacity:op,side,depthWrite:false}));o.renderOrder=side===THREE.BackSide?0:10;sc.add(o);return o.material})};
   lathe([[0,GAP],[0.5,GAP],[0.92,GAP+0.03],[1.08,GAP+0.22],[0.98,GAP+0.55],[0.62,GAP+0.92],[0.26,GAP+1.2],[0.17,GAP+1.6],[0.16,GAP+2.6]],'#b060d8',0.24);
-  lathe([[0,-GAP],[0.55,-GAP],[1.0,-GAP-0.04],[1.12,-GAP-0.22],[0.95,-GAP-0.5],[0.5,-GAP-0.78],[0.3,-GAP-1.1],[0.34,-GAP-2.4]],'#6f86b8',0.42);
-  SY.ves=[];const vg=new THREE.SphereGeometry(0.115,20,14),dg=new THREE.SphereGeometry(0.026,8,6),dm=std('#e58bff',{emissive:'#8a2fb0'});
-  for(const [x,y,z] of [[-0.45,0.4,0.1],[0.1,0.4,0.42],[0.42,0.4,-0.2],[-0.12,0.4,-0.4],[-0.62,0.72,0.3],[0.55,0.7,0.35],[0,0.72,0.05],[-0.38,0.74,-0.35],[0.35,0.78,-0.4],[-0.25,1,0.2],[0.28,1.02,0.02]]){
-    const v=add(vg,std('#e9b8ff',{transparent:true,opacity:0.38,depthWrite:false}),x,y,z);v.renderOrder=5;
-    for(let i=0;i<6;i++){const d=new THREE.Mesh(dg,dm);d.position.setFromSphericalCoords(0.055,Math.acos(1-2*(i+0.5)/6),i*2.4);v.add(d)}
-    SY.ves.push({o:v,y,t:-9})}
-  SY.sert=[];for(let i=0;i<10;i++){const a=i/10*Math.PI*2,x=Math.cos(a)*0.86,z=Math.sin(a)*0.86;
-    add(new THREE.CylinderGeometry(0.075,0.055,0.2,16),std('#4ee08a',{emissive:'#0f5a30'}),x,GAP+0.02,z);
-    const b=add(new THREE.SphereGeometry(0.07,16,12),std('#ff9d3c',{emissive:'#7a3600'}),x,GAP-0.1,z);b.visible=false;SY.sert.push({x,z,b,cd:0})}
-  SY.rec=[];for(const [x,z] of [[0,0],[0.45,0.1],[-0.42,0.2],[0.1,0.5],[-0.12,-0.46],[0.62,0.55],[-0.7,-0.3],[0.55,-0.45],[-0.5,0.68]]){
-    const o=add(new THREE.CylinderGeometry(0.085,0.05,0.2,16),std('#6fb8ff',{emissive:'#9fd4ff',emissiveIntensity:0}),x,-GAP-0.01,z);SY.rec.push({x,z,o,g:0,busy:0})}
-  for(const [x,z] of [[-0.62,0.05],[0.24,-0.62]])add(new THREE.CylinderGeometry(0.06,0.075,0.16,6),std('#ffe27a',{emissive:'#5a4600'}),x,GAP+0.01,z);
-  SY.im=new THREE.InstancedMesh(new THREE.SphereGeometry(0.03,10,8),std('#e58bff',{emissive:'#a03cc8'}),SYMAX);SY.im.frustumCulled=false;SY.im.count=0;sc.add(SY.im);
-  SY.imp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),color:'#ffd9ff',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));SY.imp.scale.setScalar(0.5);SY.imp.visible=false;SY.imp.renderOrder=20;sc.add(SY.imp);
+  SY.pm=lathe([[0,-GAP],[0.55,-GAP],[1.0,-GAP-0.04],[1.12,-GAP-0.22],[0.95,-GAP-0.5],[0.5,-GAP-0.78],[0.3,-GAP-1.1],[0.34,-GAP-2.4]],'#6f86b8',0.3);
+  SY.ves=[];for(const [x,y,z] of [[-0.45,0.42,0.05],[0.1,0.42,0.42],[0.42,0.42,-0.1],[-0.12,0.42,-0.4],[-0.62,0.72,0.3],[0.55,0.7,0.35],[0,0.72,0.05],[-0.38,0.76,-0.35],[0.35,0.78,-0.4],[-0.25,1,0.2],[0.28,1.02,0.02]])SY.ves.push({o:put(MK.ves(),'ves',x,y,z).g,y,t:-9});
+  SY.sert=[];for(let i=0;i<10;i++){const a=i/10*Math.PI*2,x=Math.cos(a)*0.86,z=Math.sin(a)*0.86,o=put(MK.sert(),'sert',x,YPRE,z);o.g.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a));SY.sert.push({x,z,o,cd:0,blk:false})}
+  /* b = onde a serotonina se encaixa, relativo ao centro */
+  SY.rec=[];for(const [key,x,z] of [['r1a',0,0],['r2a',0.45,0.08],['r2a',-0.42,0.2],['r3',0.1,0.5],['r3',-0.12,-0.46],['r2a',0.62,0.55],['r3',-0.72,-0.3],['r1a',0.55,-0.45],['r1a',-0.5,0.68],['auto',-0.33,0.45],['auto',0.33,-0.45]]){
+    const pre=key==='auto',o=put(mkRec(key),key,x,pre?YPRE:YPOS,z);if(pre)o.g.rotation.x=Math.PI;else o.g.rotation.y=key==='r3'?0:0.4;
+    let gl=null;if(!pre){gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),color:key==='r1a'?'#4a6dff':'#ff9a2e',transparent:true,opacity:0,depthWrite:false}));gl.scale.setScalar(0.7);gl.position.set(x,YPOS-0.22,z);gl.renderOrder=12;sc.add(gl)}
+    SY.rec.push({k:key,x,z,o,gl,pre,bx:key==='r3'?0.09:0,by:pre?YPRE-0.08:key==='r3'?YPOS+0.13:YPOS+0.08,g:0,busy:0,em:0})}
+  const inst=(r,c,e,n)=>{const m=new THREE.InstancedMesh(new THREE.SphereGeometry(r,10,8),smat(c,{emissive:e}),n);m.frustumCulled=false;m.setColorAt(0,new THREE.Color('#fff'));for(let i=1;i<n;i++)m.instanceColor.setXYZ(i,1,1,1);m.count=0;sc.add(m);return m};
+  SY.im=inst(0.03,'#e58bff','#a03cc8',SYMAX);SY.io=inst(0.021,'#ffffff','#222222',IOMAX);
+  const spr=(c,s)=>{const o=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));o.scale.setScalar(s);o.visible=false;o.renderOrder=20;sc.add(o);return o};
+  SY.imp=spr('#ffd9ff',0.5);SY.sp=spr('#ffcf70',0.7);
+  /* miniaturas da legenda: os próprios modelos, desenhados uma vez */
+  SY.th={};const ts=new THREE.Scene(),tc=new THREE.PerspectiveCamera(26,1,0.1,10),N=144,rt=new THREE.WebGLRenderTarget(N,N),px=new Uint8Array(N*N*4),old=ren.getClearAlpha();rt.texture.encoding=ren.outputEncoding;
+  ts.add(new THREE.HemisphereLight(0xffffff,0x555b66,0.9));const tl=new THREE.DirectionalLight(0xffffff,0.8);tl.position.set(1,2,3);ts.add(tl);ren.setClearAlpha(0);
+  const T={ht:[()=>({g:new THREE.Mesh(new THREE.SphereGeometry(0.07,20,14),smat('#e58bff',{emissive:'#a03cc8',emissiveIntensity:0.6})),pose(){}}),0,0.75],ves:[MK.ves,0,0.75],sert:[MK.sert,0.22,1],isrs:[()=>{const o=new THREE.Mesh(SG.drug,smat('#ff7a14',{emissive:'#ff5a00',emissiveIntensity:0.25}));o.scale.setScalar(1.6);return {g:o,pose(){}}},0,0.75],
+    auto:[()=>mkRec('auto'),0,1.25],r1a:[()=>mkRec('r1a'),0,1.25],r2a:[()=>mkRec('r2a'),0,1.25],r3:[MK.r3,0,1.1]};
+  for(const [key,[mk,p,d]] of Object.entries(T)){const o=mk();o.pose(p);if(key==='auto')o.g.rotation.x=Math.PI;ts.add(o.g);const cy={auto:0.06,r1a:-0.06,r2a:-0.06,r3:0.04}[key]||0;tc.position.set(0,cy+0.3*d,d);tc.lookAt(0,cy,0);
+    ren.setRenderTarget(rt);ren.clear();ren.render(ts,tc);ren.readRenderTargetPixels(rt,0,0,N,N,px);ts.remove(o.g);
+    const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N);for(let y=0;y<N;y++)im.data.set(px.subarray((N-1-y)*N*4,(N-y)*N*4),y*N*4);x.putImageData(im,0,0);SY.th[key]=c.toDataURL()}
+  ren.setRenderTarget(null);ren.setClearAlpha(old);rt.dispose();
 }
 function synRelease(now){const v=SY.ves[SY.vi=((SY.vi||0)+1)%4];v.t=now;for(let i=0;i<16&&SY.P.length<SYMAX;i++)SY.P.push({x:v.o.position.x+(Math.random()-0.5)*0.12,y:GAP-0.04,z:v.o.position.z+(Math.random()-0.5)*0.12,s:0,t:0})}
-/* passo da simulação; s: 0 livre, 1 no receptor, 2 no transportador, 3 saindo da fenda */
+const EFF={r1a:-0.2,r2a:0.22,r3:0.3},IOC={r1a:new THREE.Color('#3f63ff'),r2a:new THREE.Color('#ff5a3c'),r3:new THREE.Color('#ffc400')};
+/* passo da simulação; s: 0 livre, 1 no receptor, 2 dentro do transportador, 3 saindo da fenda */
 function synSim(dt,now){
   const st=SYN[SY.id].steps[SY.step],sd=0.62*Math.sqrt(dt),rn=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.6;
   if(st.T){if(now>=SY.next){SY.next=now+st.T;SY.imp0=now}
-    if(SY.imp0!=null&&now-SY.imp0>0.45){SY.imp0=null;synRelease(now);SY.fire+=1}}
-  for(const q of SY.sert)q.cd-=dt;for(const r of SY.rec){r.busy-=dt;r.g=Math.max(0,r.g-dt*1.6)}
+    if(SY.imp0!=null&&now-SY.imp0>0.45){SY.imp0=null;synRelease(now)}}
+  for(const q of SY.sert)q.cd-=dt;for(const r of SY.rec){r.busy-=dt;r.g=Math.max(0,r.g-(r.busy>0.2?0:dt*(r.k==='r3'?3:1.1)));
+    if(r.pre)continue;
+    /* ligado: Na⁺ passa pelo poro do 5-HT3; a proteína G dos outros aciona segundos mensageiros */
+    if(r.g>0.35&&(r.em-=dt)<=0&&SY.I.length<IOMAX){r.em=r.k==='r3'?0.05:0.13;const a=Math.random()*6.28,j=Math.random()*0.02;
+      if(r.k==='r3')SY.I.push({x:r.x+Math.cos(a)*j,y:YPOS+0.26,z:r.z+Math.sin(a)*j,vx:Math.cos(a)*0.16,vz:Math.sin(a)*0.16,vy:-0.75,t:0.95,k:'r3',r});
+      else SY.I.push({x:r.x+0.18,y:YPOS-0.24,z:r.z-0.07,vx:Math.cos(a)*0.2,vz:Math.sin(a)*0.2,vy:-0.12-Math.random()*0.22,t:0.8,k:r.k})}}
   for(const p of SY.P){p.t-=dt;
     if(p.s===0){p.x+=rn()*sd;p.z+=rn()*sd;p.y+=rn()*sd*0.7;const lim=GAP-0.05;if(p.y>lim)p.y=2*lim-p.y;if(p.y<-lim)p.y=-2*lim-p.y;p.y=Math.max(-lim,Math.min(lim,p.y));
       const r=Math.hypot(p.x,p.z);if(r>1.05){if(Math.random()<0.035){p.s=3;p.t=0.8;p.a=Math.atan2(p.z,p.x);continue}p.x*=1.05/r;p.z*=1.05/r}
-      if(p.y>0){for(let i=0;i<10;i++){const q=SY.sert[i];if(!q.b.visible&&q.cd<=0&&Math.hypot(p.x-q.x,p.z-q.z)<0.13){p.s=2;p.t=0.55;p.x=q.x;p.z=q.z;q.cd=0.12;break}}}
-      else if(p.y<-0.1){for(const c of SY.rec)if(c.busy<=0&&Math.hypot(p.x-c.x,p.z-c.z)<0.09){p.s=1;p.t=0.35+Math.random()*0.5;p.x=c.x;p.z=c.z;p.y=-GAP+0.11;c.busy=p.t+0.25;c.g=1;break}}}
-    else if(p.s===1){if(p.t<=0)p.s=0}
-    else if(p.s===2)p.y+=dt*1.1;
+      if(p.y>0){let hit=false;for(const q of SY.sert)if(!q.blk&&q.cd<=0&&Math.hypot(p.x-q.x,p.z-q.z)<0.15){p.s=2;p.t=TR;p.x=q.x;p.z=q.z;q.cd=TR;hit=true;break}if(hit)continue}
+      if(Math.abs(p.y)>0.1)for(const c of SY.rec)if(c.pre===(p.y>0)&&c.busy<=0&&Math.hypot(p.x-c.x,p.z-c.z)<0.1){p.s=1;p.t=0.35+Math.random()*0.5;p.x=c.x+c.bx;p.z=c.z;p.y=c.by;c.busy=p.t+0.25;c.g=1;
+        if(EFF[c.k]){SY.vm=Math.max(-1,SY.vm+EFF[c.k]);if(EFF[c.k]>0)SY.ex+=EFF[c.k];else SY.inh-=EFF[c.k]}break}}
+    else if(p.s===1){if(p.t<=0){p.s=0;p.y=p.y>0?0.08:-0.08}}
+    else if(p.s===2){const u=1-p.t/TR;p.y=YPRE+(u<0.3?lerp(-0.14,0,u/0.3):u<0.45?0:lerp(0,0.3,(u-0.45)/0.55))}
     else{p.x+=Math.cos(p.a)*dt*0.8;p.z+=Math.sin(p.a)*dt*0.8}}
   SY.P=SY.P.filter(p=>p.s<2||p.t>0);
+  for(const p of SY.I){p.t-=dt;p.y+=p.vy*dt;if(p.k!=='r3'||p.y<YPOS-0.18){p.x+=p.vx*dt;p.z+=p.vz*dt}}SY.I=SY.I.filter(p=>p.t>0);
+  /* excitação somada: ao passar do limiar, o neurônio seguinte dispara */
+  const dk=Math.exp(-dt*0.9);SY.vm*=dk;SY.ex*=dk;SY.inh*=dk;if(SY.vm>1&&now-SY.spk>0.7){SY.spk=now;SY.vm=0}
   const n=SY.P.reduce((a,p)=>a+(p.s<2),0);SY.lvl+=(n-SY.lvl)*Math.min(1,dt*0.8);
   SY.rate=(SY.rate||0)+((st.T?1/st.T:0)-(SY.rate||0))*Math.min(1,dt*1.5);
 }
-const synM=new THREE.Matrix4();
+const synM=new THREE.Matrix4(),sst=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
 function synTick(now){const t=now/1000,dt=Math.min(0.05,Math.max(0,t-SY.last));SY.last=t;
   if(!reduce)synSim(dt,t);
-  SY.im.count=SY.P.length;SY.P.forEach((p,i)=>{const k=p.s>1?Math.max(0.05,Math.min(1,p.t*2)):1;synM.makeScale(k,k,k).setPosition(p.x,p.y,p.z);SY.im.setMatrixAt(i,synM)});SY.im.instanceMatrix.needsUpdate=true;
-  for(const c of SY.rec)c.o.material.emissiveIntensity=c.g*0.9;
+  SY.im.count=SY.P.length;SY.P.forEach((p,i)=>{const k=p.s===3?Math.max(0.05,Math.min(1,p.t*2)):p.s===2?Math.min(1,0.05+p.t*8):1;synM.makeScale(k,k,k).setPosition(p.x,p.y,p.z);SY.im.setMatrixAt(i,synM)});SY.im.instanceMatrix.needsUpdate=true;
+  SY.io.count=SY.I.length;SY.I.forEach((p,i)=>{const k=Math.min(1,p.t*3);synM.makeScale(k,k,k).setPosition(p.x,p.y,p.z);SY.io.setMatrixAt(i,synM);SY.io.setColorAt(i,IOC[p.k])});SY.io.instanceMatrix.needsUpdate=SY.io.instanceColor.needsUpdate=true;
+  /* SERT: aberto para a fenda → fechado com a molécula → aberto para dentro → volta. Com ISRS, preso aberto para a fenda */
+  for(const q of SY.sert){const u=q.cd>0?1-q.cd/TR:1;q.o.pose(q.blk?0.24:u<0.5?lerp(0.24,-0.24,sst((u-0.15)/0.35)):lerp(-0.24,0.24,sst((u-0.75)/0.25)))}
+  for(const c of SY.rec){c.o.pose(sst(c.g));if(c.gl)c.gl.material.opacity=0.55*c.g}
   /* vesícula liberada encosta na membrana, some e se refaz */
   for(const v of SY.ves){const a=reduce?9:t-v.t,k=a<0.25?1-a*4:Math.min(1,Math.max(0,(a-0.5)/0.7));v.o.scale.setScalar(Math.max(0.01,k));v.o.position.y=v.y-(a<0.25?a*0.3:0)}
   const im=SY.imp0!=null?(t-SY.imp0)/0.45:2;SY.imp.visible=!reduce&&im<1;if(im<1)SY.imp.position.set(0,lerp(GAP+2.4,GAP+0.2,im),0);
+  const sp=(t-SY.spk)/0.7;SY.sp.visible=!reduce&&sp<1;if(sp<1)SY.sp.position.set(0,lerp(-GAP-0.3,-GAP-2.4,sp),0);
+  const fl2=reduce?0:Math.max(0,1-sp);for(const m of SY.pm)m.emissive.setRGB(0.55*fl2,0.32*fl2,0.06*fl2);
   $('sylv').style.width=Math.min(100,SY.lvl/0.95)+'%';$('syfr').style.width=Math.min(100,(SY.rate||0)*140)+'%';
-  cam.updateMatrixWorld();
-  for(const [k,el] of Object.entries(SY.labs)){tv.set(...SYLAB[k][1]).project(cam);const hw=el.offsetWidth/2+8;el.style.left=Math.max(hw,Math.min(view.clientWidth-hw,(tv.x+1)/2*view.clientWidth))+'px';el.style.top=((1-tv.y)/2*view.clientHeight)+'px'}
+  $('syex').style.width=Math.min(50,SY.ex*22)+'%';$('syin').style.width=Math.min(50,SY.inh*22)+'%';
+  cam.updateMatrixWorld();const W=view.clientWidth,H=view.clientHeight;
+  for(const [k,el] of Object.entries(SY.labs)){const L=SYLAB[k];tv.set(...L[1]).project(cam);const hw=el.offsetWidth/2+8,x=Math.max(hw,Math.min(W-hw,(tv.x+1)/2*W)),y=Math.max(14,Math.min(H-14,(1-tv.y)/2*H));el.style.left=x+'px';el.style.top=y+'px';
+    if(el.ln){tv.set(...L[3]).project(cam);el.ln.setAttribute('x1',x);el.ln.setAttribute('y1',y);el.ln.setAttribute('x2',(tv.x+1)/2*W);el.ln.setAttribute('y2',(1-tv.y)/2*H)}}
   ren.render(SY.scene,cam)}
-function synCam(){fl=null;ctl.target.set(0,0.12,0);cam.position.set(0.5,0.75,4.6).sub(ctl.target).setLength(Math.min(8.5,Math.max(5.2,6.4/Math.max(0.86,cam.aspect)))).add(ctl.target)}
+function synView(){return {t:new THREE.Vector3(0,0.05,0),d:new THREE.Vector3(0.5,0.7,4.6).setLength(Math.min(8.5,Math.max(5.2,6.4/Math.max(0.86,cam.aspect))))}}
+function synCam(){fl=null;const v=synView();ctl.target.copy(v.t);cam.position.copy(v.t).add(v.d)}
+/* aproxima de um tipo de proteína (legenda ou clique na cena); de novo, volta à vista geral */
+function synFocus(k){SY.foc=SY.foc===k||!k?null:k;const f=SY.foc,L=f&&SYLAB[f],v=synView();
+  const tb=L?new THREE.Vector3(...L[3]):v.t,d=L?new THREE.Vector3(tb.x*(f==='sert'||f==='isrs'?2.1:0.7),{ves:0.25,auto:0.25,sert:0.12,isrs:-0.25}[f]??0.45,1.7).setLength(f==='ves'?2.2:1.6):v.d,a=cam.position.clone().sub(ctl.target);
+  fl={da:a.clone().normalize(),la:a.length(),db:d.clone().normalize(),lb:d.length(),ta:ctl.target.clone(),tb,t0:reduce?-1e9:performance.now()};fl.q=new THREE.Quaternion().setFromUnitVectors(fl.da,fl.db);synLabs();renderInfo()}
+function pickSyn(cx,cy){const b=cv.getBoundingClientRect();mv.set((cx-b.left)/b.width*2-1,-(cy-b.top)/b.height*2+1);ray.setFromCamera(mv,cam);const h=ray.intersectObjects(SY.pk,true).find(x=>vis(x.object));if(!h)return null;let o=h.object;while(o&&!o.userData.k)o=o.parent;
+  return o&&(o.userData.k==='sert'&&SYN[SY.id].steps[SY.step].blk&&h.object.geometry===SG.drug?'isrs':o.userData.k)}
+function synLabs(){const st=SYN[SY.id].steps[SY.step],ks=SY.foc?[SY.foc]:st.lab;SY.labs={};
+  $('syl').innerHTML=`<svg class="syln">${ks.filter(k=>SYLAB[k][3]).map(k=>`<line data-l="${k}" stroke="${SYLAB[k][2]}"/>`).join('')}</svg><div class="sym">Serotonina na fenda<div><i id="sylv" style="background:#e58bff"></i></div>Impulsos do neurônio<div><i id="syfr" style="background:#ffd27a"></i></div>Neurônio seguinte<div class="bi"><i id="syin" style="background:#7f9bff"></i><i id="syex" style="background:#ffb347"></i></div><span class="bil"><span>inibição</span><span>excitação</span></span><small>Simulação ilustrativa, sem unidades.</small></div>`+ks.map(k=>`<span class="syt" data-l="${k}" style="--k:${SYLAB[k][2]}">${SYLAB[k][0]}</span>`).join('');
+  for(const el of $('syl').querySelectorAll('.syt')){SY.labs[el.dataset.l]=el;el.ln=$('syl').querySelector(`line[data-l="${el.dataset.l}"]`)}}
 function startSyn(id,step){if(!SYN[id])return;if(QZ.on)stopQuiz(true);if(CI.on)stopCirc();if(!SY.scene)buildSyn();stopSpin();
-  SY.on=true;SY.id=id;SY.P=[];SY.lvl=0;SY.last=performance.now()/1000;S.sel={t:'s',id};lastHit=null;hover=null;tip.style.opacity=0;tag.style.display='none';
+  SY.on=true;SY.id=id;SY.P=[];SY.I=[];SY.lvl=SY.vm=SY.ex=SY.inh=0;SY.spk=-9;SY.foc=null;SY.last=performance.now()/1000;ctl.minDistance=1;S.sel={t:'s',id};lastHit=null;hover=null;tip.style.opacity=0;tag.style.display='none';
   document.body.classList.add('syn');$('hint').textContent='Sinapse ampliada · esquema ilustrativo, fora de escala';$('syl').hidden=false;
   for(const b of $('nets').children)b.setAttribute('aria-pressed','false');for(const b of $('syns').children)b.setAttribute('aria-pressed',String(b.dataset.s===id));$('pick').value='';
   synCam();goSyn(step||0)}
-function stopSyn(){if(!SY.on)return;SY.on=false;document.body.classList.remove('syn');$('syl').hidden=true;for(const b of $('syns').children)b.setAttribute('aria-pressed','false');
+function stopSyn(){if(!SY.on)return;SY.on=false;SY.foc=null;ctl.minDistance=1.6;document.body.classList.remove('syn');$('syl').hidden=true;for(const b of $('syns').children)b.setAttribute('aria-pressed','false');
   ctl.target.copy(TGT);cam.position.set(...VIEWS.lat);fly('lat');S.sel={t:'none'};selSet=new Set();paint()}
 function goSyn(i){const y=SYN[SY.id];SY.step=Math.max(0,Math.min(y.steps.length-1,i));const st=y.steps[SY.step];SY.next=SY.last+0.3;SY.imp0=null;
   /* espalha os SERT ocupados: livres ficam em posições opostas */
-  SY.sert.forEach((q,k)=>{q.b.visible=st.blk>0&&(k%5!==2||st.blk>8)});
-  SY.labs={};$('syl').innerHTML=`<div class="sym">Serotonina na fenda<div><i id="sylv" style="background:#e58bff"></i></div>Impulsos do neurônio<div><i id="syfr" style="background:#ffd27a"></i></div><small>Simulação ilustrativa, sem unidades.</small></div>`+st.lab.map(k=>`<span class="syt" data-l="${k}" style="--k:${SYLAB[k][2]}">${SYLAB[k][0]}</span>`).join('');
-  for(const el of $('syl').querySelectorAll('.syt'))SY.labs[el.dataset.l]=el;
+  SY.sert.forEach((q,k)=>{q.blk=q.o.d.visible=st.blk>0&&(k%5!==3||st.blk>8)});
+  if(SY.foc==='isrs'&&!st.blk)SY.foc=null;
+  synLabs();
   if(reduce){SY.P=[];SY.lvl=0;SY.next=0;for(let k=0;k<400;k++)synSim(0.03,k*0.03)}   /* movimento reduzido: mostra o estado já estabilizado */
   renderInfo();save()}
 function renderSyn(el){const y=SYN[SY.id],st=y.steps[SY.step],n=y.steps.length;el.style.setProperty('--rc',y.c);
@@ -825,6 +961,8 @@ function renderSyn(el){const y=SYN[SY.id],st=y.steps[SY.step],n=y.steps.length;e
   <div class="simple"><b>Em linguagem simples</b><p>${st.p}</p></div>
   <h3>O que acontece</h3><p>${st.f}</p>
   ${st.x?`<h3>Relevância clínica</h3><div class="clin"><p>${st.x}</p></div>`:''}
+  <h3>Quem é quem</h3><p class="cnote" style="margin:0 0 8px">Toque para aproximar; de novo, para voltar. Também funciona direto no modelo.</p>
+  <div class="leg">${y.leg.filter(g=>g.k!=='isrs'||st.blk).map(g=>`<button data-leg="${g.k}" aria-pressed="${SY.foc===g.k}" ${SYLAB[g.k]?'':'data-static'}><img src="${SY.th[g.k]}" alt="" width="56" height="56"><span><b>${g.n}</b><small>${g.t}</small>${g.p}</span></button>`).join('')}</div>
   <h3>Etapas</h3><ol class="steps">${y.steps.map((q,i)=>`<li><button data-ss="${i}" ${i===SY.step?'aria-current="step"':''}>${q.t}</button></li>`).join('')}</ol>
   <p class="cnote">Esquema fora de escala: tamanhos, quantidades e tempos são ilustrativos. Material didático, não orienta prescrição.</p>
   <div class="stepnav"><button data-c="${y.circ}">Voltar à via da rafe</button></div>`}
@@ -840,7 +978,7 @@ function applyScene(sc){
   if(s.t==='c'){if(CI.on&&CI.id===s.id)goStep(s.step||0);else startCirc(s.id,s.step||0)}
   else{if(s.t==='n')selNet(s.id,'aula');else if(s.t==='r')selRegion(s.id,'aula');else selNone();setSep(sc.sep||0)}
   setMode(sc.mode||'atlas');
-  if(s.t!=='s')setOff(sc.off||[]);
+  if(s.t!=='s'){if(sc.off){S.vUser=true;setOff(sc.off)}else resetOff()}
   setCut(sc.cut?sc.cut.a:'none',sc.cut?sc.cut.p:0.5);
   if(typeof sc.op==='number'){setOp(sc.op);S.autoOp=false}
   if(sc.cam)fly(sc.cam.o,new THREE.Vector3(...sc.cam.t),null,!!sc.cam.h);
@@ -855,7 +993,7 @@ function captureScene(){
   const r3=v=>v.toArray().map(x=>+x.toFixed(3));
   if(SY.on)return JSON.stringify({cap:'Escreva aqui a legenda',sel:{t:'s',id:SY.id,step:SY.step}});
   const sc={cap:'Escreva aqui a legenda',sel:CI.on?{t:'c',id:CI.id,step:CI.step}:S.sel,cam:{o:r3(cam.position.clone().sub(ctl.target)),t:r3(ctl.target),h:S.hideL}};
-  if(S.op<0.99)sc.op=+S.op.toFixed(2);if(S.off.size)sc.off=[...S.off];if(S.sep)sc.sep=+S.sep.toFixed(2);if(S.cut.a!=='none')sc.cut={a:S.cut.a,p:+S.cut.p.toFixed(2)};if(S.mode!=='atlas')sc.mode=S.mode;
+  if(S.op<0.99)sc.op=+S.op.toFixed(2);if(offCustom())sc.off=[...S.off];if(S.sep)sc.sep=+S.sep.toFixed(2);if(S.cut.a!=='none')sc.cut={a:S.cut.a,p:+S.cut.p.toFixed(2)};if(S.mode!=='atlas')sc.mode=S.mode;
   return JSON.stringify(sc)}
 $('aulalist').innerHTML=Object.entries(ROTEIROS).map(([k,r])=>`<li><div><b>${r.n}</b><span>${r.d}</span></div><div class="stepnav"><button data-al="${k}">Link</button><button data-aula="${k}">Começar</button></div></li>`).join('');
 if(!document.fullscreenEnabled)$('cap').querySelector('[data-l=full]').hidden=true;   /* iPhone não permite tela cheia */
@@ -869,14 +1007,18 @@ $('aula').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('cap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.l;
   if(l==='next')goSlide(AULA.i+1);else if(l==='prev')goSlide(AULA.i-1);else if(l==='exit')stopAula();
   else if(l==='full'){document.fullscreenElement?document.exitFullscreen():view.requestFullscreen?.()}});
-function selNone(){if(SY.on)stopSyn();if(CI.on)stopCirc();S.sel={t:'none'};selSet=new Set();lastHit=null;if(S.autoOp){setOp(1);S.autoOp=false}
+const canClear=()=>!CI.on&&!SY.on&&!QZ.on&&!AULA.on&&S.sel.t!=='none';
+/* cena inicial: sai de tudo (aula, quiz, via, sinapse), mostra todas as estruturas, sem seleção */
+function goHome(){if(dlgOpen())dlgOpen().close();if(AULA.on)stopAula();if(QZ.on)stopQuiz(true);stopSpin();
+  selNone();setCut('none');resetOff();setSep(0);setOp(1);S.autoOp=false;setMode('atlas');fly('lat');SCR={};$('panel').scrollTop=0;if(MOB.matches)setTab('vista')}
+function selNone(){if(SY.on)stopSyn();if(CI.on)stopCirc();S.sel={t:'none'};syncV();selSet=new Set();lastHit=null;if(S.autoOp){setOp(1);S.autoOp=false}
   for(const b of $('nets').children)b.setAttribute('aria-pressed','false');$('pick').value='';renderInfo();paint();save()}
 
 /* ===== Quiz ===== */
 const QZ={on:false,type:null,qs:[],i:0,score:0,answered:false,last:null};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const LOC=Object.keys(R).filter(k=>k!=='corpos_mamilares');  /* corpos mamilares: pequenos demais para clicar */
-function openQuiz(){if(SY.on)stopSyn();setOff([]);if(AULA.on)stopAula();if(CI.on)stopCirc();QZ.on=true;QZ.type=null;renderInfo();if(MOB.matches)setTab('info');else $('info').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}
+function openQuiz(){if(SY.on)stopSyn();if(AULA.on)stopAula();if(CI.on)stopCirc();QZ.on=true;resetOff();QZ.type=null;renderInfo();if(MOB.matches)setTab('info');else $('info').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}
 /* sorteia primeiro as questões ainda não vistas nesta visita */
 const seenQ=new Set();
 function pickMCQ(){let a=shuffle(MCQ.filter(q=>!seenQ.has(q)));if(a.length<10){seenQ.clear();a=[...a,...shuffle(MCQ.filter(q=>!a.includes(q)))]}a=a.slice(0,10);a.forEach(q=>seenQ.add(q));return a}
@@ -892,7 +1034,7 @@ function quizAnswer(v){if(QZ.answered)return;mTab('info');QZ.answered=true;const
   if(QZ.type==='loc'){const ok=v.rid===q;QZ.last={ok,name:v.name,rid:v.rid};if(ok)QZ.score++;showRegion(q)}
   else{const ok=q.o[v].ok;QZ.last={ok,pick:v};if(ok)QZ.score++;showRegion(q.r)}
   renderInfo()}
-function stopQuiz(silent){QZ.on=false;setMode('atlas');if(!silent)selRegion(S.sel.t==='r'?S.sel.id:'cpf_dorsolateral','list')}
+function stopQuiz(silent){QZ.on=false;syncV();setMode('atlas');if(!silent)selRegion(S.sel.t==='r'?S.sel.id:'cpf_dorsolateral','list')}
 function renderQuiz(el){el.style.setProperty('--rc','#e8475b');const n=QZ.qs.length;
   if(!QZ.type){el.innerHTML=`<p class="grp">Quiz para residentes</p><h2>Escolha o tipo</h2>
     <div class="qmenu"><button data-q="loc"><b>Onde fica?</b><span>10 regiões para localizar clicando no modelo, em modo anatômico, sem nomes ao passar o mouse.</span></button>
@@ -919,41 +1061,102 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.q){const q=b.dataset.q;if(q==='loc'||q==='mcq')startQuiz(q);else if(q==='again')startQuiz(QZ.type);else if(q==='menu'){QZ.type=null;setMode('atlas');renderInfo()}
     else if(q==='next'){QZ.i++;showQuestion()}else if(q==='skip'){quizAnswer({rid:null,name:''})}else if(q==='exit')stopQuiz();return}
   if(b.dataset.qo){quizAnswer(+b.dataset.qo);return}
-  if(b.dataset.vis){const gs=groupsOf(S.sel.id);if(b.dataset.vis==='off'){setOff([...S.off,...gs])}else isIso(gs)?showAll():isolate(gs);return}
+  if(b.dataset.go){startAula(b.dataset.go);return}
+  if('desel' in b.dataset){selNone();return}
+  if(b.dataset.vis==='all'){showAll();return}
+  if(b.dataset.vis){const gs=groupsOf(S.sel.id);if(b.dataset.vis==='off'){if(gs.includes('ventriculos'))S.vUser=true;setOff([...S.off,...gs])}else isIso(gs)?showAll():isolate(gs);return}
+  if(b.closest('.nets')&&b.getAttribute('aria-pressed')==='true'){selNone();return}
   if(b.dataset.s){startSyn(b.dataset.s,0);return}
+  if(b.dataset.leg){if(SYLAB[b.dataset.leg]){synFocus(b.dataset.leg);$('info').querySelector(`[data-leg=${b.dataset.leg}]`).focus({preventScroll:true})}return}
   if(b.dataset.ss){goSyn(+b.dataset.ss);return}
   if(b.dataset.c){startCirc(b.dataset.c,0);return}
   if(b.dataset.cs){goStep(+b.dataset.cs);return}
-  if(b.dataset.ca){const a=b.dataset.ca;if(a==='next')goStep(CI.step+1);else if(a==='prev')goStep(CI.step-1);else if(a==='again')goStep(CI.step);else if(a==='exit'){const c=CIRC[CI.id];stopCirc();c.net?selNet(c.net,'list'):selRegion(c.back.id,'list')}return}
+  if(b.dataset.ca){const a=b.dataset.ca;if(a==='next')goStep(CI.step+1);else if(a==='prev')goStep(CI.step-1);else if(a==='again')goStep(CI.step);else if(a==='bi')circSides(S.hideL);else if(a==='exit'){const c=CIRC[CI.id];stopCirc();c.net?selNet(c.net,'list'):selRegion(c.back.id,'list')}return}
   if(b.dataset.r)selRegion(b.dataset.r,'list');else if(b.dataset.n)selNet(b.dataset.n,'list')});
-$('pick').addEventListener('change',e=>{mTab('');const [t,id]=e.target.value.split(':');t==='c'?startCirc(id,0):t==='n'?selNet(id,'list'):selRegion(id,'list')});
+$('pick').addEventListener('change',e=>{mTab('');if(!e.target.value){selNone();return}const [t,id]=e.target.value.split(':');t==='c'?startCirc(id,0):t==='n'?selNet(id,'list'):selRegion(id,'list')});
 $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v)fly(b.dataset.v);else if(b.id==='spin'){ctl.autoRotate=!ctl.autoRotate;b.setAttribute('aria-pressed',String(ctl.autoRotate))}});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 $('op').addEventListener('input',e=>{setOp(e.target.value/100,true);save()});
 $('sep').addEventListener('input',e=>{setSep(e.target.value/100);save()});
-$('hideL').addEventListener('change',e=>{setHideL(e.target.checked);save()});
+$('hideL').addEventListener('change',e=>{if(CI.on)circSides(!e.target.checked);else setHideL(e.target.checked);save()});
 
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
 const vis=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
 function pickAt(cx,cy){if(SY.on)return null;const b=cv.getBoundingClientRect();mv.set((cx-b.left)/b.width*2-1,-(cy-b.top)/b.height*2+1);ray.setFromCamera(mv,cam);
   const list=picks.filter(o=>vis(o)&&!(o.userData.cortex&&S.op<0.45));
   const cut=S.cut.a!=='none';
-  const h=ray.intersectObjects(list,false).find(x=>!(cut&&CUT.distanceToPoint(x.point)<0)&&!(S.hideL&&x.object.parent===scene&&x.point.x<0));if(!h)return null;
+  const h=ray.intersectObjects(list,false).find(x=>!(cut&&CUT.distanceToPoint(x.point)<0)&&!(S.hideL&&x.object.parent===scene&&x.point.x>0));if(!h)return null;
   const o=h.object;
   if(o.userData.cortex){const lab=o.userData.lab[h.face.a];return {m:o,lab,rid:o.userData.reg[h.face.a],name:(D[lab]||D[0])[0]}}
   return {m:o,lab:-1,rid:o.userData.rid,name:o.userData.name}}
-let down=null;const tip=$('tip');
+let down=null,lastPick=0;const tip=$('tip');
 cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};if(ctl.autoRotate){ctl.autoRotate=false;$('spin').setAttribute('aria-pressed','false')}});
 cv.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6){const h=pickAt(e.clientX,e.clientY);
+  if(SY.on){const k=pickSyn(e.clientX,e.clientY);if(k)synFocus(k);else if(SY.foc)synFocus(null);down=null;return}
   if(QZ.on&&QZ.type==='loc'&&!QZ.answered&&QZ.i<QZ.qs.length){if(h)quizAnswer(h);down=null;return}
-  if(h){lastHit=h.name;selRegion(h.rid,'3d')}}down=null});
+  if(h){const t=performance.now();
+    /* clicar na região já selecionada remove a seleção; o segundo clique de um duplo clique não conta */
+    if(canClear()&&selSet.has(h.rid)&&S.sel.t==='r'){if(t-lastPick>400)selNone()}
+    else{lastPick=t;lastHit=h.name;selRegion(h.rid,'3d')}}}down=null});
 let pend=null;
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;pend=e});
 cv.addEventListener('pointerleave',()=>{pend=null;tip.style.opacity=0;if(hover){hover=null;paint()}});
 
 const tag=$('tag'),tv=new THREE.Vector3();
+/* rótulo: na seleção é um botão que a remove; nas vias animadas é só texto */
+function setTag(t,sel){const k=t+sel;if(setTag.k===k)return;setTag.k=k;tag.textContent=t;tag.classList.toggle('sel',sel);tag.tabIndex=sel?0:-1;if(sel)tag.setAttribute('aria-label',`${t}: remover a seleção`);else tag.removeAttribute('aria-label')}
+tag.addEventListener('click',()=>{if(canClear())selNone()});
+$('home').addEventListener('click',goHome);
+/* ===== Abertura =====
+   O logo é o accumbens, o caudado e a amígdala vistos a 35°, o mesmo ângulo da câmera inicial. A abertura parte do
+   desenho, troca-o pelas estruturas do modelo na mesma posição e afasta a câmera enquanto o cérebro surge em volta.
+   Só ao abrir a página sem link direto, uma vez por sessão do navegador; #abertura mostra sempre. Um toque ou tecla pula. */
+const IN={on:false,t0:0,done:null,fade:[]};IN.ready=new Promise(ok=>{IN.done=ok});
+const INK={caudado_lh:null,accumbens_lh:new THREE.Color('#f0a63c'),amigdala_lh:new THREE.Color('#e8475b')},HOMECAM=new THREE.Vector3(3.7,1.1,2.6);
+const smooth=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+function introStart(){
+  let seen=false;try{seen=!!sessionStorage.getItem('abertura');sessionStorage.setItem('abertura','1')}catch(e){}
+  const force=location.hash==='#abertura';
+  if(reduce||(!force&&(seen||linkHash()!=='#r=cpf_dorsolateral'||location.hash)))return false;
+  const ms=Object.keys(INK).map(k=>deepBy[k]);if(ms.some(m=>!m))return false;
+  IN.on=true;ctl.enabled=false;
+  /* tinta do caudado: a do tema, para casar com o desenho */
+  INK.caudado_lh=new THREE.Color(getComputedStyle($('lgm')).color);
+  /* cerebelo, tronco e afins surgem junto com o córtex; o resto só depois, já escondido por ele */
+  for(const m of deep){if(ms.includes(m))continue;const b=baseOf(m.userData.key);if(HIDDEN.has(b))continue;
+    if(/^(tronco|cerebelo)/.test(b)){m.material.transparent=true;m.material.opacity=0;m.material.needsUpdate=true;IN.fade.push(m)}else m.visible=false}
+  /* câmera: mesmo azimute e sem elevação; distância e alvo ajustados até a projeção coincidir com o desenho */
+  const P=[],v=new THREE.Vector3();for(const m of ms){m.updateWorldMatrix(true,false);const p=m.geometry.attributes.position;for(let i=0;i<p.count;i+=7)P.push(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld))}
+  IN.az=Math.atan2(HOMECAM.z,HOMECAM.x);IN.el=Math.asin(HOMECAM.y/HOMECAM.length());IN.d0=2.2;
+  IN.c=new THREE.Box3().setFromPoints(P).getCenter(new THREE.Vector3());
+  const want=$('lgm').getBoundingClientRect().height/view.clientHeight*2;
+  for(let k=0;k<4;k++){introCam(0);cam.updateMatrixWorld();let x0=9,x1=-9,y0=9,y1=-9;
+    for(const q of P){v.copy(q).project(cam);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}
+    v.set((x0+x1)/2,(y0+y1)/2,0.5);const depth=new THREE.Vector3().copy(IN.c).project(cam).z;
+    IN.c.add(v.setZ(depth).unproject(cam).sub(new THREE.Vector3(0,0,depth).unproject(cam)));IN.d0*=(y1-y0)/want}
+  for(const h of [hR,hL])h.visible=false;
+  for(const t of ['pointerdown','keydown','wheel'])addEventListener(t,introEnd,{capture:true,passive:true});
+  return true}
+function introCam(k){const d=lerp(IN.d0,HOMECAM.length(),k),el=IN.el*k;
+  ctl.target.copy(IN.c).multiplyScalar(1-k);cam.position.set(Math.cos(el)*Math.cos(IN.az),Math.sin(el),Math.cos(el)*Math.sin(IN.az)).multiplyScalar(d).add(ctl.target);
+  cam.lookAt(ctl.target);cam.rotateZ(-14*Math.PI/180*(1-k))}
+function introTick(now){if(!IN.t0)IN.t0=now;const t=(now-IN.t0)/1000;if(t>4.3){introEnd();return}
+  /* 0,5 s de desenho; 0,5–1,1 vira modelo; 1,2–3,4 a câmera recua e o cérebro aparece, primeiro como vidro */
+  $('lgm').style.opacity=1-smooth(0.5,1.1,t);$('loadt').style.opacity=0;
+  introCam(smooth(1.2,3.5,t));
+  const g=0.26*smooth(1.3,2.3,t)+0.74*smooth(2.9,4.1,t);
+  for(const h of [hR,hL])h.visible=g>0.01;setOp(Math.max(0.01,g));
+  for(const m of IN.fade){m.visible=g>0.01;m.material.opacity=g}
+  const k=smooth(0.5,1.1,t);
+  for(const [key,c] of Object.entries(INK)){const m=deepBy[key].material;m.color.copy(c);m.emissive.copy(c).multiplyScalar(lerp(0.28,0.1,smooth(1.1,2,t)));if(m.transparent!==(k<1)){m.transparent=k<1;m.needsUpdate=true}m.opacity=k}}
+function introEnd(e){if(e&&e.target===cv)e.stopPropagation();   /* o toque que pula não seleciona região */
+  $('load').style.display='none';IN.done();if(!IN.on)return;IN.on=false;
+  for(const t of ['pointerdown','keydown','wheel'])removeEventListener(t,introEnd,{capture:true});
+  for(const m of [...IN.fade,...Object.keys(INK).map(k=>deepBy[k])]){m.material.transparent=false;m.material.opacity=1;m.material.needsUpdate=true}
+  IN.fade=[];ctl.enabled=true;ctl.target.copy(TGT);cam.position.copy(HOMECAM);applyVis();setOp(1);paint()}
 function loop(now){
   requestAnimationFrame(loop);
+  if(IN.on){introTick(now);if(IN.on){tag.style.display='none';capVisibility();ren.render(scene,cam);return}}
   if(fl){let t=Math.min(1,(now-fl.t0)/750);const e=t<0.5?2*t*t:1-((-2*t+2)**2)/2;
     const q=new THREE.Quaternion().slerp(fl.q,e);const d=fl.da.clone().applyQuaternion(q).multiplyScalar(lerp(fl.la,fl.lb,e));
     ctl.target.lerpVectors(fl.ta,fl.tb,e);cam.position.copy(ctl.target).add(d);if(t>=1)fl=null}
@@ -967,16 +1170,17 @@ function loop(now){
     if(!same){hover=h?{m:h.m,lab:h.lab}:null;paint()}}
   const ct=CI.on&&CIRC[CI.id].steps[CI.step].tag,cst=CI.on&&CIRC[CI.id].steps[CI.step];
   if(ct&&CI.pts[ct[0]]&&(!cst.anim||CI.arr||ct[0]==='vta')){tv.copy(CI.pts[ct[0]]).project(cam);
-    tag.style.display=tv.z<1?'block':'none';tag.textContent=ct[1];tag.style.left=((tv.x+1)/2*view.clientWidth)+'px';tag.style.top=((1-tv.y)/2*view.clientHeight)+'px'}
+    tag.style.display=tv.z<1?'block':'none';setTag(ct[1],false);tag.style.left=((tv.x+1)/2*view.clientWidth)+'px';tag.style.top=((1-tv.y)/2*view.clientHeight)+'px'}
   else if(CI.on)tag.style.display='none';
   else{
-  const a=S.sel.t==='r'&&anchor[S.sel.id];
-  if(a&&vis(a.o)){a.o.updateMatrixWorld();tv.copy(a.v).applyMatrix4(a.o.matrixWorld);
-    let back=false;if(a.n&&S.op>0.6){{const w=cam.position.clone().sub(tv).normalize();back=a.n.dot(w)<-0.2}}
-    if(S.cut.a!=='none'&&CUT.distanceToPoint(tv)<0)back=true;
-    tv.project(cam);
-    if(tv.z<1&&!back){tag.style.display='block';tag.textContent=R[S.sel.id].n;tag.style.left=((tv.x+1)/2*view.clientWidth)+'px';tag.style.top=((1-tv.y)/2*view.clientHeight)+'px'}else tag.style.display='none'}
-  else tag.style.display='none';
+  let show=false;
+  if(S.sel.t==='r')for(const sd of S.hideL?['R']:['L','R']){const a=ANC[sd][S.sel.id];if(!a||!vis(a.o))continue;
+    a.o.updateMatrixWorld();tv.copy(a.v).applyMatrix4(a.o.matrixWorld);
+    if(a.n&&S.op>0.6&&a.n.dot(cam.position.clone().sub(tv).normalize())<-0.2)continue;
+    if(S.cut.a!=='none'&&CUT.distanceToPoint(tv)<0)continue;
+    tv.project(cam);if(tv.z>=1)continue;
+    show=true;setTag(R[S.sel.id].n,true);tag.style.left=((tv.x+1)/2*view.clientWidth)+'px';tag.style.top=((1-tv.y)/2*view.clientHeight)+'px';break}
+  tag.style.display=show?'block':'none';
   }
   capVisibility();
   ren.render(scene,cam);
@@ -1004,8 +1208,8 @@ async function shareLink(h,title){const url=location.origin+location.pathname+h;
 let LIGHT=null,DETAIL=null,meshMode='leve';
 function setHemis(hs,first){
   for(const h of [hR,hL])if(h){const w=h.userData.white;if(w){removeCaps(w);w.geometry.dispose()}removeCaps(h);h.userData.pre.material.dispose();h.parent.remove(h);h.geometry.dispose();h.material.dispose();picks.splice(picks.indexOf(h),1)}
-  hemMats.length=0;hR=buildHemi(hs.rh,1);hL=buildHemi(hs.lh,-1);right.add(hR);left.add(hL);for(const h of [hR,hL]){addCaps(h,true,GREY_CAP,2);if(h.userData.white)addCaps(h.userData.white,true,WHITE_CAP,1)}updateClip();
-  if(!first){applyVis();for(const k in anchor)delete anchor[k];buildAnchors();setOp(S.op);hover=null;paint()}
+  hemMats.length=0;hR=buildHemi(hs.rh,-1);hL=buildHemi(hs.lh,1);right.add(hR);left.add(hL);for(const h of [hR,hL]){addCaps(h,true,GREY_CAP,2);if(h.userData.white)addCaps(h.userData.white,true,WHITE_CAP,1)}updateClip();
+  if(!first){applyVis();buildAnchors();setOp(S.op);hover=null;paint()}
 }
 const MS=$('mesh'),MB=$('meshbtn');
 let pref='detalhada';try{pref=localStorage.getItem('atlas-malha')||(navigator.connection&&navigator.connection.saveData?'leve':'detalhada')}catch(e){}
@@ -1016,7 +1220,7 @@ function getDetail(){
   if(!pending)pending=loadBuf('cortex-6.bin',(g,t)=>{MS.textContent=`Malha leve · baixando a detalhada ${fmt(g)}`+(t?` de ${fmt(t)}`:'')}).then(unpack).then(b=>(DETAIL=parseBin(b).hemis)).finally(()=>{pending=null});
   return pending;
 }
-function useDetail(){getDetail().then(h=>{setHemis(h);meshMode='detalhada';showMesh()}).catch(()=>{meshMode='leve';showMesh();MS.textContent='Malha leve (a detalhada não está disponível)';MB.hidden=true})}
+function useDetail(){getDetail().then(async h=>{await IN.ready;setHemis(h);meshMode='detalhada';showMesh();keepDetail()}).catch(()=>{meshMode='leve';showMesh();MS.textContent='Malha leve (a detalhada não está disponível)';MB.hidden=true})}
 MB.addEventListener('click',()=>{
   if(meshMode==='detalhada'){setHemis(LIGHT);meshMode='leve';showMesh();try{localStorage.setItem('atlas-malha','leve')}catch(e){}}
   else{try{localStorage.setItem('atlas-malha','detalhada')}catch(e){}useDetail()}
@@ -1044,10 +1248,10 @@ function build(d){
 }
 
 function start(){
-  setSep(0);setHideL(false);setOp(1);
+  setSep(0);setHideL(false);setOp(1);resetOff();
   if(!openLink(location.hash))selRegion('cpf_dorsolateral','init');
   LINK.last=linkHash();LINK.on=true;
-  $('load').style.display='none';requestAnimationFrame(loop);
+  if(!introStart())introEnd();requestAnimationFrame(loop);
 }
 
 const fmt=n=>(n/1e6).toFixed(1).replace('.',',')+' MB';
@@ -1097,12 +1301,22 @@ function parseBin(buf){
   }
   return out;
 }
-{const got=[0,0],tot=[0,0],prog=i=>(g,t)=>{got[i]=g;tot[i]=t;$('load').textContent='Carregando o cérebro… '+fmt(got[0]+got[1])+(tot[0]&&tot[1]?' de '+fmt(tot[0]+tot[1]):'')};
+/* ===== Aplicativo instalável (PWA) =====
+   sw.js guarda a página e os dados para uso sem internet. Em localhost só liga com ?pwa, para não atrapalhar o desenvolvimento. */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||/[?&]pwa\b/.test(location.search)))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* a malha detalhada só entra no cache de quem a usa */
+function keepDetail(){if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(g=>g.active&&g.active.postMessage('malha-detalhada')).catch(()=>{})}
+{let ev=null;const bs=[$('instbtn'),$('inst2')],show=v=>{for(const b of bs)b.hidden=!v},app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;show(true)});addEventListener('appinstalled',()=>{show(false);ev=null});
+  if(ios&&!app)show(true);
+  for(const b of bs)b.addEventListener('click',async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;show(false)}else $('inst').showModal()})}
+
+{const got=[0,0],tot=[0,0],prog=i=>(g,t)=>{got[i]=g;tot[i]=t;$('loadt').textContent='Carregando o cérebro… '+fmt(got[0]+got[1])+(tot[0]&&tot[1]?' de '+fmt(tot[0]+tot[1]):'')};
 /* córtex (licença FreeSurfer) e estruturas profundas (GPL) vêm em arquivos separados, por licença */
 Promise.all([loadBuf('cortex-5.bin',prog(0)).then(unpack),loadBuf('profundas.bin',prog(1)).then(unpack)]).then(([a,b])=>{const c=parseBin(a),p=parseBin(b);build({labels:c.labels,hemis:c.hemis,sub:p.sub});showMesh();
   start();
   if(pref!=='leve')useDetail()})
-  .catch(e=>{$('load').textContent='Não foi possível carregar o arquivo do cérebro ('+e.message+'). Recarregue a página.'});}
+  .catch(e=>{$('loadt').textContent='Não foi possível carregar o arquivo do cérebro ('+e.message+'). Recarregue a página.'});}
 }
 }
 </script>
