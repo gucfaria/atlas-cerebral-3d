@@ -8,8 +8,8 @@ derivados do AAL3, sob GPL, não podem ficar no mesmo arquivo):
   cortex-6.bin    hemisférios em fsaverage6 (40.962 vértices), licença FreeSurfer. Baixado em segundo plano.
   profundas.bin   estruturas profundas, ventrículos, tronco e cerebelo: AAL3 (GPL-3.0) + CerebrA (CC0) +
                   MNI152 2009 (permissiva) + estruturas esquemáticas. GPL-3.0.
-São binários comprimidos com gzip (a página descomprime com DecompressionStream). O GitHub Pages
-comprime texto ao servir, mas não binário; gzip no próprio arquivo dá ~12% menos que base64 + gzip.
+São binários comprimidos com gzip (a página descomprime com DecompressionStream). Mesmo com o GitHub
+Pages comprimindo tudo ao servir, o binário comprimido transfere ~12% menos que o antigo base64.
 
 Conteúdo: superfície pial do FreeSurfer, parcelamento de Destrieux
 (76 rótulos), profundidade sulcal, estruturas profundas, núcleos do tronco e
