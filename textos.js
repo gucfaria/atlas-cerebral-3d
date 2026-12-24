@@ -657,6 +657,10 @@ const SINON={
 's:guanf':['Intuniv','Agonista alfa-2A','α2A','Clonidina','AMPc','HCN','Espinha dendrítica','TDAH','ADHD']
 };
 
+/* easter egg: w = buscas que o abrem (sem acento nem espaço), n e s = linha do resultado, b = botão de saída, x = frase final */
+const ROT={w:['brainrot','cerebropodre'],n:'Brain rot',s:'Por sua conta e risco',b:'Recuperar o cérebro',
+ x:'Calma: “brain rot” é gíria, não diagnóstico. Ver vídeos curtos não apodrece o cérebro. Mesmo assim, ele agradece uma pausa e uma boa noite de sono.'};
+
 /* Tutorial: t = título, x = texto (xm = versão do celular), el = comando contornado (elm = no celular), al = outro comando que fica aceso, tab = aba aberta (tabm = no celular),
    sc = cena montada no modelo (mesmo formato dos passos do modo aula) */
 const TUTORIAL=[

@@ -125,6 +125,7 @@ dialog .x{position:absolute;right:14px;top:14px;min-height:40px;width:40px;paddi
 #bx{position:absolute;right:4px;top:4px;min-height:36px;width:36px;padding:0;border:0;background:none;font-size:20px;font-weight:400}#blist{list-style:none;margin:0;padding:6px;background:var(--bg)}#blist[hidden],#bx[hidden]{display:none}
 #blist .bg{padding:12px 10px 4px;font-size:13px;color:var(--mute)}#blist [role=option]{display:flex;align-items:center;gap:10px;padding:7px 10px;margin:0;border-radius:10px;cursor:pointer;font-size:15px;line-height:1.3}#blist [aria-selected=true]{background:var(--card)}
 #blist i{width:10px;height:10px;border-radius:50%;flex:none}#blist span{flex:1}#blist b{display:block;font-weight:600}#blist small{display:block;font-size:13px;color:var(--mute)}#blist em{font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}#blist .bn{padding:14px 10px;color:var(--mute);font-size:14px}
+#rotc{position:absolute;left:0;right:0;top:14px;margin:auto;width:min(92%,400px);z-index:2;text-align:center;pointer-events:none}#rotc[hidden]{display:none}#rotb{pointer-events:auto;white-space:nowrap}#rotx{margin:8px 0 0;color:#eef0dc;font-size:14px;line-height:1.4;text-shadow:0 1px 5px #14170c,0 0 2px #14170c;opacity:0;transition:opacity .8s}#rotx.on{opacity:1}@media(max-height:500px){#rotc{right:auto;left:14px;width:200px;text-align:left}}.stage{transition:background 2s}.podre .stage{background:#23271a}@media(prefers-reduced-motion:reduce){.stage,#rotx{transition:none}}.podre #hint{visibility:hidden}
 #toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:8px 14px;border-radius:10px;background:rgb(0 0 0/.8);color:#fff;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:3}
 .padt{border-collapse:collapse;width:100%}.padt th,.padt td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line);vertical-align:top}.padt td:not(:first-child){font-weight:700;white-space:nowrap}.padw{overflow-x:auto}.padt[data-k=ps] [data-k=ps],.padt[data-k=xbox] [data-k=xbox],.padt[data-k=nin] [data-k=nin]{background:color-mix(in srgb,var(--acc) 14%,var(--bg))}.padt [data-k]{padding-left:10px}
 #syl[hidden]{display:none}#syl{position:absolute;inset:0;pointer-events:none;overflow:hidden}.syt{position:absolute;transform:translate(-50%,-50%);padding:3px 9px;border-radius:7px;background:rgb(12 14 20/.78);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;border-left:3px solid var(--k)}
@@ -242,6 +243,7 @@ body[data-tab=nav] .stage,body[data-tab=vis]:not(.syn) .stage{margin-left:320px}
       <div id="tip"></div>
       <button type="button" id="tag" title="Remover a seleção"></button>
       <div id="toast" role="status"></div>
+      <div id="rotc" hidden><button type="button" id="rotb"></button><p id="rotx" role="status"></p></div>
       <div id="syl" hidden></div>
       <div id="cap" hidden><div class="capt"><span id="capn"></span><p id="capx"></p></div>
         <div class="capnav"><button data-l="prev" aria-label="Anterior">←</button><button data-l="next" aria-label="Próximo">→</button><button data-l="full">Tela cheia</button><button data-l="exit">Sair</button></div></div>
@@ -429,16 +431,75 @@ function geom(v,f){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();return g;
 }
 /* faces de dentro (vistas pelo corte) em tom neutro, para a fatia não mostrar as cores pelo avesso */
-function innerGrey(mat,rgb){mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n\tif(!gl_FrontFacing) diffuseColor.rgb=vec3('+rgb+');')};return mat}
+/* rgb null = tampa de corte: sem face de dentro, e o ruído usa a posição na cena, porque a tampa é um plano que se move */
+function innerGrey(mat,rgb,cortex){
+  mat.extensions={derivatives:true};mat.defines={...mat.defines,...(cortex?{RCTX:1}:{}),...(rgb?{}:{RCAP:1})};
+  /* o r128 identifica o programa pelo texto da função, sem ver as variáveis: a chave própria separa as variantes */
+  mat.customProgramCacheKey=()=>'atlas|'+rgb+'|'+!!cortex;
+  mat.onBeforeCompile=sh=>{sh.uniforms.uPodre=ROTU;
+    sh.vertexShader=ROTV+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+ROTV2);
+    sh.fragmentShader=ROTF+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+ROTF2+(rgb?'\n\tif(!gl_FrontFacing) diffuseColor.rgb=vec3('+rgb+');':''))
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n\troughnessFactor=mix(roughnessFactor,mix(0.55,0.32,rotW),rotM);')
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+ROTF3)};return mat}
+/* ===== Podridão (easter egg "brain rot"): shader =====
+   ROTU.value vai de 0 (normal) a 1 (podre) e é o mesmo objeto em todos os materiais: a malha detalhada, que chega depois,
+   já nasce no estado certo. Com 0, o ruído nem é calculado. aSul = profundidade do sulco (0 a 1), só no córtex: a mancha
+   começa no fundo dos sulcos. O córtex murcha só no desenho; tampas de corte e clique continuam na forma original. */
+const ROTU={value:0};
+const ROTN=`float rH(vec3 p){p=fract(p*0.3183099+vec3(0.11,0.17,0.13));p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float rN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(rH(i),rH(i+vec3(1,0,0)),f.x),mix(rH(i+vec3(0,1,0)),rH(i+vec3(1,1,0)),f.x),f.y),
+    mix(mix(rH(i+vec3(0,0,1)),rH(i+vec3(1,0,1)),f.x),mix(rH(i+vec3(0,1,1)),rH(i+vec3(1,1,1)),f.x),f.y),f.z);}
+`;
+const ROTV=`uniform float uPodre;varying vec3 vRP;varying float vRS;
+#ifdef RCTX
+attribute float aSul;
+#endif
+`+ROTN;
+const ROTV2=`	vRP=position;vRS=0.5;
+#ifdef RCAP
+	vRP=(modelMatrix*vec4(position,1.0)).xyz;
+#endif
+#ifdef RCTX
+	vRS=aSul;
+	if(uPodre>0.0)transformed-=objectNormal*uPodre*(0.010+0.026*rN(position*6.0+40.0));
+#endif`;
+const ROTF='uniform float uPodre;varying vec3 vRP;varying float vRS;\n'+ROTN;
+const ROTF2=`	float rotM=0.0,rotW=0.0,rotB=0.0;
+	if(uPodre>0.0){
+		vec3 q=vRP+vec3(20.0);
+		float n1=rN(q*4.5)*0.62+rN(q*11.0)*0.26+rN(q*27.0)*0.12,n2=rN(q*7.0+9.0),n3=rN(mat3(0.36,0.48,-0.8,-0.8,0.6,0.0,0.48,0.64,0.6)*q*48.0);   // girado: alinhado aos eixos, vira quadriculado nas faces cortadas
+		float fr=uPodre*1.25-(n1*0.8+(1.0-vRS)*0.38);
+		rotM=smoothstep(0.0,0.14,fr);rotW=smoothstep(0.45,0.7,n2);
+		float lum=dot(diffuseColor.rgb,vec3(0.3,0.59,0.11));
+		diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.72,0.68,0.42)*(0.45+0.75*lum),0.6*smoothstep(-0.28,0.02,fr));
+		vec3 c=mix(vec3(0.25,0.30,0.10),vec3(0.27,0.17,0.17),smoothstep(0.35,0.65,n2));
+		c=mix(c,vec3(0.50,0.60,0.16),smoothstep(0.55,0.75,n1)*0.75);
+		c=mix(c,vec3(0.055,0.06,0.04),smoothstep(0.35,0.95,vRS)*0.7);
+		c*=0.95+0.6*n3;
+		diffuseColor.rgb=mix(diffuseColor.rgb,c,rotM);
+		float rim=smoothstep(-0.05,0.02,fr)*(1.0-smoothstep(0.02,0.11,fr));
+		diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.66,0.80,0.15),rim*0.7);
+		rotB=rotM*(0.010*rN(q*16.0)+0.004*n3);
+	}`;
+/* relevo: a normal é inclinada pelas derivadas do ruído, como no bumpmap do Three */
+const ROTF3=`#ifndef RCAP
+	if(uPodre>0.0){
+		vec3 sx=dFdx(vViewPosition),sy=dFdy(vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);
+		float dt=dot(sx,r1);
+		float gz=smoothstep(0.15,0.5,abs(dot(normal,normalize(vViewPosition))));   // na silhueta a derivada explode e vira pontos brancos
+		normal=normalize(abs(dt)*normal-gz*sign(dt)*(dFdx(rotB)*r1+dFdy(rotB)*r2)+normal*1e-12);
+	}
+#endif`;
 function buildHemi(h,side){
   const g=geom(h.v,h.f),n=g.attributes.normal,N=h.lab.length;
-  const reg=new Array(N),ao=new Float32Array(N);
+  const reg=new Array(N),ao=new Float32Array(N),sul=new Float32Array(N);
   for(let i=0;i<N;i++){
     reg[i]=regionOf(h.lab[i],h.v[i*3+1]*Q,side*n.getX(i)<-0.45);
-    ao[i]=1-0.3*Math.min(1,Math.max(0,(h.sulc[i]*Q+0.4)/1.6));
+    sul[i]=Math.min(1,Math.max(0,(h.sulc[i]*Q+0.4)/1.6));ao[i]=1-0.3*sul[i];
   }
-  g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*3),3));
-  const mat=innerGrey(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.7,metalness:0}),'0.42,0.4,0.38');hemMats.push(mat);
+  g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*3),3));g.setAttribute('aSul',new THREE.BufferAttribute(sul,1));
+  const mat=innerGrey(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.7,metalness:0}),'0.42,0.4,0.38',true);hemMats.push(mat);
   const m=new THREE.Mesh(g,mat);m.userData={cortex:true,reg,lab:h.lab,ao,side};m.renderOrder=2;picks.push(m);
   /* pré-passe de profundidade: com o córtex transparente, grava antes só a profundidade da face mais próxima; sem ele,
      as dobras e o outro hemisfério se misturam na ordem dos triângulos (manchas). transparent:true só para entrar no
@@ -760,6 +821,7 @@ addEventListener('keydown',e=>{const pg=e.key==='PageDown'||e.key==='PageUp';
   if(dlgOpen()||(e.target.closest&&e.target.closest('select,input,textarea')&&!(pg&&AULA.on)))return;
   if(e.key==='Escape'&&!$('more').hidden){setMore(false);$('morebtn').focus();return}
   if(e.key==='Escape'&&TU.on){endTut();return}
+  if(e.key==='Escape'&&RT.on){rotHeal();return}
   if(e.key==='Escape'&&canClear()&&!document.fullscreenElement){selNone();return}
   if(e.key==='/'&&!TU.on){e.preventDefault();openFind();return}
   if(/^[1-5]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!TU.on){const b=$('mtabs').children[e.key-1];if(b.offsetWidth)b.click();return}   /* 1 a 5: abas */
@@ -837,6 +899,7 @@ function addCaps(o,hemi,col,off){
     b.visible=f.visible=false;o.add(b,f);e.st[k]=[b,f];
     const cm=new THREE.MeshStandardMaterial({roughness:0.85,metalness:0,side:THREE.DoubleSide,transparent:hemi,
       stencilWrite:true,stencilRef:0,stencilFunc:THREE.NotEqualStencilFunc,stencilFail:THREE.ReplaceStencilOp,stencilZFail:THREE.ReplaceStencilOp,stencilZPass:THREE.ReplaceStencilOp});
+    innerGrey(cm,null);
     if(hemi){cm.color.copy(col);cm.polygonOffset=true;cm.polygonOffsetFactor=off;cm.polygonOffsetUnits=off}
     const c=new THREE.Mesh(capGeo,cm);c.visible=false;c.onAfterRender=r=>r.clearStencil();scene.add(c);e.cap[k]=c;
   }
@@ -1186,10 +1249,135 @@ $('cap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(l==='full'){document.fullscreenElement?document.exitFullscreen():view.requestFullscreen?.()}});
 const canClear=()=>!CI.on&&!SY.on&&!QZ.on&&!AULA.on&&S.sel.t!=='none';
 /* cena inicial: sai de tudo (aula, quiz, via, sinapse), mostra todas as estruturas, sem seleção */
-function goHome(){if(TU.on)endTut(true);if(dlgOpen())dlgOpen().close();if(AULA.on)stopAula();if(QZ.on)stopQuiz(true);stopSpin();
+function goHome(){rotStop();if(TU.on)endTut(true);if(dlgOpen())dlgOpen().close();if(AULA.on)stopAula();if(QZ.on)stopQuiz(true);stopSpin();
   selNone();setCut('none');resetOff();setSep(0);setOp(1);S.autoOp=false;setMode('atlas');fly('lat');SCR={};$('panel').scrollTop=0;setTab('vista')}
 function selNone(){if(SY.on)stopSyn();if(CI.on)stopCirc();S.sel={t:'none'};syncV();selSet=new Set();lastHit=null;if(S.autoOp){setOp(1);S.autoOp=false}
   for(const b of $('nets').children)b.setAttribute('aria-pressed','false');renderInfo();paint();save()}
+
+/* ===== Easter egg "brain rot" =====
+   Abre só pela busca exata (ROT.w, em textos.js) ou pelo link #podre. dir: 1 apodrece (8 s), -1 recupera (2,5 s), 0 parado. Em vez de avisar cada
+   função que sai do modo, rotTick confere a cada quadro se algo incompatível começou (corte, transparência, seleção, aula...). */
+const RT={on:false,dir:0,p:0,t:0};
+const rotBusy=()=>SY.on||CI.on||QZ.on||AULA.on||TU.on||S.cut.a!=='none'||S.op<0.99||S.sel.t!=='none';
+const rotEase=x=>x*x*(3-2*x);
+function rotStart(){goHome();hover=null;tip.style.opacity=0;paint();RT.on=true;RT.dir=1;RT.p=reduce?1:0;RT.t=performance.now();ROTU.value=RT.p;
+  document.body.classList.add('podre');$('rotb').textContent=ROT.b;$('rotx').textContent='';$('rotx').className='';$('rotc').hidden=false;if(reduce)rotSay();$('rotb').focus({preventScroll:true});save()}
+/* a frase entra quando a podridão termina */
+function rotSay(){$('rotx').textContent=ROT.x;$('rotx').className='on'}
+function rotHeal(){if(!RT.on)return;if(reduce){rotStop();return}RT.dir=-1;document.body.classList.remove('podre');$('rotc').hidden=true;save()}
+function rotStop(){if(!RT.on)return;RT.on=false;RT.dir=0;RT.p=0;ROTU.value=0;rotShow(false);document.body.classList.remove('podre');$('rotc').hidden=true;save()}
+function rotTick(now){if(!RT.on)return;if(rotBusy()){rotStop();return}
+  const dt=Math.min(0.1,Math.max(0,(now-RT.t)/1000));RT.t=now;if(!RT.dir){rotDecor(now);return}
+  RT.p=Math.min(1,Math.max(0,RT.p+(RT.dir>0?dt/8:-dt/2.5)));ROTU.value=rotEase(RT.p);
+  if(RT.dir>0&&RT.p>=1){RT.dir=0;rotSay()}else if(RT.dir<0&&RT.p<=0){rotStop();return}
+  rotDecor(now)}
+$('rotb').addEventListener('click',rotHeal);
+/* Enfeites: cogumelos, gosma e moscas em InstancedMesh, criados na primeira vez e depois só mostrados ou ocultos.
+   Cogumelos e gosma são filhos dos grupos left/right (somem e se afastam com o hemisfério), não da malha, que pode ser trocada.
+   Tudo é função de RT.p (cresce e encolhe junto com a podridão) e do relógio (moscas e pingos). */
+const RD={on:false,sets:[],fly:null};
+function rotGeo(parts){const P=[],N=[],K=[];for(const [g0,col,m] of parts){const g=g0.index?g0.toNonIndexed():g0;if(m)g.applyMatrix4(m);const c=new THREE.Color(col);
+    P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);for(let i=0;i<g.attributes.position.count;i++)K.push(c.r,c.g,c.b)}
+  const o=new THREE.BufferGeometry();for(const [k,a] of [['position',P],['normal',N],['color',K]])o.setAttribute(k,new THREE.Float32BufferAttribute(a,3));return o}
+function rotInst(geo,mat,n,parent){const m=new THREE.InstancedMesh(geo,mat,n);m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);parent.add(m);return m}
+/* Fungo algodonoso: manchas felpudas. Cada mancha repete os triângulos do córtex em camadas cada vez mais afastadas, onde o
+   ruído deixa passar só pontos (de perto, fios), mais fios soltos em linhas, que dão a borda desfiada. aM = 1 no centro da
+   mancha e 0 na borda; aD = direção do pelo; uG (0 a 1) = crescimento, o mesmo objeto nos dois materiais. */
+const ROTG={value:0};
+const FUZV=`attribute vec3 aD;attribute float aM,aH;uniform float uG;varying vec3 vP,vN;varying float vH,vM;
+`+ROTN+`float fz(){return smoothstep(0.0,0.6,aM-(1.0-uG)*1.1-0.3*rN(position*8.0+30.0)+0.05);}
+`;
+const FUZF=`uniform float uG;varying vec3 vP,vN;varying float vH,vM;
+`+ROTN;
+function rotFuzz(H,G,rnd){
+  const g=H.geometry,p=g.attributes.position,q=g.attributes.normal,ix=g.index.array,side=H.userData.side,NL=MOB.matches?9:14;
+  const C=rotPts(H,5,0.5,rnd,(n,o,v)=>o>0.7&&side*n.x>0.1).map(c=>({v:c.v,r:0.24+0.24*rnd()})),c0=g.boundingBox.getCenter(new THREE.Vector3());
+  const id=new Map(),P=[],N=[],D=[],M=[],F=[],v=new THREE.Vector3(),n=new THREE.Vector3(),d=new THREE.Vector3();
+  const mk=new Float32Array(p.count);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);let m=0;for(const c of C)m=Math.max(m,1-v.distanceTo(c.v)/c.r);mk[i]=side*q.getX(i)<-0.6?0:m}
+  const add=i=>{let k=id.get(i);if(k==null){id.set(i,k=id.size);v.fromBufferAttribute(p,i);n.fromBufferAttribute(q,i);d.copy(v).sub(c0).normalize().multiplyScalar(0.8).add(n).normalize();P.push(v.x,v.y,v.z);N.push(n.x,n.y,n.z);D.push(d.x,d.y,d.z);M.push(mk[i])}return k};
+  for(let t=0;t<ix.length;t+=3)if(mk[ix[t]]>0||mk[ix[t+1]]>0||mk[ix[t+2]]>0)F.push(add(ix[t]),add(ix[t+1]),add(ix[t+2]));
+  const nv=id.size,geo=(o,idx)=>{const e=new THREE.BufferGeometry();for(const k in o)e.setAttribute(k,new THREE.BufferAttribute(o[k],k==='aM'||k==='aH'?1:3));if(idx)e.setIndex(new THREE.BufferAttribute(idx,1));return e};
+  const rep=(a,z)=>{const o=new Float32Array(nv*z*NL);for(let l=0;l<NL;l++)o.set(a,l*nv*z);return o},H1=new Float32Array(nv*NL),I=new Uint32Array(F.length*NL);
+  for(let l=0;l<NL;l++){H1.fill((l+1)/NL,l*nv,(l+1)*nv);for(let k=0;k<F.length;k++)I[l*F.length+k]=F[k]+l*nv}   /* de dentro para fora: a ordem dos índices é a da mistura */
+  const op={uniforms:{uG:ROTG},transparent:true,depthWrite:false};
+  const a=new THREE.Mesh(geo({position:rep(P,3),normal:rep(N,3),aD:rep(D,3),aM:rep(M,1),aH:H1},I),new THREE.ShaderMaterial({...op,
+    vertexShader:FUZV+`void main(){vM=fz();vH=aH;vN=normalize(normalMatrix*normalize(normal+aD));
+      vec3 w=vec3(rN(position*7.0),rN(position*7.0+17.0),rN(position*7.0+31.0))-0.5;
+      vP=position-normal*0.022+(aD+w*0.9*aH)*aH*vM*(0.04+0.075*rN(position*6.0+3.0));
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(vP,1.0);}`,
+    fragmentShader:FUZF+`void main(){if(vM<0.01)discard;vec3 q=vP+20.0;
+      q+=(vec3(rN(q*24.0),rN(q*24.0+7.0),rN(q*24.0+13.0))-0.5)*0.05;
+      /* teia: a linha onde o ruído cruza 0,5 é um filamento fino e curvo; duas escalas, sobre uma névoa macia */
+      float e1=1.0-smoothstep(0.0,0.11,abs(rN(q*62.0)-0.5)),e2=1.0-smoothstep(0.0,0.16,abs(rN(q*115.0+5.0)-0.5)),c=rN(q*15.0),f=max(e1,e2*0.8);
+      float a=mix(0.02+0.3*f*f,0.13+0.6*f,smoothstep(0.05,0.6,vM))*smoothstep(0.0,0.25,vM)*smoothstep(1.05,0.35,vH+0.7*(0.6-c));if(a<0.01)discard;
+      float l=0.62+0.42*max(0.0,dot(normalize(vN),normalize(vec3(1.5,2.5,2.0))));
+      vec3 k=mix(vec3(0.60,0.63,0.55),vec3(0.97,0.98,0.96),smoothstep(-0.1,0.6,vH+0.3*(f-0.5)));
+      gl_FragColor=vec4(k*l,a);}`}));
+  /* fios soltos: passeio aleatório em 8 trechos a partir de um vértice da mancha */
+  const nh=MOB.matches?2600:5200,sg=8,R0=new Float32Array(nh*sg*6),O=new Float32Array(nh*sg*6),A=new Float32Array(nh*sg*2),B=new Float32Array(nh*sg*2);let w=0;
+  for(let h=0;h<nh&&nv;h++){let k=0,tr=0;do k=Math.floor(rnd()*nv);while(M[k]<0.12+0.4*rnd()&&++tr<12);
+    const lift=0.05*rnd()*M[k],L=(0.05+0.09*rnd()**2)/sg,o=new THREE.Vector3(),b=new THREE.Vector3(),e=d.set(D[k*3],D[k*3+1],D[k*3+2]).clone();
+    for(let j=0;j<sg;j++){b.copy(o);e.x+=2.6*(rnd()-0.5);e.y+=2.6*(rnd()-0.5);e.z+=2.6*(rnd()-0.5);e.normalize();o.addScaledVector(e,L*1.5);
+      for(const [z,x] of [[b,j/sg],[o,(j+1)/sg]]){for(let y=0;y<3;y++){R0[w*3+y]=P[k*3+y]-N[k*3+y]*0.02;O[w*3+y]=z.getComponent(y)+D[k*3+y]*lift}A[w]=M[k];B[w]=x;w++}}}
+  const ln=new THREE.LineSegments(geo({position:R0,aD:O,aM:A,aH:B}),new THREE.ShaderMaterial({...op,
+    vertexShader:FUZV+'void main(){vM=fz();vH=aH;vP=position;vN=vec3(0.0);gl_Position=projectionMatrix*modelViewMatrix*vec4(position+aD*vM,1.0);}',
+    fragmentShader:FUZF+'void main(){if(vM<0.02)discard;gl_FragColor=vec4(vec3(0.93,0.95,0.92),mix(0.42,0.16,vH));}'}));
+  ln.renderOrder=1;for(const m of [a,ln]){m.frustumCulled=false;G.add(m)}return [a,ln]}
+/* sorteia n vértices do hemisfério que passam em ok(normal, voltado para fora, posição, i), a pelo menos gap um do outro */
+function rotPts(H,n,gap,rnd,ok){const g=H.geometry,p=g.attributes.position,q=g.attributes.normal,out=[],v=new THREE.Vector3(),u=new THREE.Vector3(),d=new THREE.Vector3();
+  g.computeBoundingBox();const c=g.boundingBox.getCenter(new THREE.Vector3());
+  for(let k=0;k<20000&&out.length<n;k++){const i=Math.floor(rnd()*p.count);v.fromBufferAttribute(p,i);u.fromBufferAttribute(q,i);
+    if(!ok(u,d.copy(v).sub(c).normalize().dot(u),v,i)||out.some(o=>o.v.distanceTo(v)<gap))continue;out.push({v:v.clone(),n:u.clone()})}
+  return out}
+function rotBuild(){
+  let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},V=(x,y)=>new THREE.Vector2(x,y),T=(x,y,z,a=1,b=a,c=a)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),new THREE.Vector3(a,b,c));
+  /* cogumelo de altura ~1, base na origem, crescendo em +y */
+  const parts=[[new THREE.LatheGeometry([V(0.17,-0.15),V(0.12,0.15),V(0.1,0.45),V(0.12,0.72)],9),'#8b8371'],
+    [new THREE.LatheGeometry([V(0.1,0.66),V(0.3,0.62),V(0.47,0.56)],14),'#3a3029']],
+    cap=rotGeo([[new THREE.LatheGeometry([V(0.47,0.56),V(0.5,0.62),V(0.44,0.78),V(0.3,0.92),V(0.14,0.99),V(0.001,1)],14),'#ffffff']]);   /* o chapéu é malha à parte: só ele recebe a cor de cada cogumelo */
+  for(const [a,h,rr,z] of [[0.4,0.96,0.17,0.06],[2.3,0.86,0.36,0.08],[3.9,0.9,0.31,0.05],[5.2,0.79,0.43,0.07]])
+    parts.push([new THREE.SphereGeometry(1,7,5),'#8d8672',T(Math.cos(a)*rr,h,Math.sin(a)*rr,z,z*0.75,z)]);
+  const mg=rotGeo(parts),mm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.5,side:THREE.DoubleSide}),ms=mm.clone(),   /* material próprio: no r128, malhas com e sem instanceColor não podem dividir o mesmo */
+    TINT=['#5a3a2c','#4a3548','#4b4a30','#5b2f2f'].map(c=>new THREE.Color(c));
+  const sm=new THREE.MeshStandardMaterial({color:'#86b81c',emissive:'#141f00',roughness:0.12});
+  const strand=new THREE.LatheGeometry([V(0.001,-1),V(0.3,-1),V(0.24,-0.7),V(0.3,-0.35),V(0.65,-0.08),V(1.1,0.06)],8),bulb=new THREE.SphereGeometry(1,10,8);
+  for(const [H,G] of [[hL,left],[hR,right]]){const side=H.userData.side,ao=H.userData.ao;
+    /* só na crista dos giros e fora da face medial, para não atravessar o outro hemisfério */
+    const A=rotPts(H,9,0.3,rnd,(n,o,v,i)=>o>0.55&&n.y>-0.35&&side*n.x>-0.2&&ao[i]>0.88);
+    for(const a of A){a.s=0.07+0.1*rnd()**1.6;a.t0=0.5+0.38*rnd();a.q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),a.n.clone().lerp(new THREE.Vector3(0,1,0),0.35).normalize());
+      a.v.addScaledVector(a.n,-0.024)}
+    const M=rotInst(cap,mm,A.length,G),N=rotInst(mg,ms,A.length,G);A.forEach((a,i)=>M.setColorAt(i,TINT[Math.floor(rnd()*TINT.length)]));
+    const B=rotPts(H,11,0.16,rnd,(n,o,v)=>o>0.25&&n.y<-0.45&&side*n.x>0.05);
+    for(const b of B){b.w=0.017+0.014*rnd();b.L=0.1+0.2*rnd();b.T=4+4*rnd();b.ph=rnd();b.t0=0.35+0.3*rnd();b.v.addScaledVector(b.n,-0.03)}
+    RD.sets.push({Z:rotFuzz(H,G,rnd),A,M,N,B,S:rotInst(strand,sm,B.length,G),D:rotInst(bulb,sm,B.length,G)})}
+  const n=14,body=rotGeo([[new THREE.SphereGeometry(1,8,6),'#3c6a58',T(0,0,-0.35,0.36,0.34,0.62)],[new THREE.SphereGeometry(1,8,6),'#56756a',T(0,0.03,0.3,0.32,0.32,0.34)],
+    [new THREE.SphereGeometry(1,7,5),'#d8352a',T(0.17,0.08,0.62,0.17,0.2,0.17)],[new THREE.SphereGeometry(1,7,5),'#d8352a',T(-0.17,0.08,0.62,0.17,0.2,0.17)]]);
+  const wing=new THREE.SphereGeometry(1,8,4);wing.applyMatrix4(T(0.62,0.22,-0.35,0.6,0.02,0.3));
+  RD.fly={P:Array.from({length:n},()=>({a:rnd()*6.28,w:(0.35+0.5*rnd())*(rnd()<0.5?-1:1),b:rnd()*6.28,c:0.3+0.5*rnd(),r:1.14+0.24*rnd(),s:0.034+0.014*rnd(),t0:0.55+0.35*rnd()})),
+    B:rotInst(body,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.35}),n,scene),W:rotInst(wing,new THREE.MeshStandardMaterial({color:'#e8eef0',transparent:true,opacity:0.55,depthWrite:false,roughness:0.3}),n*2,scene),
+    c:BB.getCenter(new THREE.Vector3()),h:BB.getSize(new THREE.Vector3()).multiplyScalar(0.5)};
+}
+const rO=new THREE.Object3D(),rA=new THREE.Vector3(),rM=new THREE.Matrix4(),rE=new THREE.Euler();
+function rotShow(on){RD.on=on;if(on&&!RD.fly)rotBuild();if(!RD.fly)return;for(const s of RD.sets)for(const m of [s.M,s.N,s.S,s.D,...s.Z])m.visible=on&&!S.off.has('cortex');RD.fly.B.visible=RD.fly.W.visible=on&&!reduce}
+function flyPos(f,t,o){const a=f.a+f.w*t+0.5*Math.sin(t*0.9+f.b),e=0.95*Math.sin(f.c*t+f.b),k=f.r+0.05*Math.sin(2.7*t+f.a),{c,h}=RD.fly;
+  return o.set(c.x+Math.cos(e)*Math.cos(a)*h.x*k+0.018*Math.sin(11*t+f.b),c.y+Math.sin(e)*h.y*k+0.018*Math.sin(13*t+f.a),c.z+Math.cos(e)*Math.sin(a)*h.z*k)}
+function rotDecor(now){rotShow(true);const t=reduce?0:now/1000,p=RT.p;ROTG.value=smooth(0.4,1,p);
+  for(const s of RD.sets){
+    s.A.forEach((a,i)=>{const x=Math.min(1,Math.max(0,(p-a.t0)/0.11)),g=x<=0?0.0001:x*(1+0.9*(1-x)*Math.sin(x*4));   /* passa um pouco do tamanho e assenta */
+      rO.position.copy(a.v);rO.quaternion.copy(a.q);rO.scale.set(a.s*g,a.s*g*(1+0.04*Math.sin(t*1.7+i)),a.s*g);rO.updateMatrix();s.M.setMatrixAt(i,rO.matrix);s.N.setMatrixAt(i,rO.matrix)});
+    s.B.forEach((b,i)=>{const g=smooth(b.t0,b.t0+0.25,p),k=reduce?0.6:(t/b.T+b.ph)%1;
+      /* 0 a 0,75 do ciclo: o fio escorre e a gota engorda; depois a gota cai e o fio recolhe */
+      const f=Math.max(0,(k-0.75)*b.T),e=k<0.75?smooth(0,0.75,k):1-0.8*smooth(0.75,1,k),L=b.L*(0.2+0.8*e)*g+0.0001,w=b.w*g+0.00001;
+      rO.quaternion.identity();rO.position.copy(b.v);rO.scale.set(w,L,w);rO.updateMatrix();s.S.setMatrixAt(i,rO.matrix);
+      const z=w*(k<0.75?0.45+0.75*smooth(0,0.75,k):1.2*(1-smooth(0.9,1,k)))+0.00001;
+      rO.position.y-=k<0.75?L:b.L*g+0.9*f*f;rO.scale.set(z,z*(1.2+Math.min(0.5,f)),z);rO.updateMatrix();s.D.setMatrixAt(i,rO.matrix)});
+    s.M.instanceMatrix.needsUpdate=s.N.instanceMatrix.needsUpdate=s.S.instanceMatrix.needsUpdate=s.D.instanceMatrix.needsUpdate=true}
+  if(reduce)return;const F=RD.fly;
+  F.P.forEach((f,i)=>{const g=smooth(f.t0,f.t0+0.1,p)*f.s+0.00001;flyPos(f,t,rO.position);rO.up.set(0,1,0);rO.lookAt(flyPos(f,t+0.05,rA));rO.scale.setScalar(g);rO.updateMatrix();F.B.setMatrixAt(i,rO.matrix);
+    const fl=0.25+0.65*Math.sin(now*0.11+i);
+    for(const j of [0,1]){rM.makeRotationFromEuler(rE.set(0,j?Math.PI:0,0));if(j)rM.multiply(new THREE.Matrix4().makeScale(1,1,-1));
+      const q=new THREE.Matrix4().makeRotationZ(fl);F.W.setMatrixAt(i*2+j,rM.multiply(q).premultiply(rO.matrix))}});
+  F.B.instanceMatrix.needsUpdate=F.W.instanceMatrix.needsUpdate=true}
 
 /* ===== Quiz ===== */
 const QZ={on:false,type:null,qs:[],i:0,score:0,answered:false,last:null};
@@ -1263,7 +1451,7 @@ $('hideL').addEventListener('change',e=>{if(CI.on)circSides(!e.target.checked);e
 
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
 const vis=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
-function pickAt(cx,cy){if(SY.on)return null;const b=cv.getBoundingClientRect();mv.set((cx-b.left)/b.width*2-1,-(cy-b.top)/b.height*2+1);ray.setFromCamera(mv,cam);
+function pickAt(cx,cy){if(SY.on||RT.on)return null;const b=cv.getBoundingClientRect();mv.set((cx-b.left)/b.width*2-1,-(cy-b.top)/b.height*2+1);ray.setFromCamera(mv,cam);
   const list=picks.filter(o=>vis(o)&&!(o.userData.cortex&&S.op<0.45));
   const cut=S.cut.a!=='none';
   const h=ray.intersectObjects(list,false).find(x=>!(cut&&CUT.distanceToPoint(x.point)<0)&&!(S.hideL&&x.object.parent===scene&&x.point.x>0));if(!h)return null;
@@ -1345,6 +1533,7 @@ function loop(now){
     const q=new THREE.Quaternion().slerp(fl.q,e);const d=fl.da.clone().applyQuaternion(q).multiplyScalar(lerp(fl.la,fl.lb,e));
     ctl.target.lerpVectors(fl.ta,fl.tb,e);cam.position.copy(ctl.target).add(d);if(t>=1)fl=null}
   padTick(now);
+  rotTick(now);
   ctl.update();
   if(SY.on){synTick(now);return}
   circTick(now);
@@ -1375,7 +1564,7 @@ function loop(now){
    As áreas de Brodmann saem do subtítulo das regiões ("BA 44, 45 e 47"). Sem texto, lista tudo por grupo.
    O campo é um só: fica no cabeçalho do computador e na aba Explorar do celular (placeFind). */
 const nrm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),cmp=t=>t.replace(/ /g,'');
-const BTN={r:'Região',e:'Estrutura',n:'Rede',c:'Via animada',s:'Sinapse',g:'Giro ou sulco'},BI=[];
+const BTN={r:'Região',e:'Estrutura',n:'Rede',c:'Via animada',s:'Sinapse',g:'Giro ou sulco',x:'???'},BI=[];
 {const add=(t,id,n,sub,c,x={})=>{const sy=SINON[t+':'+id]||[];BI.push({t,id,n,sub,c,...x,w:nrm(n),sy,sw:sy.map(nrm),bw:nrm(sub||''),fn:x.fn||[]})},known=new Set();
   for(const [k,r] of Object.entries(R)){known.add(cmp(nrm(r.n)));add('r',k,r.n,r.s,r.c,{g:r.g,fn:r.l,ba:new Set([...r.s.matchAll(/BA ([^·()]*)/g)].flatMap(m=>m[1].match(/\d+/g)||[]))})}
   /* núcleos do tronco não aparecem sozinhos: abrem na via animada que parte deles */
@@ -1405,7 +1594,7 @@ let BR=[],bAt=-1;const bq=$('bq'),bl=$('blist'),esc=t=>t.replace(/[&<>"]/g,c=>'&
 function drawFind(){const q=bq.value.trim();$('bx').hidden=!q;let h='';
   const row=(b,why)=>{BR.push(b);if(why&&b.bw.includes(nrm(why)))why='';return `<li role="option" id="bo${BR.length-1}" data-i="${BR.length-1}" aria-selected="false"><i style="background:${b.c}"></i><span><b>${b.n}</b><small>${why?why+(b.sub?' · ':''):''}${b.sub||''}</small></span>${q?`<em>${BTN[b.t]}</em>`:''}</li>`};
   BR=[];
-  if(q){const F=findAll(q);h=F.map(f=>row(f.b,f.why)).join('')||`<li class="bn" role="presentation">Nada encontrado para "${esc(q)}". Tente o nome do giro, uma sigla (DLPFC) ou a área de Brodmann (BA 25).</li>`}
+  if(q){const F=findAll(q);if(ROT.w.includes(cmp(nrm(q))))F.unshift({b:{t:'x',n:ROT.n,sub:ROT.s,c:'#8fae2b',bw:''},why:''});h=F.map(f=>row(f.b,f.why)).join('')||`<li class="bn" role="presentation">Nada encontrado para "${esc(q)}". Tente o nome do giro, uma sigla (DLPFC) ou a área de Brodmann (BA 25).</li>`}
   else{const G=new Map();for(const b of BI){const g=b.t==='r'?b.g:b.t==='n'?'Redes funcionais':b.t==='c'||b.t==='s'?'Vias animadas e sinapse':null;if(g)(G.get(g)||G.set(g,[]).get(g)).push(b)}
     for(const [g,L] of G)h+=`<li class="bg" role="presentation">${g}</li>`+L.map(b=>row(b,'')).join('')}
   bl.innerHTML=h;bl.scrollTop=0;bl.hidden=false;bq.setAttribute('aria-expanded','true');markFind(q&&BR.length?0:-1)}
@@ -1413,7 +1602,7 @@ function markFind(i){bAt=i;bl.querySelectorAll('[role=option]').forEach((e,k)=>e
   const e=i>=0&&$('bo'+i);if(e){bq.setAttribute('aria-activedescendant','bo'+i);e.scrollIntoView({block:'nearest'})}else bq.removeAttribute('aria-activedescendant')}
 function openFind(){if(MOB.matches)setTab('nav');bq.focus();bq.select()}
 function closeFind(){document.body.classList.remove('bsc');bl.hidden=true;$('bx').hidden=true;bq.value='';bq.setAttribute('aria-expanded','false');bq.removeAttribute('aria-activedescendant');if(document.activeElement===bq)bq.blur()}
-function goFind(b){closeFind();mTab('');if(AULA.on)stopAula();if(QZ.on)stopQuiz(true);
+function goFind(b){closeFind();mTab('');if(b.t==='x'){rotStart();return}if(AULA.on)stopAula();if(QZ.on)stopQuiz(true);
   if(b.t==='n')selNet(b.id,'list');else if(b.t==='c'||b.via)startCirc(b.via||b.id,0);else if(b.t==='s')startSyn(b.id,0);
   else{selRegion(b.r||b.id,'list');
     if(b.t!=='r'){/* acende o giro ou a estrutura dentro da região, até o mouse voltar ao modelo */
@@ -1466,16 +1655,16 @@ $('tutbtn').addEventListener('click',()=>startTut($('morebtn')));
 {const o=new ResizeObserver(placeTut);for(const e of [view,$('info'),$('tut')])o.observe(e)}
 
 /* ===== Links diretos =====
-   #r=região · #n=rede · #c=via-etapa · #s=sinapse-etapa · #aula=roteiro-passo · #quiz (etapas e passos a partir de 1).
+   #r=região · #n=rede · #c=via-etapa · #s=sinapse-etapa · #aula=roteiro-passo · #quiz · #podre (etapas e passos a partir de 1).
    save() mantém o endereço em dia com a seleção; o que a pessoa ainda não mudou não aparece no endereço. */
 const LINK={on:false,h:0,last:''};
-function linkHash(){if(QZ.on)return '#quiz';if(AULA.on)return `#aula=${AULA.id}-${AULA.i+1}`;if(SY.on)return `#s=${SY.id}-${SY.step+1}`;if(CI.on)return `#c=${CI.id}-${CI.step+1}`;
+function linkHash(){if(RT.on&&RT.dir>=0&&!rotBusy())return '#podre';if(QZ.on)return '#quiz';if(AULA.on)return `#aula=${AULA.id}-${AULA.i+1}`;if(SY.on)return `#s=${SY.id}-${SY.step+1}`;if(CI.on)return `#c=${CI.id}-${CI.step+1}`;
   return S.sel.t==='r'||S.sel.t==='n'?`#${S.sel.t}=${S.sel.id}`:''}
 function save(){if(!LINK.on)return;clearTimeout(LINK.h);LINK.h=setTimeout(()=>{if(TU.on)return;const h=linkHash();if(h===LINK.last)return;LINK.last=h;
   try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}},300)}
-function openLink(h){const m=/^#(r|n|c|s|aula|quiz)(?:=([a-z0-9_]+)(?:-(\d+))?)?$/.exec(h||'');if(!m)return false;const [,t,id]=m,i=Math.max(0,(+m[3]||1)-1),has=o=>Object.prototype.hasOwnProperty.call(o,id);
+function openLink(h){const m=/^#(r|n|c|s|aula|quiz|podre)(?:=([a-z0-9_]+)(?:-(\d+))?)?$/.exec(h||'');if(!m)return false;const [,t,id]=m,i=Math.max(0,(+m[3]||1)-1),has=o=>Object.prototype.hasOwnProperty.call(o,id);
   if(TU.on)endTut(true);if(t!=='aula'&&AULA.on)stopAula();if(t!=='quiz'&&QZ.on)stopQuiz(true);
-  if(t==='quiz')openQuiz();else if(t==='r'&&has(R)){selRegion(id,'list');mTab('info')}else if(t==='n'&&has(NET)){selNet(id,'list');mTab('info')}
+  if(t!=='podre')rotStop();if(t==='podre')rotStart();else if(t==='quiz')openQuiz();else if(t==='r'&&has(R)){selRegion(id,'list');mTab('info')}else if(t==='n'&&has(NET)){selNet(id,'list');mTab('info')}
   else if(t==='c'&&has(CIRC)){startCirc(id,i);mTab('')}else if(t==='s'&&has(SYN)){startSyn(id,i);mTab('')}else if(t==='aula'&&has(ROTEIROS)){startAula(id);if(i)goSlide(i)}else return false;
   LINK.last=linkHash();return true}
 addEventListener('hashchange',()=>{if(location.hash!==LINK.last)openLink(location.hash)});
